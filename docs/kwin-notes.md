@@ -117,11 +117,16 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   monitors, which a probe reproduces with three outputs swapping {0,1} for {2} and back. KWin
   refuses to disable the last output from a config change, so the placeholder itself can't be.
   The placeholder's saved state outlives the session that saved it: a window not fullscreen the
-  last time every monitor slept is sent "not fullscreen" the next time, then "fullscreen" again on
-  waking. A page's own fullscreen (a video's F key in a browser) ends at the first and doesn't
-  come back with the second: the window wakes in the browser's fullscreen of the whole page.
-  Nothing a script can stop (the request has no signal, and the page's state is the client's);
-  monitors that keep their hot-plug line in standby never reach the placeholder.
+  last time every monitor slept is sent "not fullscreen" as they go (a suspend: the client
+  answers only on waking), then "fullscreen" again on waking. A page's own fullscreen (a video in
+  Firefox or Chromium) ends at the first and doesn't come back with the second: the window wakes
+  in the browser's fullscreen of the whole page. A script can cancel the first unseen (6.7.4 and
+  6.8.3): `restore` runs in `updateOutputs` just before `outputsChanged` (the script's
+  `screensChanged`, same call stack), and a Wayland client's configure waits on a 0 ms timer
+  (`scheduleConfigure`), so `fullScreen = true` there reaches the client as no change. The window
+  then reads `fullScreen` true and `resizeable` true (`isResizable` is false only while fullscreen
+  is requested). Probed with real Firefox 160 and Chromium 157 swapping two outputs for one.
+  Monitors that keep their hot-plug line in standby never reach the placeholder.
 - A monitor unplugged under a fullscreen X11 window in its tile: the window passes through its
   pre-tile size (the tile's unmanage) and KWin puts it fullscreen on the remaining monitor in the
   same millisecond; on replug it comes back covering its own (probed on 6.8.2). Nothing for

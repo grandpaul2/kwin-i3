@@ -11599,7 +11599,40 @@ var KI3 = (function () {
         st.focused = fws ? fws.num : null;
         return st;
     }
+
+    // i3 never ends a fullscreen at an output change (randr.c move_content moves workspaces only).
+    // KWin's PlacementTracker::restore, just before this signal in the same call
+    // (Workspace::updateOutputs), sets each window's fullscreen to what it was the last time that
+    // set of outputs was in use: every monitor gone (a suspend) is a set of its own, saved "not
+    // fullscreen", so a video's fullscreen would end, and the wake's re-request make the whole
+    // browser fullscreen. On Wayland the client hasn't been told yet (the configure waits on a
+    // 0 ms timer, XdgSurfaceWindow::scheduleConfigure), so asking for fullscreen again here
+    // cancels the request unseen. A request to leave reads as fullScreen (applied, until the
+    // client acks) with resizeable (false only while fullscreen is requested); the model's flag
+    // tells KWin's request from kwin-i3's own endFullscreen. X11 tells the client at once.
+    function keepFullscreen() {
+        Object.keys(model.byWin).forEach(function (key) {
+            var w = wins[key],
+                con = model.byWin[key];
+            if (
+                !w ||
+                !con.fullscreen ||
+                isX11(w) ||
+                !w.fullScreen ||
+                !w.resizeable
+            )
+                return;
+            w.fullScreen = true;
+            log(
+                "FULLSCREEN " +
+                    shortCaption(w) +
+                    ": kept through the output change (KWin ended it)"
+            );
+        });
+    }
+
     function screensChanged() {
+        keepFullscreen();
         checkPerOutput();
         var names = Workspaces.ordered().map(function (s) {
             return s.name;
