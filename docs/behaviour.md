@@ -1123,7 +1123,7 @@ use:
 - **Thumbnails with numbers**: the same, labelled "N" always.
 - **Text**: the label alone, in a square widened to fit a name.
 - **i3**: i3bar's buttons and default colours (the one style that doesn't follow the theme), in
-  Plasma's font.
+  Plasma's fixed-width font (i3's default is monospace, so every digit is one width).
 - **Dots**: a dot each, no label: focused filled, shown a ring with a centre, in use a ring.
 
 In the thumbnails and Text the focused workspace is tinted in the highlight colour and bold, a
