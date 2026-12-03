@@ -1113,7 +1113,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 
 ### The workspace widget
 
-`widget/`: a button for each workspace in use (with windows, or visible), in one of five styles
+`widget/`: a button for each workspace in use (with windows, or visible), in one of six styles
 (its setting "Style"), each drawing i3bar's three states, focused, shown on another output, and in
 use:
 
@@ -1124,6 +1124,8 @@ use:
 - **Text**: the label alone, in a square widened to fit a name.
 - **i3**: i3bar's buttons and default colours (the one style that doesn't follow the theme), in
   Plasma's fixed-width font (i3's default is monospace, so every digit is one width).
+- **i3 (theme colours)**: the same buttons in the thumbnails' tints, the label dimmed on a
+  workspace in use but not shown, bold when focused.
 - **Dots**: a dot each, no label: focused filled, shown a ring with a centre, in use a ring.
 
 In the thumbnails and Text the focused workspace is tinted in the highlight colour and bold, a

@@ -30,6 +30,10 @@ KCM.SimpleKCM {
             text: "i3"
         },
         {
+            value: "i3Theme",
+            text: i18n("i3 (theme colours)")
+        },
+        {
             value: "dots",
             text: i18n("Dots")
         }

@@ -251,7 +251,7 @@ Workspaces* (or *Add Widgets*). It is meant to sit just right of the application
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
 Its setting, *Style*: Thumbnails with names (the default), Thumbnails with numbers, Text, i3
-(i3bar's buttons and colours) or Dots. A workspace's
+(i3bar's buttons and colours), i3 (theme colours) or Dots. A workspace's
 name is its desktop's, set in System Settings > Virtual Desktops: a named one is labelled
 "2 mail" (kwin-i3 never renames a desktop). The widget is kwin-i3's: without kwin-i3 running, a
 click does nothing (use Plasma's pager there).

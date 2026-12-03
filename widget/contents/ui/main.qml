@@ -20,10 +20,12 @@ PlasmoidItem {
     readonly property bool onPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || vertical
     // The style chosen; unset, a widget that had "Numbers only" on keeps that look (Text).
     readonly property string style: Plasmoid.configuration.style || (Plasmoid.configuration.numbersOnly ? "text" : "thumbnails")
+    // i3bar's button shape: in i3bar's colours ("i3") or the theme's ("i3Theme").
+    readonly property bool i3Shape: style === "i3" || style === "i3Theme"
     readonly property bool showWindows: style === "thumbnails" || style === "thumbnailNumbers"
     // Off a panel the widget's thickness is its own height, which follows its content: the styles
     // with no shape of their own take a floor across, so the window can't shrink them away.
-    readonly property real minAcross: onPanel ? 0 : style === "i3" ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
+    readonly property real minAcross: onPanel ? 0 : i3Shape ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
     FontMetrics {
         id: i3Font
         font: Kirigami.Theme.fixedWidthFont
@@ -166,8 +168,8 @@ PlasmoidItem {
     fullRepresentation: GridLayout {
         id: row
         // i3bar's 1 px between buttons (xcb.c ws_spacing_px) in the i3 style.
-        columnSpacing: root.style === "i3" ? 1 : Kirigami.Units.smallSpacing
-        rowSpacing: root.style === "i3" ? 1 : Kirigami.Units.smallSpacing
+        columnSpacing: root.i3Shape ? 1 : Kirigami.Units.smallSpacing
+        rowSpacing: root.i3Shape ? 1 : Kirigami.Units.smallSpacing
         flow: root.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: root.vertical ? -1 : 1
         columns: root.vertical ? 1 : -1
@@ -239,6 +241,7 @@ PlasmoidItem {
                 readonly property real along: {
                     switch (root.style) {
                     case "i3":
+                    case "i3Theme":
                         // i3bar: the label + 4 px padding + a 1 px border each side
                         // (predict_button_width); stacked on a vertical panel, which i3bar has not.
                         return root.vertical ? i3Font.height + 2 * 3 + 2 : i3Label.width + 2 * 4 + 2;
@@ -252,7 +255,7 @@ PlasmoidItem {
                     }
                 }
                 // i3bar's button is the bar's height less 1 px each side (draw_button).
-                readonly property real across: Math.max(root.style === "i3" ? row.thickness - 2 : row.thickness, root.minAcross)
+                readonly property real across: Math.max(root.i3Shape ? row.thickness - 2 : row.thickness, root.minAcross)
                 Layout.preferredWidth: root.vertical ? across : along
                 Layout.preferredHeight: root.vertical ? along : across
                 Layout.alignment: Qt.AlignCenter
@@ -311,13 +314,15 @@ PlasmoidItem {
                 }
 
                 // i3: i3bar's button in i3bar's default colours (i3bar/src/xcb.c, the colours'
-                // defaults), the one style that doesn't follow the theme.
+                // defaults), the one style that doesn't follow the theme; i3Theme: the same button in
+                // the thumbnails' and Text's tints, the label dimmed where i3's is grey.
                 Rectangle {
+                    readonly property bool own: root.style === "i3"
                     anchors.fill: parent
-                    visible: root.style === "i3"
-                    color: space.focused ? "#285577" : space.shown ? "#333333" : "#222222"
+                    visible: root.i3Shape
+                    color: own ? (space.focused ? "#285577" : space.shown ? "#333333" : "#222222") : space.focused ? Qt.alpha(Kirigami.Theme.highlightColor, 0.55) : space.shown ? Qt.alpha(Kirigami.Theme.highlightColor, 0.25) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
                     border.width: 1
-                    border.color: space.focused ? "#4c7899" : "#333333"
+                    border.color: own ? (space.focused ? "#4c7899" : "#333333") : space.focused || space.shown ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.3)
                     Text {
                         anchors.fill: parent
                         anchors.leftMargin: 1 + 4
@@ -325,8 +330,10 @@ PlasmoidItem {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: space.label
-                        color: space.focused || space.shown ? "#FFFFFF" : "#888888"
-                        font: Kirigami.Theme.fixedWidthFont
+                        color: parent.own ? (space.focused || space.shown ? "#FFFFFF" : "#888888") : space.focused || space.shown ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
+                        font.family: Kirigami.Theme.fixedWidthFont.family
+                        font.pointSize: Kirigami.Theme.fixedWidthFont.pointSize
+                        font.bold: !parent.own && space.focused
                         elide: Text.ElideRight
                     }
                 }
