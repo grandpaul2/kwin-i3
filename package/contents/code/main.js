@@ -3670,6 +3670,14 @@ var KI3 = (function () {
     var released = false;
     var placing = {}; // window id -> true while we move it between desktops/outputs
     var scratchBusy = {}; // window id -> true during kwin-i3's own scratchpad minimize or restore
+    // The scratchpad's send under way, and the windows KWin took along that it didn't list (§ the
+    // scratchpad, below).
+    var sending = 0,
+        sendCaught = [];
+    // Windows a show just restored: KWin's focus follows mouse activates one that appears under a
+    // still pointer, where i3 ignores the crossing its own map causes (behaviour.md B5), so such an
+    // activation is set aside for a moment and the show's focus stands.
+    var justShown = {};
     // window id -> true: a tiling window adopted and not yet through its workspace's first pass.
     // An X11 client's own move then is not ignored by KWin (no tile requested yet), and one onto
     // another output swaps its desktop for that output's (`finishInteractiveOutputChange`).
@@ -8321,12 +8329,6 @@ var KI3 = (function () {
     // model follows what KWin forces, plan.md reason (a)).
     // `sending`: a send is under way; a window KWin minimizes or puts on all desktops meanwhile
     // that the send didn't list (an X11 group transient: no transientFor) is caught as a member.
-    var sending = 0,
-        sendCaught = [];
-    // Windows a show just restored: KWin's focus follows mouse activates one that appears under a
-    // still pointer, where i3 ignores the crossing its own map causes (behaviour.md B5), so such an
-    // activation is set aside for a moment and the show's focus stands.
-    var justShown = {};
     // Every transient of the windows in `ws`, recursively, by transientFor (the scripting API has
     // no list of a window's transients).
     function dialogsOf(ws) {
