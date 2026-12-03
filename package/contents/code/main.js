@@ -2204,6 +2204,13 @@ var Tree = (function () {
         return out;
     };
 
+    // A hidden dialog brought out with its window (kwin.js showSet): onto ws, no focus moved.
+    M.scratchpadBring = function (con, ws) {
+        var fl = con && insideFloating(con);
+        if (!fl || wsOf(fl) !== this.scratch) return;
+        this.moveToWorkspace(fl, ws, true);
+    };
+
     // A user's move or resize of a floating container ends its fresh state (floating.c:619,
     // :742, :767, :805; commands.c:480).
     M.scratchpadChanged = function (con) {
@@ -6000,6 +6007,7 @@ var KI3 = (function () {
                 var was = fc.laid,
                     r = fc.rect;
                 if (!now || exactRect(now, was)) return;
+                model.scratchpadChanged(fc.nodes[0]);
                 // The bar's strip and the rings are fixed pixels between the rect and its windows:
                 // kept, only the windows' part following them.
                 r.x = Math.round(now.x - (was.x - r.x));
@@ -7979,6 +7987,10 @@ var KI3 = (function () {
         w.minimizedChanged.connect(
             guard("minimized", function () {
                 if (scratchBusy[key]) return; // kwin-i3's own hide or show
+                if (sending && w.minimized) {
+                    sendCaught.push(w); // KWin took it along (an X11 group transient)
+                    return;
+                }
                 var hid = model.byWin[key];
                 if (hid && model.inScratch(hid)) {
                     // Restored outside kwin-i3 (the task manager, Alt+Tab: un-minimized before the
@@ -8047,6 +8059,7 @@ var KI3 = (function () {
                 if (relocating && w.desktops.length !== 1) return;
                 var con = model.byWin[key];
                 if (model.inScratch(con)) return; // hidden: on all desktops is its mark
+                if (sending && w.onAllDesktops) return; // a send's member: the send settles it
                 if (!con && placing[key]) return; // placeNew giving a dialog its parent's desktop
                 if (!con) {
                     if (w.desktops.length === 1 || w.onAllDesktops)
@@ -8295,102 +8308,199 @@ var KI3 = (function () {
     // A hidden scratchpad window is minimized and on all desktops: i3 publishes one as on all
     // desktops (ewmh.c:155-161), so a task manager lists it everywhere and its restore switches
     // no desktop.
-    function hasModal(w) {
-        return workspace.windowList().some(function (x) {
-            return !x.deleted && x.modal && x.transientFor === w;
+    // KWin minimizes and restores a window's non-modal transients with it and carries every
+    // transient's desktops with it (workspace.cpp:2274-2300, window.cpp:716-719), so a send
+    // takes the window's dialogs along, each its own scratchpad window (behaviour.md T29: the
+    // model follows what KWin forces, plan.md reason (a)).
+    // `sending`: a send is under way; a window KWin minimizes or puts on all desktops meanwhile
+    // that the send didn't list (an X11 group transient: no transientFor) is caught as a member.
+    var sending = 0,
+        sendCaught = [];
+    // Every transient of the windows in `ws`, recursively, by transientFor (the scripting API has
+    // no list of a window's transients).
+    function dialogsOf(ws) {
+        var out = [],
+            seen = {};
+        ws.forEach(function (w) {
+            seen[id(w)] = true;
+        });
+        var grew = true,
+            all = workspace.windowList();
+        while (grew) {
+            grew = false;
+            all.forEach(function (x) {
+                if (x.deleted || seen[id(x)] || !x.transientFor) return;
+                if (!seen[id(x.transientFor)]) return;
+                seen[id(x)] = true;
+                out.push(x);
+                grew = true;
+            });
+        }
+        return out;
+    }
+    function busy(list, on) {
+        list.forEach(function (w) {
+            if (on) scratchBusy[id(w)] = true;
+            else delete scratchBusy[id(w)];
         });
     }
-    // scratchpad_move on a window. KWin first: a window KWin won't minimize (isMinimizable, a
-    // rule), or one with a modal dialog (KWin leaves that up, on every desktop once its parent
-    // is: workspace.cpp updateMinimizedOfTransients), is refused, reason (a).
+    // i3's scratchpad_move (T29). A workspace: each child its own send, as i3's loop; with the
+    // focus going, the active window is let go once first. Returns nothing; refusals are logged.
     function sendToScratch(c) {
-        var w = c && c.win !== null ? wins[c.win] : null;
-        if (!w) return;
-        var why = !w.minimizable
-            ? "KWin won't minimize it"
-            : hasModal(w)
-              ? "it has a modal dialog"
-              : floatedOf(c)
-                ? "it is in a container floated whole, not yet"
-                : null;
-        if (why) {
-            // TODO(OPEN.md 129): a container floated whole is hidden whole.
-            log("SCRATCHPAD " + shortCaption(w) + ": refused, " + why);
-            return;
-        }
-        var key = id(w),
-            from = Tree.wsOf(c),
-            wasActive = workspace.activeWindow === w;
-        // KWin picks a window of its own inside the minimize only while this one is active
-        // (activation.cpp:435, probed): i3's next focus first, the one the model's move gives
-        // (moveToWorkspace's focusNext).
-        if (wasActive) {
-            var n = model.nextFocused(c),
-                d = n && n.type !== "ws" ? model.descendFocused(n) : null,
-                next = d && d.win !== null ? wins[d.win] : null;
-            switching++;
-            try {
-                workspace.activeWindow = next || null;
-            } finally {
-                switching--;
-            }
-        }
-        // KWin first: the model changes only once the minimize took (a rule can still refuse it).
-        scratchBusy[key] = true;
-        try {
-            w.minimized = true;
-        } finally {
-            delete scratchBusy[key];
-        }
-        if (!w.minimized) {
-            log(
-                "SCRATCHPAD " +
-                    shortCaption(w) +
-                    ": refused, KWin kept it shown"
-            );
-            if (wasActive) {
+        if (!c) return;
+        if (c.type === "ws") {
+            var a = workspace.activeWindow,
+                ac = a && !a.deleted ? model.byWin[id(a)] : null;
+            if (ac && Tree.wsOf(ac) === c) {
                 switching++;
                 try {
-                    workspace.activeWindow = w;
+                    workspace.activeWindow = null;
                 } finally {
                     switching--;
                 }
             }
+            c.focus.slice().forEach(function (k) {
+                sendOne(k);
+            });
+            schedule(c);
+            wantFocus();
             return;
         }
-        var tiling = !floats(c);
-        // A sticky one leaves sticky: all desktops is the hidden mark here.
-        if (c.sticky) model.setSticky(c, false);
-        model.scratchpadMove(c);
-        if (w.fullScreen) w.fullScreen = false;
-        if (tiling) {
-            untile(w);
-            setFloatingLook(w, true);
+        sendOne(c);
+    }
+    function sendOne(c) {
+        if (!c || model.inScratch(c)) return;
+        var fl = Tree.insideFloating(c),
+            unit = fl || c,
+            leaves = model.leaves({ nodes: [unit], win: null, type: "con" });
+        // A split or a group not floating yet floats whole first (T16): the helper moves it
+        // whole, so without it, refused, as Floating Toggle on a container.
+        if (
+            !fl &&
+            c.win === null &&
+            leaves.length > 1 &&
+            helperLoaded === false
+        ) {
+            log("SCRATCHPAD a container: refused, not without the helper");
+            return;
         }
-        placing[key] = true;
-        relocating++;
+        var base = leaves
+            .map(function (l) {
+                return wins[l.win];
+            })
+            .filter(Boolean);
+        if (!base.length) return;
+        var dialogs = dialogsOf(base).filter(function (x) {
+            return !model.inScratch(model.byWin[id(x)]);
+        });
+        var set = base.concat(dialogs);
+        // Checked before anything changes: KWin leaves a modal transient shown (but carries it
+        // onto all desktops), and a modal window's minimize takes its parent too
+        // (workspace.cpp:2277-2292); a window KWin won't minimize (a rule) would stay shown.
+        var bad = null,
+            why = "";
+        set.forEach(function (x) {
+            if (bad) return;
+            if (x.modal) {
+                bad = x;
+                why = "a modal dialog";
+            } else if (!x.minimizable) {
+                bad = x;
+                why = "KWin won't minimize it";
+            }
+        });
+        if (bad) {
+            log(
+                "SCRATCHPAD " +
+                    shortCaption(base[0]) +
+                    ": refused, " +
+                    shortCaption(bad) +
+                    " is " +
+                    (why === "a modal dialog" ? why : "one " + why)
+            );
+            return;
+        }
+        // KWin picks a window of its own inside a minimize only while that window is active
+        // (activation.cpp:435, probed): let the active one go first; the pass then activates the
+        // model's focus.
+        if (set.indexOf(workspace.activeWindow) >= 0) {
+            switching++;
+            try {
+                workspace.activeWindow = null;
+            } finally {
+                switching--;
+            }
+        }
+        var froms = [];
+        set.forEach(function (x) {
+            var k = model.byWin[id(x)],
+                ws = k ? Tree.wsOf(k) : null;
+            if (ws && froms.indexOf(ws) < 0) froms.push(ws);
+        });
+        var tiled = base.filter(function (x) {
+            var k = model.byWin[id(x)];
+            return k && !floats(k);
+        });
+        // KWin first. A member's minimize always takes: `minimizable` is the same rule check
+        // setMinimized makes (window.cpp:840-849).
+        sending++;
+        sendCaught = [];
+        busy(set, true);
         try {
-            w.onAllDesktops = true;
+            set.forEach(function (x) {
+                x.minimized = true;
+            });
+            set.forEach(function (x) {
+                if (!x.onAllDesktops) x.onAllDesktops = true;
+            });
         } finally {
-            delete placing[key];
-            relocating--;
+            busy(set, false);
+            sending--;
         }
+        var caught = sendCaught.filter(function (x) {
+            return set.indexOf(x) < 0;
+        });
+        sendCaught = [];
+        // Then the model: the window (or container), then its dialogs, each its own entry.
+        set.concat(caught).forEach(function (x) {
+            var k = model.byWin[id(x)];
+            if (!k) return;
+            if (k.sticky) model.setSticky(k, false);
+            model.setMinimized(id(x), false);
+            if (x.fullScreen) x.fullScreen = false;
+        });
+        model.scratchpadMove(c);
+        dialogs.concat(caught).forEach(function (x) {
+            var k = model.byWin[id(x)];
+            if (k && !model.inScratch(k)) model.scratchpadMove(k);
+        });
+        tiled.forEach(function (x) {
+            untile(x);
+            if (base.length === 1) setFloatingLook(x, true);
+        });
         log(
             "SCRATCHPAD " +
-                shortCaption(w) +
+                base.map(shortCaption).join(", ") +
+                (dialogs.length + caught.length
+                    ? " with " +
+                      dialogs.concat(caught).map(shortCaption).join(", ")
+                    : "") +
                 " hidden from workspace " +
-                (from ? from.num : "?")
+                froms
+                    .map(function (ws) {
+                        return ws.num;
+                    })
+                    .join(", ")
         );
-        schedule(from);
+        froms.forEach(schedule);
         wantFocus();
     }
     // scratchpad_show, null for the key's bare form, a window for a pager's restore.
     function scratchShow(con) {
         var f = model.focused;
-        // Step 1, the focused scratchpad window hidden, through KWin's checks.
-        if (!con && f && model.isScratchpad(f)) {
-            if (f.win !== null) sendToScratch(f);
-            else log("SCRATCHPAD a container: not yet"); // TODO(OPEN.md 129)
+        // Step 1, the focused scratchpad window or container hidden, through KWin's checks.
+        if (!con && f && f.type !== "ws" && model.isScratchpad(f)) {
+            sendOne(f);
             return;
         }
         var r = model.scratchpadShow(con);
@@ -8412,11 +8522,7 @@ var KI3 = (function () {
             }
             return;
         }
-        if (r.act === "show")
-            r.windows.forEach(function (c) {
-                var w = wins[c.win];
-                if (w) showFromScratch(w, r.to, r.fresh);
-            });
+        if (r.act === "show") showSet(r);
         log(
             "SCRATCHPAD " +
                 r.act +
@@ -8428,40 +8534,88 @@ var KI3 = (function () {
         if (r.to) schedule(r.to);
         wantFocus();
     }
-    // Off all desktops onto `ws` on its output, then restored; fresh: half the output's width,
-    // three quarters of its height, within the floating sizes, centred (scratchpad.c:193-200).
-    // The output first, while it is still on all desktops: a move to another output on one
-    // desktop swaps that desktop for the output's (relocate). KWin's move keeps its place
-    // relative to the output, i3's floating_fix_coordinates (con.c:1395-1401).
-    function showFromScratch(w, ws, fresh) {
+    // From __i3_scratch onto r.to: the window or container, and its dialogs still hidden, which
+    // KWin restores with it; the model moves them without the focus, so the focus stays on the
+    // window shown, as i3 focuses the container it shows. All under scratchBusy, so KWin's
+    // restores of the dialogs aren't taken for pager restores (C10).
+    function showSet(r) {
+        var base = r.windows
+            .map(function (c) {
+                return wins[c.win];
+            })
+            .filter(Boolean);
+        if (!base.length) return;
+        var dialogs = dialogsOf(base).filter(function (x) {
+            return model.inScratch(model.byWin[id(x)]);
+        });
+        dialogs.forEach(function (x) {
+            model.scratchpadBring(model.byWin[id(x)], r.to);
+        });
+        var fl = Tree.insideFloating(r.windows[0]),
+            whole = !!floatedOf(r.windows[0]);
+        var set = base.concat(dialogs);
+        busy(set, true);
+        try {
+            if (whole) {
+                // A container: its rect, which the pass lays its windows out in (placeFloated);
+                // fresh, or one never given a rect: half the output's width, three quarters of its
+                // height, within the floating sizes, centred (scratchpad.c:193-200).
+                var s = outputOf(r.to);
+                if (r.fresh || !fl.rect) fl.rect = freshRect(s, r.to, base[0]);
+                base.forEach(function (w) {
+                    toShown(w, r.to, false);
+                });
+            } else
+                base.forEach(function (w) {
+                    toShown(w, r.to, r.fresh);
+                });
+            dialogs.forEach(function (w) {
+                toShown(w, r.to, false);
+            });
+        } finally {
+            busy(set, false);
+        }
+    }
+    function freshRect(s, ws, w) {
+        var o = s.geometry,
+            a = areaOf(s, ws),
+            size = checkSize(
+                Math.round(o.width * 0.5),
+                Math.round(o.height * 0.75),
+                w
+            );
+        return {
+            x: Math.round(a.x + (a.width - size.width) / 2),
+            y: Math.round(a.y + (a.height - size.height) / 2),
+            width: size.width,
+            height: size.height,
+            out: outGeometry(s),
+        };
+    }
+    // Off all desktops onto `ws` on its output, then restored; `fresh`, a lone window sized as
+    // freshRect, before it shows. The output first, while it is still on all desktops: a move to
+    // another output on one desktop swaps that desktop for the output's (relocate). KWin's move
+    // keeps its place relative to the output, i3's floating_fix_coordinates (con.c:1395-1401).
+    function toShown(w, ws, fresh) {
         var key = id(w),
             s = outputOf(ws);
-        scratchBusy[key] = true;
         placing[key] = true;
         relocating++;
         try {
             if (w.output !== s) workspace.sendClientToScreen(w, s);
             w.desktops = [deskOf(ws.num)];
-            setFloatingLook(w, true);
-            // Sized before it shows, so it never shows at its old size first.
             if (fresh) {
-                var o = s.geometry,
-                    a = areaOf(s, ws),
-                    size = checkSize(
-                        Math.round(o.width * 0.5),
-                        Math.round(o.height * 0.75),
-                        w
-                    );
+                var g = freshRect(s, ws, w);
                 w.frameGeometry = {
-                    x: Math.round(a.x + (a.width - size.width) / 2),
-                    y: Math.round(a.y + (a.height - size.height) / 2),
-                    width: size.width,
-                    height: size.height,
+                    x: g.x,
+                    y: g.y,
+                    width: g.width,
+                    height: g.height,
                 };
             }
+            if (!floatedOf(model.byWin[key])) setFloatingLook(w, true);
             w.minimized = false;
         } finally {
-            delete scratchBusy[key];
             delete placing[key];
             relocating--;
         }
@@ -9957,11 +10111,6 @@ var KI3 = (function () {
         },
         // i3's move scratchpad and scratchpad show (§2 T29, T30).
         "Move to Scratchpad": function (c) {
-            if (c && c.win === null) {
-                // TODO(OPEN.md 129): a container or a workspace, floated whole and hidden.
-                log("SCRATCHPAD a container or a workspace: not yet");
-                return;
-            }
             sendToScratch(c);
         },
         "Scratchpad Show": function () {

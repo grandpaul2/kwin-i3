@@ -1911,6 +1911,13 @@ var Tree = (function () {
         return out;
     };
 
+    // A hidden dialog brought out with its window (kwin.js showSet): onto ws, no focus moved.
+    M.scratchpadBring = function (con, ws) {
+        var fl = con && insideFloating(con);
+        if (!fl || wsOf(fl) !== this.scratch) return;
+        this.moveToWorkspace(fl, ws, true);
+    };
+
     // A user's move or resize of a floating container ends its fresh state (floating.c:619,
     // :742, :767, :805; commands.c:480).
     M.scratchpadChanged = function (con) {

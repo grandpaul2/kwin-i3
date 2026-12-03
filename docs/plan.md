@@ -42,7 +42,7 @@ branch differs in places (a drag ends only on its own button's release there): a
 with their bar, layout toggle and resize (by key, its resize mode,
 and by mouse); workspaces that live on an output, with i3's workspace output and `assign`;
 floating (a window, or a container floated whole), sticky floating and the focus mode toggle;
-the scratchpad (`move scratchpad`, `scratchpad show`; `OPEN.md` item 129);
+the scratchpad (`move scratchpad`, `scratchpad show`);
 i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3's mouse ("The
 mouse", below: the tiling drag, the resize, the floating move); i3's window kinds and its `for_window`
 floating rules (`docs/definitions.md`); i3's settings for all of these (below). With them, i3's
