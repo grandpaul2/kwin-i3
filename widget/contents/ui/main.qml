@@ -57,6 +57,9 @@ PlasmoidItem {
         for (let i = 0; i < tasks.count; i++) {
             if (!role(i, R.IsWindow))
                 continue;
+            // A hidden scratchpad window: minimized, on all desktops (kwin-i3's mark).
+            if (role(i, R.IsMinimized) && role(i, R.IsOnAllVirtualDesktops))
+                continue;
             const g = role(i, R.Geometry);
             if (!g || g.width === undefined)
                 continue;          // a window not placed yet

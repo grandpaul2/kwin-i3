@@ -40,7 +40,7 @@
 //   - show(ws) reorders only the content's focus, not the global focus or the root's, reason
 //     (a): KWin owns activation, and the global focus follows KWin's (focusWin).
 //   - Fullscreen is i3's per-output fullscreen (CF_OUTPUT) only, a flag on the leaf.
-//   - No marks or urgency (docs/plan.md, "Out"). TODO(OPEN.md 129): the scratchpad.
+//   - No marks or urgency (docs/plan.md, "Out").
 
 var Tree = (function () {
     "use strict";
@@ -69,8 +69,11 @@ var Tree = (function () {
         list.splice(list.indexOf(ref), 0, item);
     }
 
+    // i3's all_cons order (con_new appends each con): scratchpadShow's step 4 walks it.
+    var conSeq = 0;
     function newCon(layout, win) {
         return {
+            seq: ++conSeq,
             type: "con",
             win: win === undefined ? null : win,
             layout: layout || "h",
@@ -88,7 +91,9 @@ var Tree = (function () {
     // floating_enable's nc: a CT_FLOATING_CON, splith, not yet holding anything.
     function newFloatingCon() {
         return {
+            seq: ++conSeq,
             type: "floating",
+            scratchpadState: "none", // i3's scratchpad_state: "none", "fresh", "changed"
             win: null,
             layout: "h",
             lastSplit: "h",
@@ -111,6 +116,23 @@ var Tree = (function () {
         this.previousWs = null; // i3's previous_workspace_name, as a number (back_and_forth)
         this.focusedWsNum = null; // the workspace focus was last set on (for previousWs)
         this.root = { type: "root", nodes: [], focus: [], parent: null };
+        // i3's __i3_scratch (tree.c:49-56): an internal workspace, on no output, never shown
+        // (workspace.c:441); not in `workspaces`, so no walk over the numbered ones meets it.
+        this.scratch = {
+            type: "ws",
+            num: null,
+            internal: true,
+            layout: "h",
+            wsLayout: "default",
+            lastSplit: "h",
+            nodes: [],
+            floating: [],
+            focus: [],
+            parent: null,
+            percent: 0,
+            win: null,
+            fullscreen: false,
+        };
     }
 
     var M = Model.prototype;
@@ -685,7 +707,7 @@ var Tree = (function () {
             fl.parent.floating.push(fl);
         }
         this.focused = con;
-        if (!to) return;
+        if (!to || to.internal) return;
         if (from && from !== to.num) this.previousWs = from; // kept if it closes, as i3 keeps the name
         this.focusedWsNum = to.num;
     };
@@ -1251,7 +1273,8 @@ var Tree = (function () {
         fixPercent(parent);
         con.percent = 0;
         fixPercent(target);
-        if (!ignoreFocus) restoreAfterMove(con, ws, !fs, old, oldWs, oldHead);
+        if (!ignoreFocus)
+            restoreAfterMove(con, ws, !fs && !ws.internal, old, oldWs, oldHead);
         if (focusNext) this.activate(this.descendFocused(focusNext));
         this.onRemoveChild(parent);
     };
@@ -1745,6 +1768,159 @@ var Tree = (function () {
         var con = this.byWin[win];
         if (con) con.minimized = !!on;
         return con || null;
+    };
+
+    // ---- the scratchpad (scratchpad.c) ------------------------------------------------------
+
+    function scratchState(con) {
+        var fl = con && insideFloating(con);
+        return fl ? fl.scratchpadState : "none";
+    }
+    // A window or container in the scratchpad, hidden or shown (scratchpad_state not NONE).
+    M.isScratchpad = function (con) {
+        return scratchState(con) !== "none";
+    };
+    // Hidden: on __i3_scratch.
+    M.inScratch = function (con) {
+        return !!con && wsOf(con) === this.scratch;
+    };
+
+    // scratchpad_move (scratchpad.c:19-71): con floated (a split whole, T16) and moved to
+    // __i3_scratch keeping its coordinates; the focus goes on as for any move away
+    // (moveToWorkspace). A workspace: each child in its focus order. Fullscreen ends
+    // (con_disable_fullscreen): here on the windows, where the flag is (K11). Returns the windows
+    // hidden.
+    M.scratchpadMove = function (con) {
+        var self = this;
+        if (!con) return [];
+        if (con.type === "ws") {
+            var all = [];
+            con.focus.slice().forEach(function (c) {
+                all = all.concat(self.scratchpadMove(c));
+            });
+            return all;
+        }
+        if (wsOf(con) === this.scratch) return [];
+        windowsIn(con).forEach(function (c) {
+            c.fullscreen = false;
+        });
+        var fl = insideFloating(con),
+            state = "changed";
+        if (!fl) {
+            if (!this.floatingEnable(con)) return [];
+            fl = con.parent;
+            state = "fresh";
+        }
+        this.moveToWorkspace(fl, this.scratch);
+        if (fl.scratchpadState === "none") fl.scratchpadState = state;
+        return windowsIn(fl);
+    };
+
+    // scratchpad_show (scratchpad.c:85-209). con null: i3's bare `scratchpad show` (a key);
+    // con given: with criteria, or a pager's activation of a hidden one (handlers.c:786-788).
+    // Returns { act, windows, fullscreenEnded, fresh, from, to }: act "hide" (as scratchpadMove,
+    // the windows hidden), "focus" (a scratchpad window here focused), "move" (a shown one
+    // brought from another workspace), "show" (from __i3_scratch), or "none".
+    M.scratchpadShow = function (con) {
+        var focused = this.focused,
+            fl;
+        var out = { act: "none", windows: [], fullscreenEnded: null };
+        if (!focused) return out;
+        // 1: the focus is a scratchpad window: hidden again.
+        if (!con && this.isScratchpad(focused)) {
+            out.act = "hide";
+            out.windows = this.scratchpadMove(focused);
+            return out;
+        }
+        // 2: the focus's fullscreen ends; here only a window is ever fullscreen (K11).
+        if (focused.fullscreen) {
+            focused.fullscreen = false;
+            out.fullscreenEnded = focused;
+        }
+        var active = wsOf(focused),
+            self = this;
+        if (!con) {
+            // 3: an unfocused scratchpad window on the focused workspace: focused.
+            var here = insideFloating(focused);
+            for (var i = 0; i < active.floating.length; i++) {
+                fl = active.floating[i];
+                if (fl.scratchpadState !== "none" && fl !== here) {
+                    this.activate(this.descendTilingFocused(fl));
+                    out.act = "focus";
+                    return out;
+                }
+            }
+            // 4: a shown one on another workspace, the first in all_cons (creation) order: moved here.
+            var best = null,
+                bestSeq = Infinity;
+            Object.keys(this.workspaces).forEach(function (n) {
+                var ws = self.workspaces[n];
+                if (ws === active) return;
+                ws.floating.forEach(function (f) {
+                    if (f.scratchpadState === "none") return;
+                    var s = Math.min.apply(
+                        null,
+                        [f.seq].concat(
+                            windowsIn(f).map(function (c) {
+                                return c.seq;
+                            })
+                        )
+                    );
+                    if (s < bestSeq) {
+                        bestSeq = s;
+                        best = f;
+                    }
+                });
+            });
+            if (best) {
+                out.from = wsOf(best);
+                this.moveToWorkspace(best, active);
+                if (wsOf(best) !== active) return out; // refused (focusPermits)
+                this.activate(this.descendFocused(best));
+                out.act = "move";
+                out.windows = windowsIn(best);
+                out.to = active;
+                return out;
+            }
+        } else if (!this.isScratchpad(con)) return out;
+        var current = con ? wsOf(con) : this.scratch;
+        // With criteria, shown on the focused workspace: hidden.
+        if (con && current !== this.scratch && current === active) {
+            out.act = "hide";
+            out.windows = this.scratchpadMove(con);
+            return out;
+        }
+        // 5: else the one sent longest ago (a send appends to the floating list).
+        fl = con ? insideFloating(con) : this.scratch.floating[0];
+        if (!fl) return out;
+        // 6: to the focused workspace, sized by the caller if fresh; focused.
+        this.moveToWorkspace(fl, active);
+        if (wsOf(fl) !== active) return out; // refused (focusPermits)
+        this.activate(this.descendFocused(fl));
+        out.act = current === this.scratch ? "show" : "move";
+        out.windows = windowsIn(fl);
+        out.fresh = fl.scratchpadState === "fresh";
+        out.from = current;
+        out.to = active;
+        return out;
+    };
+
+    // A user's move or resize of a floating container ends its fresh state (floating.c:619,
+    // :742, :767, :805; commands.c:480).
+    M.scratchpadChanged = function (con) {
+        var fl = con && insideFloating(con);
+        if (fl && fl.scratchpadState === "fresh")
+            fl.scratchpadState = "changed";
+    };
+
+    // A window found hidden at a load or a rebuild (kwin.js adoptWindow): into __i3_scratch,
+    // no focus moved, as i3's restore keeps it there (load_layout.c:462-470).
+    M.toScratch = function (con) {
+        var fl = con && insideFloating(con);
+        if (!fl) return null;
+        this.moveToWorkspace(fl, this.scratch, true);
+        if (fl.scratchpadState === "none") fl.scratchpadState = "changed";
+        return con;
     };
 
     // ---- resize (commands.c cmd_resize_tiling_width_height) --------------------------------

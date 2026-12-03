@@ -116,6 +116,10 @@ function it ports.
   floating containers; the focus itself is never on one, only on what it holds.
 - **Shares** (`percent`) of siblings sum to 1 (`fixPercent`, on attach, detach, close and move):
   a child with no share gets the average of the others', then all are divided by the total.
+- **The scratchpad's workspace**, i3's `__i3_scratch` (`tree.c:49-56`): internal, on no output,
+  never shown, outside the numbered workspaces; its floating list is the hidden scratchpad
+  windows, the one sent longest ago first. A floating container carries i3's `scratchpad_state`
+  (none, fresh, changed).
 - **The model's own state**: the global focus, the previous workspace (for back-and-forth), and
   the workspace focus was last on.
 - **Departures from i3, by design**: workspaces are KWin desktops and are never closed when empty;
@@ -126,7 +130,7 @@ function it ports.
   output fullscreen only; K11, reason (a): KWin fullscreens windows); no shares above a workspace
   (outputs and contents have none in i3's rendering either); showing a workspace (`show`) reorders
   only its content's focus stack, the global focus following KWin's activation (reason (a): KWin
-  activates, the model follows); no marks, no urgency (`docs/plan.md`, "Scope"); no scratchpad yet (`OPEN.md` item 129); a
+  activates, the model follows); no marks, no urgency (`docs/plan.md`, "Scope"); a
   minimized window stays in the tree, skipped by every descent, focus move and insertion
   (`reachable`), reason (g): i3 rejects minimize (`handlers.c:849-858`) (§5 C9, §10 V7).
 
@@ -177,6 +181,8 @@ ports: the i3 function is named, and the code follows it, edge cases included.
 | T27 | **Focus parent** (`focusParent`; Meta+A) | the focused container's parent takes the focus; from a floating window, its workspace; never above the workspace, and not out of a fullscreen window. KWin's focus stays on the window the container would descend to; every window in the focused container is drawn focused; a window opened then goes beside the container, and a move or a layout key acts on the whole container | = | `level_up` (past the floating container, `tree.c:392`); `con_inside_focused` (x.c) for the look |
 | T27a | **Focus child** (`focusChild`; unbound) | the focused container's most recently focused child takes the focus (a minimized window skipped, §5 C9); from a workspace, its last focused tiling child or floating window, stepping through its floating container; from a window, nothing | = | `level_down` (`tree.c:412`, the floating container's step at `:418`). Unbound, as in i3's shipped config (`#bindsym $mod+d focus child`) |
 | T28 | Resize inside a tabbed or stacked container | the container is skipped: the resize goes to the nearest split around it | = | `resize_find_tiling_participants` |
+| T29 | **Move to Scratchpad** (`scratchpadMove`; Meta+Shift+minus) | the window's fullscreen ends; a tiling window is floated (T16) and its state is fresh, a floating one's changed (unless it had one); it goes to `__i3_scratch` keeping its place, and the focus goes on as for any move away (T24). In KWin: minimized and put on all desktops, i3's own published state for it (`ewmh.c:155-161`); KWin's own pick inside the minimize is forestalled by activating i3's next first (KWin picks only while the window is active, `activation.cpp:435`). A sticky window leaves sticky. **Refused** (logged) for a window KWin won't minimize (`minimizable` false, or a rule) and for one with a modal dialog, which KWin leaves shown on every desktop (`workspace.cpp` `updateMinimizedOfTransients`); with a container or a workspace focused (focus parent), nothing yet (`OPEN.md` item 129) | ≠ | `scratchpad_move` (`scratchpad.c:19-71`). ≠ in the refusals, the sticky flag and a container: reason (a), KWin's minimize is the only hide a script has, and its all-desktops flag is the hidden mark |
+| T30 | **Scratchpad Show** (`scratchpadShow`; Meta+minus) | the first that applies: the focus is a scratchpad window: hidden again (T29); else the focus's fullscreen ends, then a scratchpad window on the focused workspace not focused: focused; a shown one on another workspace (the first created): moved here and focused; else the one sent longest ago comes to the focused workspace, on its output, focused, so repeated presses cycle. A fresh one is sized to half its output's width and three quarters of its height, within the floating sizes (R20), centred; a changed one keeps its place relative to its output (KWin's move between outputs). A move or resize, by key or by mouse, makes it changed; tiling it (Floating Toggle) takes it out of the scratchpad. Nothing to show: nothing | = | `scratchpad_show` (`scratchpad.c:85-209`), `floating_fix_coordinates` (`con.c:1395-1401`); fresh to changed: `floating.c:619`, `:742`, `:767`, `:805`, `commands.c:480`; tiling ends it (the state lives on the floating container, `floating_disable`) |
 
 ---
 
@@ -252,6 +258,7 @@ then `src/kwin.js` `adoptWindow`. **=** as in i3 · **≠** differs · **+** no 
 | X5 | A move KWin starts on a tiling window: the app's own header bar asking to be moved (GTK, Electron, a browser's tab strip), KWin's Move Window, the window menu's Move | refused: the helper ends it on the next turn and holds its pointer motions until then, the window staying in its tile. **Without the helper** (and so Meta+drag, F9): out of its tile, floating where dropped | ≠ | i3 ignores a client's move request on a tiling window (`handlers.c:936`) and has no keyboard or menu move; KWin runs each as its own interactive move (6.8.3 `xdgshellwindow.cpp:869-878`), before any input filter, so the helper ends it once started (`TilingDrag::watchMoves`), not a cancel, which can't put a window alone back in the root tile (`kwin-notes.md`); until then its motions stop at the helper's filter (`TilingDragFloat`), so no step untiles it first, a second request's pointer warp included (Steam sends two). A touch or tablet move isn't held: its first step can untile the window, which then floats where dropped. Without the helper: ≠, reason (a). Floating windows move as ever (F1); Meta+Shift+drag (G5) or Meta+Shift+Space floats a tiling one first. G5's move is the one let through: the helper's own, for as long as it lasts |
 | X6 | KWin refuses to tile it (not resizable, or not on the tile's desktop) | floating; a fullscreen window stays in the tree, out of the tiles, until fullscreen ends | ≠ | i3 tiles any window; KWin's tiles can't hold one that won't resize. **Kept**, reason (a). |
 | X7 | The tiling windows' minimum sizes don't fit the output | the one with the largest minimum along that axis floats, repeatedly (`floatWhatCannotFit`), until it fits again: then back in its place (`fitAgain`, Y2) | ≠ | i3 ignores size hints on tiling windows (`plan.md` reason (a)). **Kept**: a Wayland client can't be drawn smaller than its minimum; it would hang outside its tile |
+| X8 | A window in the scratchpad (T29) | hidden, it is on all desktops but not sticky, and no rule changes its kind until it is shown | = | i3 publishes a hidden scratchpad window as on all desktops (`ewmh.c:155-161`) and doesn't read that as sticky (`manage.c:484-490`) |
 
 ### A floating window's size
 
@@ -398,7 +405,8 @@ A new window still opens on the focused workspace (**C1**): kwin-i3 moves it the
 | C6 | A tiling window closes, in a split with others | kwin-i3 | the previous focus in that split, recorded as it closes | — | = | `con_next_focused` |
 | C7 | A window at a workspace's top level, or a floating one, closes | kwin-i3 | i3's next focus (`con_next_focused`): the workspace's most recently focused window other than it, minimized ones skipped, over KWin's choice (here the window under the pointer, `NextFocusPrefersMouse=true`; stock Plasma: KWin's most recently used) | — | = | As C6. A parent whose modal dialog KWin activates in its place takes its place in the model's focus order right behind the dialog (`activatedNow`, `windowActivated`), as i3 focuses a window at its opening before its dialog |
 | C8 | The last window of a workspace closes | kwin-i3 | the empty workspace; no window active | — | = | |
-| C9 | The focused window is minimized | kwin-i3 | i3's next focus (C7) over KWin's choice: KWin activates its own inside `doMinimize`, before `minimizedChanged`, so `windowActivated` sees the focused window's flag set while the model's isn't, and takes it for the minimize | — | = | i3's `move scratchpad`: the window leaves the layout (§10 V7), and the focus kwin-i3 chooses never lands on a minimized window (`tree.js` `reachable`: `nextFocused`, `descendFocused`, the focus keys, the mode toggle skip it); restoring it is an activation (the task manager, Alt+Tab). Also when KWin's own pick is no window of the tree (none, the desktop, a gap strip under the pointer): the minimize itself moves the focus to i3's next. |
+| C9 | The focused window is minimized | kwin-i3 | i3's next focus (C7) over KWin's choice: KWin activates its own inside `doMinimize`, before `minimizedChanged`, so `windowActivated` sees the focused window's flag set while the model's isn't, and takes it for the minimize | — | = | Like i3's `move scratchpad` (§2 T29): the window leaves the layout (§10 V7), and the focus kwin-i3 chooses never lands on a minimized window (`tree.js` `reachable`: `nextFocused`, `descendFocused`, the focus keys, the mode toggle skip it); restoring it is an activation (the task manager, Alt+Tab). Also when KWin's own pick is no window of the tree (none, the desktop, a gap strip under the pointer): the minimize itself moves the focus to i3's next. |
+| C10 | A hidden scratchpad window restored from outside (the task manager, Alt+Tab, a pager: KWin un-minimizes it, then activates it) | kwin-i3 | as Scratchpad Show on that window (§2 T30): onto the focused workspace, on its output, focused; no desktop switches, as it is on all desktops. Activated without the restore: refused, the focus put back. With no focus anywhere: hidden again | — | = | i3's pager request on a scratchpad window is `scratchpad_show` on it (`handlers.c:776-788`); an application's request on one is ignored (`:797-799`) |
 
 **D. Workspaces and outputs changed from outside**
 
@@ -693,7 +701,9 @@ All keys are kglobalaccel shortcuts on component `kwin`, named `kwin-i3 <Action>
 of a pair has the key in its name (`kwin-i3 Focus Left (J)`), and Move to Workspace N is
 `kwin-i3 Move to Workspace N (symbol)` (the id an install already holds its key under); a rebinding is kept by kglobalaccel.
 Checked against i3 4.24's shipped config (`etc/config.keycodes`, what `i3-config-wizard` writes),
-with `$mod` as the wizard's Win choice.
+with `$mod` as the wizard's Win choice. A command only i3's fallback config (`etc/config`, used
+when the wizard is declined) binds takes its key from there, `$mod` as Win: today the
+scratchpad's two (K24).
 
 **=** as in i3 · **≠** differs (the reason in the note) · **+** no i3 counterpart (Plasma's)
 
@@ -724,6 +734,7 @@ with `$mod` as the wizard's Win choice.
 | K21 | Dump State | none | + | `tools/capture`, on a key the user binds (README, Install step 6) |
 | K22 | Any other command on a key (`bindsym`, arguments, `mode`, chains) | none | ≠ | kept: no command language, so a key's action takes no arguments, `mode` or chain (§4 S5, S8). Reason (d). |
 | K23 | The volume and media keys (i3's config binds them to `pactl`) | Plasma's | ≠ | hardware is Plasma's (`plan.md` Out), and another component's shortcut stays its own: reasons (d), (e) |
+| K24 | Move to Scratchpad, Scratchpad Show | Meta+Shift+minus, Meta+minus | = | i3's fallback config (`etc/config:121`, `:125`), by symbol as its `bindsym`, so not refitted by position: KWin sees Shift+minus as `_` (registered `Meta+_`), and on a layout where Shift+minus isn't `_` the key needs rebinding. Meta+minus is Plasma's Zoom Out: with the key override on, kwin-i3's runs (§8 "Shared keys"), as Meta+W over the Overview (K7) |
 
 - **Move Right's second key is Meta+:** because Shift+; arrives as `:`; Meta+Shift+; never fires.
 - **Floating windows by key**: a move is refused only if the window would leave every output;
@@ -869,7 +880,7 @@ Checked against i3 4.24's `con.c` (`con_enable_fullscreen`, `con_get_fullscreen_
 | V5 | A fullscreen window floated or tiled again, or moved | it stays fullscreen; focus and moves across it are blocked (§2, §5) | = | |
 | V6 | A new window on a workspace with a fullscreen window | `popupDuringFullscreen`: `smart` (default), `ignore`, `leave_fullscreen`, `all`, as §5 C5 says | ≠ | i3's setting and values; the fullscreen window's own modal dialog takes the focus under `ignore` too (C5: KWin's modal rule). Reason (a). |
 | V6b | The other windows of a workspace with a fullscreen window, tiling or floating | an activation of one by KWin (Alt+Tab, the task manager, an app's request KWin lets through) ends the fullscreen and focuses it (`unblocksFullscreen`, the model's `activateUnblock`); the focus mode toggle the same. Not KWin's pick at a close (C7 decides), not a window still opening (adopted since the last pass: KWin's second activation of a newcomer is C5's, `opening`), and not the fullscreen window's own modal dialog, which KWin activates in its parent's place (KWin's modal rule, C5): reason (a). A floating window is never drawn over a fullscreen one meanwhile, but by `popupDuringFullscreen` (C5) | ≠ | i3's `con_activate_unblock` (`con.c:302-309`): a pager's request and an app's under `focus_on_window_activation smart` on a visible workspace (`handlers.c:782-804`), and `focus mode_toggle` (`commands.c:1421`); its focus commands won't pass a fullscreen window (`con_fullscreen_permits_focusing`, T22). Drawing: `render.c:253-270`. ≠ only in the modal dialog, reason (a) |
-| V7 | Minimize | out of the layout, its share to its siblings; back where it was when restored (the leaf stays in the tree, marked `_` in the tree log); never the focus's choice (§5 C9), never what a move swaps with or counts as company (a window whose other siblings are all minimized moves as a lone child, T10), and no part of a resize's shares; a close that leaves a split holding only minimized windows sends the focus on up, as from that split. Across a reload without the plugins a minimized window loses its place (P3) | ≠ | i3 rejects a minimize, whoever asks, a taskbar included (`handlers.c:849-858`, `WM_CHANGE_STATE` iconic reset to normal). Reason (g): Plasma's minimize and restore are the user's. Its nearest i3 shape is the scratchpad's, which leaves the layout too, though `scratchpad show` brings the window back floating (`scratchpad.c`); the scratchpad itself is not built yet (`OPEN.md` item 129). |
+| V7 | Minimize | out of the layout, its share to its siblings; back where it was when restored (the leaf stays in the tree, marked `_` in the tree log); never the focus's choice (§5 C9), never what a move swaps with or counts as company (a window whose other siblings are all minimized moves as a lone child, T10), and no part of a resize's shares; a close that leaves a split holding only minimized windows sends the focus on up, as from that split. Across a reload without the plugins a minimized window loses its place (P3) | ≠ | i3 rejects a minimize, whoever asks, a taskbar included (`handlers.c:849-858`, `WM_CHANGE_STATE` iconic reset to normal). Reason (g): Plasma's minimize and restore are the user's. Its nearest i3 shape is the scratchpad's, which leaves the layout too, though `scratchpad show` brings the window back floating (`scratchpad.c`); the scratchpad is T29, where kwin-i3's own hide uses KWin's minimize, so a window the user minimizes stays V7's. |
 | V8 | Maximize | no handler: it leaves its tile, the next pass puts it back, and that clears the maximize | = | i3 has no maximize and ignores the request |
 | V9 | A window moved to another desktop by someone else (Overview, a window rule), on the output it is on | kwin-i3 follows: a move to that workspace | = | i3 moves the window on `_NET_WM_DESKTOP`. Not a tiling window moved to another output, by itself or by Move to Screen (V11) |
 | V10 | A window put on all desktops, or on two (outside kwin-i3's own relocate) | all: sticky floating (§3 R3, X4), an already floating one too; two: leaves the tree until it is on one (R13) | ≠ | i3 floats it and makes it sticky only if `floating_enable` succeeds (`handlers.c:890-895`), so an already floating window isn't made sticky (X4 is this row's tiling half). Reason (a): KWin applies the request itself before kwin-i3 hears of it, so refusing it means undoing it, and KWin's own "On All Desktops" menu entry would snap back. |
@@ -937,6 +948,11 @@ One that should change becomes an `OPEN.md` or `LATER.md` item.
   test).
 - **A window kept out of the tree, quick-tiled by KWin into one of kwin-i3's tiles**, loses that
   tile at the next pass.
+- **The scratchpad across a reload**: KWin keeps no mark a script can read but the window's
+  state, so a window minimized and on all desktops is read back as a hidden scratchpad window
+  (changed), a window the user minimized and put on all desktops included; a shown scratchpad
+  window comes back as a plain floating one, and the hidden ones' send order is the adoption
+  order. i3's restart keeps `scratchpad_state` (`load_layout.c:462-470`): reason (a).
 - **Internal, harmless**: a closed window of a container floated whole leaves its laid-out rect
   in the script's memory for the session (`floatedLaid`), as one closed mid-crossing does its mark; every key places all workspaces again (idempotent, but logged).
 
@@ -1098,7 +1114,8 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 ### The workspace widget
 
 `widget/`: a button for each workspace in use (with windows, or visible), drawn at its output's
-shape with its windows as rectangles; the focused workspace bold, the visible ones highlighted; a
+shape with its windows as rectangles (a hidden scratchpad window, minimized and on all desktops,
+left out); the focused workspace bold, the visible ones highlighted; a
 named desktop shows "N name". A click runs `kwin-i3 Workspace N` (as Meta+N); the wheel steps
 through workspaces in use, wrapping. One setting, "Numbers only". The widget is kwin-i3's:
 without kwin-i3 it draws, and a click does nothing: it doesn't fall back to KWin's own switch, as
@@ -1139,7 +1156,8 @@ Checked against i3 4.24's `main.c` (start, `tree_restore`, `manage_existing_wind
 6. Meanwhile, at once: register the keys, ask the helper to fit them, check the position keys, the plugins and per-output desktops (logged, §13), place everything. So the keys exist
    before step 7 has run.
 7. **Adopt every other window**, bottom of the stack first (so the focus order follows
-   stacking), and focus KWin's active window.
+   stacking), and focus KWin's active window. A window minimized and on all desktops goes back to
+   the scratchpad (§10, "The scratchpad across a reload").
 
 An exception during load releases (below). The effect is asked again at every reconfigure: two
 missed answers (1 s each) turn the frame off; an answer turns it on and borders are given back

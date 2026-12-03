@@ -186,7 +186,7 @@ finish() {
 #   point X Y                       move the pointer
 declare -A EVDEV=(
     [Meta]=125 [Shift]=42 [Ctrl]=29 [Alt]=56
-    [Left]=105 [Right]=106 [Up]=103 [Down]=108 [Space]=57 [Tab]=15 [Enter]=28 [Return]=28 [Escape]=1 [";"]=39 [":"]=39
+    [Left]=105 [Right]=106 [Up]=103 [Down]=108 [Space]=57 [Tab]=15 [Enter]=28 [Return]=28 [Escape]=1 [";"]=39 [":"]=39 ["-"]=12 ["_"]=12
     [Q]=16 [W]=17 [E]=18 [R]=19 [T]=20 [Y]=21 [U]=22 [I]=23 [O]=24 [P]=25
     [A]=30 [S]=31 [D]=32 [F]=33 [G]=34 [H]=35 [J]=36 [K]=37 [L]=38
     [Z]=44 [X]=45 [C]=46 [V]=47 [B]=48 [N]=49 [M]=50
@@ -201,6 +201,7 @@ press() {
     unset 'parts[-1]'
     mods=("${parts[@]}")
     [[ $key == ":" ]] && mods+=(Shift) # ':' is Shift+; on a US keyboard
+    [[ $key == "_" ]] && mods+=(Shift) # and '_' Shift+-
     for k in "${mods[@]}"; do cmds+=("key ${EVDEV[$k]} down"); done
     cmds+=("key ${EVDEV[$key]} down" "key ${EVDEV[$key]} up")
     for ((k = ${#mods[@]} - 1; k >= 0; k--)); do cmds+=("key ${EVDEV[${mods[k]}]} up"); done

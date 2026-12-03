@@ -401,7 +401,7 @@ var KI3 = (function () {
         if (!timer.active) timer.start();
     }
     function schedule(ws) {
-        if (!ws) return;
+        if (!ws || ws.internal) return; // __i3_scratch: never shown, nothing to place
         dirty[ws.num] = true;
         kick();
     }
@@ -4012,6 +4012,11 @@ var KI3 = (function () {
                 crossing: !!crossing[key],
             })
         );
+        // Minimized and on all desktops, found at a load or a rebuild: a scratchpad window kwin-i3
+        // hid (its one mark KWin keeps), so back in __i3_scratch, as i3's restore keeps it
+        // (§12). Not while relocate carries a window across outputs on all desktops.
+        var hidden = !fresh && w.minimized && w.onAllDesktops && !crossing[key];
+        if (hidden) kind = "floating";
         // A window on all desktops that a rule tiles (`floating disable`, as i3's for_window over
         // its sticky float): off all desktops onto its workspace first, KWin's tiles being one
         // desktop's (§3 R3, X4).
@@ -4059,7 +4064,10 @@ var KI3 = (function () {
         if (fresh) opening[key] = fs || true;
         // i3's nc->sticky, from the window (manage.c:486-490); not while relocate carries it.
         var sticky = w.onAllDesktops && !crossing[key];
-        if (kind === "floating") {
+        if (kind === "floating" && hidden) {
+            model.toScratch(model.openFloating(key, ws));
+            setFloatingLook(w, true);
+        } else if (kind === "floating") {
             model.setSticky(model.openFloating(key, ws), sticky);
             setFloatingLook(w, true);
             if (fresh) clampFloating(w);
@@ -4068,7 +4076,7 @@ var KI3 = (function () {
             untiledYet[key] = true;
         }
         if (w.fullScreen) model.setFullscreen(key, true);
-        if (w.minimized) model.setMinimized(key, true);
+        if (w.minimized && !hidden) model.setMinimized(key, true);
         connectWindow(w);
         // i3's manage.c:437: a newcomer takes the focus only on the focused output's visible
         // workspace (§5 C1, C3); one that asked for its desktop takes it there (C4). Otherwise
@@ -4113,7 +4121,11 @@ var KI3 = (function () {
                 w.caption +
                 " " +
                 kind +
-                (kind === "floating" && sticky ? " sticky" : "") +
+                (hidden
+                    ? " scratchpad"
+                    : kind === "floating" && sticky
+                      ? " sticky"
+                      : "") +
                 " ws " +
                 ws.num +
                 (placed
@@ -4320,6 +4332,7 @@ var KI3 = (function () {
             dropWindow(w);
             return;
         }
+        if (model.inScratch(con)) return; // hidden: floating until shown
         // In a floated container the window carries no floating flag of its own, and a rule's
         // `floating disable` finds nothing to undo (floating_disable on a con not floating).
         if (floatedOf(con)) return;
@@ -4407,6 +4420,22 @@ var KI3 = (function () {
         w.keepAboveChanged.connect(guard("above", reassert));
         w.minimizedChanged.connect(
             guard("minimized", function () {
+                if (scratchBusy[key]) return; // kwin-i3's own hide or show
+                var hid = model.byWin[key];
+                if (hid && model.inScratch(hid)) {
+                    // Restored outside kwin-i3 (the task manager, Alt+Tab: un-minimized before the
+                    // activation, probed): i3's pager path, scratchpad_show on it (handlers.c:786-788).
+                    if (!w.minimized) {
+                        log(
+                            "SCRATCHPAD " +
+                                shortCaption(w) +
+                                " restored outside kwin-i3: shown here"
+                        );
+                        scratchShow(hid);
+                        wantFocus();
+                    }
+                    return;
+                }
                 var focusedBefore = model.focused;
                 var con = model.setMinimized(key, w.minimized); // i3's scratchpad rule (§5 C9)
                 // The focused window minimized and KWin's own pick not a window of the tree (none, the
@@ -4430,6 +4459,7 @@ var KI3 = (function () {
         w.fullScreenChanged.connect(
             guard("fullscreen", function () {
                 delete pendingFs[key]; // the request landed (or ended)
+                if (model.inScratch(model.byWin[key])) return;
                 model.setFullscreen(key, w.fullScreen);
                 var con = model.byWin[key];
                 // con_enable_fullscreen (con.c:1286-1289): the window takes the focus, unless its
@@ -4458,6 +4488,7 @@ var KI3 = (function () {
                 // A parent KWin moves along with its modal dialog is still followed (below).
                 if (relocating && w.desktops.length !== 1) return;
                 var con = model.byWin[key];
+                if (model.inScratch(con)) return; // hidden: on all desktops is its mark
                 if (!con && placing[key]) return; // placeNew giving a dialog its parent's desktop
                 if (!con) {
                     if (w.desktops.length === 1 || w.onAllDesktops)
@@ -4572,7 +4603,8 @@ var KI3 = (function () {
                 var con = model.byWin[key],
                     place = floatPlace[key];
                 delete floatPlace[key];
-                if (!con) return;
+                if (!con || model.inScratch(con)) return;
+                model.scratchpadChanged(con);
                 var ws = Tree.wsOf(con);
                 // A move that floated it, cancelled (Escape): KWin put it back in a custom tile, one
                 // of kwin-i3's, at the centre it started from (6.7.5 window.cpp:1085-1089), so the
@@ -4624,6 +4656,7 @@ var KI3 = (function () {
                 }
                 var con = model.byWin[key];
                 if (!con || placing[key] || dragging || inDrag(w)) return;
+                if (model.inScratch(con)) return;
                 var ws = Tree.wsOf(con);
                 if (w.output && w.output !== outputOf(ws)) {
                     log(
@@ -4697,6 +4730,163 @@ var KI3 = (function () {
                 schedule(Tree.wsOf(model.byWin[key]));
             })
         );
+    }
+
+    // ---- the scratchpad (scratchpad.c; behaviour.md §2 T29, T30) --------------------------
+
+    // A hidden scratchpad window is minimized and on all desktops: i3 publishes one as on all
+    // desktops (ewmh.c:155-161), so a task manager lists it everywhere and its restore switches
+    // no desktop. scratchBusy marks kwin-i3's own minimize and restore for minimizedChanged.
+    var scratchBusy = {};
+    function hasModal(w) {
+        return workspace.windowList().some(function (x) {
+            return !x.deleted && x.modal && x.transientFor === w;
+        });
+    }
+    // scratchpad_move on a window. KWin first: a window KWin won't minimize (isMinimizable, a
+    // rule), or one with a modal dialog (KWin leaves that up, on every desktop once its parent
+    // is: workspace.cpp updateMinimizedOfTransients), is refused, reason (a).
+    function sendToScratch(c) {
+        var w = c && c.win !== null ? wins[c.win] : null;
+        if (!w) return;
+        var why = !w.minimizable
+            ? "KWin won't minimize it"
+            : hasModal(w)
+              ? "it has a modal dialog"
+              : null;
+        if (why) {
+            log("SCRATCHPAD " + shortCaption(w) + ": refused, " + why);
+            return;
+        }
+        var key = id(w),
+            from = Tree.wsOf(c),
+            tiling = !floats(c);
+        // A sticky one leaves sticky: all desktops is the hidden mark here.
+        if (c.sticky) model.setSticky(c, false);
+        if (w.fullScreen) w.fullScreen = false;
+        model.scratchpadMove(c);
+        if (tiling) {
+            untile(w);
+            setFloatingLook(w, true);
+        }
+        // KWin picks a window of its own inside the minimize only while this one is active
+        // (activation.cpp:435, probed): i3's next focus first.
+        if (workspace.activeWindow === w) {
+            var f = model.focused,
+                d = f && f.type !== "ws" ? model.descendFocused(f) : null,
+                next = d && d.win !== null ? wins[d.win] : null;
+            switching++;
+            try {
+                workspace.activeWindow = next || null;
+            } finally {
+                switching--;
+            }
+        }
+        scratchBusy[key] = true;
+        placing[key] = true;
+        relocating++;
+        try {
+            w.minimized = true;
+            if (w.minimized) w.onAllDesktops = true;
+        } finally {
+            delete scratchBusy[key];
+            delete placing[key];
+            relocating--;
+        }
+        if (!w.minimized) {
+            // A KWin rule forcing it shown: back where the focus is, as a show.
+            log("SCRATCHPAD " + shortCaption(w) + ": KWin kept it shown");
+            scratchShow(c);
+            return;
+        }
+        log(
+            "SCRATCHPAD " +
+                shortCaption(w) +
+                " hidden from workspace " +
+                (from ? from.num : "?")
+        );
+        schedule(from);
+        wantFocus();
+    }
+    // scratchpad_show, null for the key's bare form, a window for a pager's restore.
+    function scratchShow(con) {
+        var f = model.focused;
+        // Step 1, the focused scratchpad window hidden, through KWin's checks.
+        if (!con && f && f.win !== null && model.isScratchpad(f)) {
+            sendToScratch(f);
+            return;
+        }
+        var r = model.scratchpadShow(con);
+        if (r.fullscreenEnded) {
+            var fw = wins[r.fullscreenEnded.win];
+            if (fw && fw.fullScreen) fw.fullScreen = false;
+        }
+        if (r.act === "none") {
+            log("SCRATCHPAD nothing to show");
+            // A restore from outside with nowhere to go: hidden again.
+            var cw = con && wins[con.win];
+            if (cw && model.inScratch(con) && !cw.minimized) {
+                scratchBusy[con.win] = true;
+                try {
+                    cw.minimized = true;
+                } finally {
+                    delete scratchBusy[con.win];
+                }
+            }
+            return;
+        }
+        if (r.act === "show")
+            r.windows.forEach(function (c) {
+                var w = wins[c.win];
+                if (w) showFromScratch(w, r.to, r.fresh);
+            });
+        log(
+            "SCRATCHPAD " +
+                r.act +
+                " " +
+                r.windows.map(conCaption).join(", ") +
+                (r.to ? " on workspace " + r.to.num : "")
+        );
+        if (r.from) schedule(r.from);
+        if (r.to) schedule(r.to);
+        wantFocus();
+    }
+    // Off all desktops onto `ws` on its output, then restored; fresh: half the output's width,
+    // three quarters of its height, within the floating sizes, centred (scratchpad.c:193-200).
+    // The output first, while it is still on all desktops: a move to another output on one
+    // desktop swaps that desktop for the output's (relocate). KWin's move keeps its place
+    // relative to the output, i3's floating_fix_coordinates (con.c:1395-1401).
+    function showFromScratch(w, ws, fresh) {
+        var key = id(w),
+            s = outputOf(ws);
+        scratchBusy[key] = true;
+        placing[key] = true;
+        relocating++;
+        try {
+            if (w.output !== s) workspace.sendClientToScreen(w, s);
+            w.desktops = [deskOf(ws.num)];
+            w.minimized = false;
+        } finally {
+            delete scratchBusy[key];
+            delete placing[key];
+            relocating--;
+        }
+        setFloatingLook(w, true);
+        if (fresh) {
+            var o = s.geometry,
+                a = areaOf(s, ws),
+                size = checkSize(
+                    Math.round(o.width * 0.5),
+                    Math.round(o.height * 0.75),
+                    w
+                );
+            w.frameGeometry = {
+                x: Math.round(a.x + (a.width - size.width) / 2),
+                y: Math.round(a.y + (a.height - size.height) / 2),
+                width: size.width,
+                height: size.height,
+            };
+        }
     }
 
     // ---- focus -----------------------------------------------------------------------------
@@ -4925,6 +5115,7 @@ var KI3 = (function () {
     // con_is_floating); on a window inside it, the tree's move (tree_move, which leaves it at its
     // edge).
     function nudgeFloating(c, d) {
+        model.scratchpadChanged(c);
         var w = floatingWin(c),
             fc = c && c.win === null && Tree.isFloating(c) ? c.parent : null;
         if (fc && fc.rect) w = null;
@@ -4973,6 +5164,7 @@ var KI3 = (function () {
     }
     // Inside a floated split or group, the whole container (cmd_resize: con_inside_floating).
     function growFloating(c, what, sign) {
+        model.scratchpadChanged(c);
         var w = floatingWin(c),
             fc = floatedOf(c);
         if (!w && fc && fc.rect) {
@@ -6185,6 +6377,18 @@ var KI3 = (function () {
         "Focus Mode Toggle": function () {
             model.focusModeToggle();
         },
+        // i3's move scratchpad and scratchpad show (§2 T29, T30).
+        "Move to Scratchpad": function (c) {
+            if (c && c.win === null) {
+                // TODO(OPEN.md 129): a container or a workspace, floated whole and hidden.
+                log("SCRATCHPAD a container or a workspace: not yet");
+                return;
+            }
+            sendToScratch(c);
+        },
+        "Scratchpad Show": function () {
+            scratchShow(null);
+        },
         // i3's fullscreen toggle: KWin's own action, on its active window, managed or not; a stock
         // Plasma binds neither this key nor Close's.
         // Not on the window KWin falls back to (Rules.fallbackOnly): i3's fullscreen on an empty
@@ -6600,6 +6804,9 @@ var KI3 = (function () {
         "Layout Tabbed": ["Meta+W"],
         "Focus Parent": ["Meta+A"],
         "Floating Toggle": ["Meta+Shift+Space"],
+        // i3's fallback config's keys (etc/config:121, :125; §8): Shift+minus arrives as "_".
+        "Move to Scratchpad": ["Meta+_"],
+        "Scratchpad Show": ["Meta+-"],
         "Focus Mode Toggle": ["Meta+Space"],
         Fullscreen: ["Meta+F"],
         Close: ["Meta+Shift+Q"],
@@ -7109,6 +7316,20 @@ var KI3 = (function () {
             });
         });
         part("tree", function () {
+            // __i3_scratch, oldest first: the next a bare show brings.
+            out(
+                "SCRATCH " +
+                    model.scratch.floating
+                        .map(function (f) {
+                            return (
+                                f.nodes.map(conCaption).join(" ") +
+                                " (" +
+                                f.scratchpadState +
+                                ")"
+                            );
+                        })
+                        .join(", ")
+            );
             Object.keys(model.workspaces).forEach(function (n) {
                 var ws = model.workspaces[n];
                 out("TREE " + n + " " + named(model.describe(n)));
@@ -7582,6 +7803,15 @@ var KI3 = (function () {
                 // own choice inside doMinimize, before minimizedChanged (xdgshellwindow.cpp:858), so the
                 // flag on the window is already set while the model's isn't. The focus goes to i3's
                 // next, over KWin's choice; the next pass applies it.
+                if (model.inScratch(model.byWin[id(w)])) {
+                    log(
+                        "ACTIVE " +
+                            shortCaption(w) +
+                            " refused: in the scratchpad"
+                    );
+                    wantFocus();
+                    return;
+                }
                 var had = model.focused;
                 if (
                     !switching &&

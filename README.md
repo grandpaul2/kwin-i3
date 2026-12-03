@@ -12,7 +12,7 @@ changes. The script runs without them, and the settings page says at its top whe
 capture (Install, step 6). Install the `stable` branch: each version there has been in daily
 use on `main` first and passed the tests on Plasma 6.7 and 6.8. Feature complete since v1.0.0.
 The core of i3 is here, tabbed and stacked layouts included; what is left out is deliberate
-(urgency, marks); the scratchpad is coming (`OPEN.md`). The goal is i3's feel inside Plasma,
+(urgency, marks). The goal is i3's feel inside Plasma,
 not all of i3: from here the work is making it configurable and reliable, not adding more of i3,
 but for what Plasma can't replace (the scope and its reasons are in `docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
 `OPEN.md` what is open.
@@ -38,6 +38,8 @@ The defaults are i3's with `$mod` = Meta, registered as KWin global shortcuts na
 | Meta+A | focus the parent container (i3's `focus parent`): a split or a group then moves, splits or turns tabbed as one |
 | Meta+Shift+Space | floating toggle |
 | Meta+Space | focus mode toggle (tiling / floating) |
+| Meta+Shift+minus | send the window to the **scratchpad**: it floats and hides (Plasma shows it minimized, on every desktop) |
+| Meta+minus | show the scratchpad: the hidden window sent longest ago comes to the workspace you are on, centred; press again to hide it, again for the next. Restoring one from the task manager or Alt+Tab brings it here too; Floating Toggle tiles it out of the scratchpad. On a layout where Shift+minus isn't `_`, rebind the first |
 | Meta+R, then J/K/L/; or the arrows | i3's **resize mode** (plugins): Meta+R enters, a banner on the focused window says so; J/Left shrink the width, ;/Right grow it, L/Up shrink the height, K/Down grow it, by 10 % (holding a key repeats); kwin-i3's other keys do nothing, Plasma's own shortcuts (volume, screenshot) still run; Return, Escape or Meta+R leave. The four resize actions have no flat key; bind one on the Keys page if you want |
 | Meta+Return, Meta+D | the default terminal (System Settings ▸ Default Applications; plugins), KRunner |
 | Meta+Shift+E | end session: log out (Plasma asks first), or sleep, shut down or Plasma's logout screen, as set on the Keys page |
