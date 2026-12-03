@@ -82,8 +82,8 @@ script and Wayland has neither. The helper could read an X11 window's `WM_NORMAL
 and tell the script. Next: a spec (the helper reads them, the script's `checkSize` and
 `sizeLimit` apply them, X11 only).
 
-**129. The scratchpad** (2026-12-02; in scope by `docs/plan.md`'s test, rule 2). i3's
-`move scratchpad` and `scratchpad show` (`scratchpad.c:19-208`), on i3's keys Mod+Shift+minus and
-Mod+minus. Minimize already takes a window out of the layout (`behaviour.md` C9, V7). Next: a
-spec, i3 first, with the hole it opens: whether a scratchpad window is any minimized window or one
-the model flags, and what a taskbar's restore of one does.
+**129. The scratchpad** (2026-12-02; in scope by `docs/plan.md`'s test, rule 2). Built for a
+window (`behaviour.md` §2 T29, T30, §5 C10, §8 K24). Next: a container or a workspace sent whole
+(i3's `scratchpad_move` on a split floats it whole, on a workspace sends each child): every window
+minimized together with the helper's layout kept, shown whole; the two `TODO(OPEN.md 129)` in
+`src/kwin.js`. The Keys tab's two new rows are judged live with the build.

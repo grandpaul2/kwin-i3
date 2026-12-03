@@ -36,13 +36,13 @@ check "the theme's task frame has side margins; no lead off a panel" poll eval '
 wg() { kjs 'workspace.windowList().forEach(function (w) { if (w.resourceClass.indexOf("plasmawindowed") >= 0) { var c = w.clientGeometry; log(Math.round(c.x) + " " + Math.round(c.y) + " " + Math.round(c.height)); } });'; }
 # Read only once it is back in its tile on Virtual-1: on KWin 6.8 the window resizes itself to its
 # whole row of thumbnails once, just after it tiles, until kwin-i3 puts it back (82's refit).
+# The read that found it in its tile is the one the click aims by: a second read could catch the
+# window mid-resize again.
 intile() {
-    local x
-    read -r x _ <<<"$(wg)"
-    ((x >= 1280))
+    read -r cx cy ch <<<"$(wg)"
+    ((cx >= 1280))
 }
 poll intile
-read -r cx cy ch <<<"$(wg)"
 x1=$((cx + ch * 16 / 9 / 2))
 y1=$((cy + ch / 2))
 echo "    widget client at $cx,$cy height $ch: 1's thumbnail centre near $x1,$y1"

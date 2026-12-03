@@ -696,6 +696,7 @@ var Tree = (function () {
     M.activate = function (con) {
         var to = wsOf(con),
             from = this.focusedWsNum;
+        if (to && to.internal) return; // __i3_scratch is never focused (con.c:1438)
         focusUp(con);
         var fl = insideFloating(con);
         if (
@@ -707,7 +708,7 @@ var Tree = (function () {
             fl.parent.floating.push(fl);
         }
         this.focused = con;
-        if (!to || to.internal) return;
+        if (!to) return;
         if (from && from !== to.num) this.previousWs = from; // kept if it closes, as i3 keeps the name
         this.focusedWsNum = to.num;
     };
@@ -1844,7 +1845,12 @@ var Tree = (function () {
             var here = insideFloating(focused);
             for (var i = 0; i < active.floating.length; i++) {
                 fl = active.floating[i];
-                if (fl.scratchpadState !== "none" && fl !== here) {
+                // A shown one the user minimized is V7's: the focus never lands on it (C9).
+                if (
+                    fl.scratchpadState !== "none" &&
+                    fl !== here &&
+                    reachable(fl)
+                ) {
                     this.activate(this.descendTilingFocused(fl));
                     out.act = "focus";
                     return out;
@@ -1857,7 +1863,7 @@ var Tree = (function () {
                 var ws = self.workspaces[n];
                 if (ws === active) return;
                 ws.floating.forEach(function (f) {
-                    if (f.scratchpadState === "none") return;
+                    if (f.scratchpadState === "none" || !reachable(f)) return;
                     var s = Math.min.apply(
                         null,
                         [f.seq].concat(
