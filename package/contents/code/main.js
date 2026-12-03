@@ -3662,6 +3662,7 @@ var KI3 = (function () {
     var timer = null;
     var released = false;
     var placing = {}; // window id -> true while we move it between desktops/outputs
+    var scratchBusy = {}; // window id -> true during kwin-i3's own scratchpad minimize or restore
     // window id -> true: a tiling window adopted and not yet through its workspace's first pass.
     // An X11 client's own move then is not ignored by KWin (no tile requested yet), and one onto
     // another output swaps its desktop for that output's (`finishInteractiveOutputChange`).
@@ -8293,8 +8294,7 @@ var KI3 = (function () {
 
     // A hidden scratchpad window is minimized and on all desktops: i3 publishes one as on all
     // desktops (ewmh.c:155-161), so a task manager lists it everywhere and its restore switches
-    // no desktop. scratchBusy marks kwin-i3's own minimize and restore for minimizedChanged.
-    var scratchBusy = {};
+    // no desktop.
     function hasModal(w) {
         return workspace.windowList().some(function (x) {
             return !x.deleted && x.modal && x.transientFor === w;
