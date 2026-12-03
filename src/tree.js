@@ -40,7 +40,7 @@
 //   - show(ws) reorders only the content's focus, not the global focus or the root's, reason
 //     (a): KWin owns activation, and the global focus follows KWin's (focusWin).
 //   - Fullscreen is i3's per-output fullscreen (CF_OUTPUT) only, a flag on the leaf.
-//   - No marks, urgency or scratchpad (docs/plan.md, "Out").
+//   - No marks or urgency (docs/plan.md, "Out"). TODO(OPEN.md 129): the scratchpad.
 
 var Tree = (function () {
     "use strict";

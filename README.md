@@ -12,9 +12,9 @@ changes. The script runs without them, and the settings page says at its top whe
 capture (Install, step 6). Install the `stable` branch: each version there has been in daily
 use on `main` first and passed the tests on Plasma 6.7 and 6.8. Feature complete since v1.0.0.
 The core of i3 is here, tabbed and stacked layouts included; what is left out is deliberate
-(urgency, marks, the scratchpad). The goal is i3's feel inside Plasma,
-not all of i3: from here the work is making it configurable and reliable, not adding more of i3
-(the scope and its reasons are in `docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
+(urgency, marks); the scratchpad is coming (`OPEN.md`). The goal is i3's feel inside Plasma,
+not all of i3: from here the work is making it configurable and reliable, not adding more of i3,
+but for what Plasma can't replace (the scope and its reasons are in `docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
 `OPEN.md` what is open.
 
 Why one script rather than a tiling script plus a workspace script: i3's tree has to be the single

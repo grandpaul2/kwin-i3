@@ -128,15 +128,12 @@ changelog, troubleshooting, a supported-Plasma line. kwin-i3 is ahead on multi-m
 handling, live Apply and the Window Rules page; behind on: (a) the install (store users get the
 script alone: title bars, no drag; the plugins need a per-KWin-version build); (b) a user README
 (screenshot, FAQ, supported versions, uninstall); (c) activities (item
-5); (d) the scratchpad, i3's most-asked missing feature (`plan.md` leaves it out):
-a foundation question, cheap on floating
-plus a hidden workspace, i3's `src/scratchpad.c` first. For the beta, (a) is a build from source on each user's machine (a package, COPR/AUR
+5); (d) the scratchpad, i3's most-asked missing feature (`OPEN.md` item 129). For the beta, (a) is a build from source on each user's machine (a package, COPR/AUR
 as PlasmaZones ships, waits for a release): a KWin update breaks the plugins until `make plugin
 plugin-install` runs again, often on CachyOS, so the README says so, and the settings page's banner
 says the plugins are missing. The README has (a)'s per-distribution packages and the rebuild after a Plasma
 update, and (b)'s supported versions and removal. Next, toward a release: (b)'s screenshot and a
-"window X won't tile" FAQ, written from the beta's questions; (d) asked as a foundation change
-if a user asks for it.
+"window X won't tile" FAQ, written from the beta's questions.
 
 **Not decided: a release** and its timeline (KDE Store `.kwinscript`, issue template asking for a
 `tools/capture` bundle): not settled; not an item until it is decided. The beta

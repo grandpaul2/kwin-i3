@@ -26,7 +26,8 @@ public release is not decided yet (`LATER.md`).
 ## Heading
 
 Flesh out what is there: more configurable and more reliable, so it works on any machine, set up
-by someone who has never seen it. **Not** more of i3: the goal is i3's feel and basic window
+by someone who has never seen it. **Not** more of i3, but for what Plasma can't replace
+(`docs/plan.md`'s test, rule 2: the scratchpad): the goal is i3's feel and basic window
 management, with Plasma doing the rest. The scope and its reasons: `docs/plan.md`, "Scope"; the
 audience and the lines drawn: `docs/philosophy.md`.
 
@@ -80,3 +81,9 @@ window's own minimum and maximum only (`behaviour.md` R20), as KWin keeps neithe
 script and Wayland has neither. The helper could read an X11 window's `WM_NORMAL_HINTS` itself
 and tell the script. Next: a spec (the helper reads them, the script's `checkSize` and
 `sizeLimit` apply them, X11 only).
+
+**129. The scratchpad** (2026-12-02; in scope by `docs/plan.md`'s test, rule 2). i3's
+`move scratchpad` and `scratchpad show` (`scratchpad.c:19-208`), on i3's keys Mod+Shift+minus and
+Mod+minus. Minimize already takes a window out of the layout (`behaviour.md` C9, V7). Next: a
+spec, i3 first, with the hole it opens: whether a scratchpad window is any minimized window or one
+the model flags, and what a taskbar's restore of one does.
