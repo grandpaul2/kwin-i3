@@ -70,6 +70,12 @@ and the release key. What each does, exactly: `docs/behaviour.md`.
 **The reasons a difference from i3 may have** (each ≠ row in `docs/behaviour.md` names one):
 - **(a) KWin or Wayland can't do i3's**: KWin tells a script no activation's source, a Wayland
   client can't be drawn below its minimum size, KWin's tiles can't hold a window that won't resize.
+  **The substitute keeps what the command is for**, in this order: i3's result; else i3's result
+  with what KWin forces alongside it, the model following KWin (a modal dialog opens on its
+  parent's workspace, C3; a window KWin won't tile floats, X6); a refusal only where doing it would
+  leave a window out of reach or the model untrue to the screen, logged with its reason. A refusal
+  is never chosen because it matches i3's letter more closely (`docs/philosophy.md`, "How it
+  treats i3").
 - **(b) The look**: an i3 element (the frame, gaps, the indicator) drawn to sit in a Plasma
   desktop, where it costs no performance (`docs/philosophy.md`, "How it presents itself").
 - **(c) The feel in use**: the verdict on the live desktop, after push back

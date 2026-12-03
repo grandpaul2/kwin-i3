@@ -141,6 +141,10 @@ against i3 and the code every so often, to catch what slipped.
   launcher-started game opens where you were in i3 too).
 - **Diverge only for one of the reasons in `docs/plan.md`, and write it down**: the row in
   `docs/behaviour.md` marked ≠ carries the reason; those rows are the list of differences.
+- **Where KWin can't do i3's, keep i3's convenience, not its letter**: the command still does its
+  job, with what KWin forces alongside it, rather than nothing; a refusal only where doing it
+  would lose a window or make the model untrue (`docs/plan.md`, reason (a)). i3's users chose it
+  for what its commands get done.
 
 ## Defaults
 
