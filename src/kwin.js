@@ -4495,7 +4495,14 @@ var KI3 = (function () {
                 if (relocating && w.desktops.length !== 1) return;
                 var con = model.byWin[key];
                 if (model.inScratch(con)) return; // hidden: on all desktops is its mark
-                if (sending && w.onAllDesktops) return; // a send's member: the send settles it
+                // A send's member (marked, or minimized by KWin with it: caught): the send settles it.
+                // A modal X11 group transient KWin only carries onto all desktops reads as sticky.
+                if (
+                    sending &&
+                    w.onAllDesktops &&
+                    (scratchBusy[key] || w.minimized)
+                )
+                    return;
                 if (!con && placing[key]) return; // placeNew giving a dialog its parent's desktop
                 if (!con) {
                     if (w.desktops.length === 1 || w.onAllDesktops)
@@ -4814,7 +4821,8 @@ var KI3 = (function () {
             unit = fl || c,
             leaves = model.leaves({ nodes: [unit], win: null, type: "con" });
         // A split or a group not floating yet floats whole first (T16): the helper moves it
-        // whole, so without it, refused, as Floating Toggle on a container.
+        // whole, so without it, refused, as Floating Toggle on a container: the model would hold
+        // a container KWin can't move as one (plan.md reason (a)).
         if (
             !fl &&
             c.win === null &&
