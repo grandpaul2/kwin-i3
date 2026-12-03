@@ -17,7 +17,17 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    readonly property bool numbersOnly: Plasmoid.configuration.numbersOnly
+    readonly property bool onPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || vertical
+    // The style chosen; unset, a widget that had "Numbers only" on keeps that look (Text).
+    readonly property string style: Plasmoid.configuration.style || (Plasmoid.configuration.numbersOnly ? "text" : "thumbnails")
+    readonly property bool showWindows: style === "thumbnails" || style === "thumbnailNumbers"
+    // Off a panel the widget's thickness is its own height, which follows its content: the styles
+    // with no shape of their own take a floor across, so the window can't shrink them away.
+    readonly property real minAcross: onPanel ? 0 : style === "i3" ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
+    FontMetrics {
+        id: i3Font
+        font: Kirigami.Theme.defaultFont
+    }
     property var spaces: []
     property string spacesJson: ""
     property int pending: 0                 // the workspace a scroll last asked for, until the next gather
@@ -155,17 +165,18 @@ PlasmoidItem {
 
     fullRepresentation: GridLayout {
         id: row
-        rowSpacing: Kirigami.Units.smallSpacing
-        columnSpacing: Kirigami.Units.smallSpacing
+        // i3bar's 1 px between buttons (xcb.c ws_spacing_px) in the i3 style.
+        columnSpacing: root.style === "i3" ? 1 : Kirigami.Units.smallSpacing
+        rowSpacing: root.style === "i3" ? 1 : Kirigami.Units.smallSpacing
         flow: root.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: root.vertical ? -1 : 1
         columns: root.vertical ? 1 : -1
         Layout.minimumWidth: root.vertical ? -1 : implicitWidth
-        Layout.minimumHeight: root.vertical ? implicitHeight : -1
+        Layout.minimumHeight: root.vertical ? implicitHeight : root.minAcross > 0 ? root.minAcross : -1
 
         // The thumbnail's short side: the panel's thickness.
         readonly property real thickness: root.vertical ? root.width : root.height
-        readonly property real lead: Logic.lead(Plasmoid.formFactor === PlasmaCore.Types.Horizontal || root.vertical, root.vertical, taskFrame.margins)
+        readonly property real lead: Logic.lead(root.onPanel, root.vertical, taskFrame.margins)
 
         // The task manager's own frame, read for its margins as the task manager reads it.
         KSvg.FrameSvgItem {
@@ -209,68 +220,177 @@ PlasmoidItem {
 
         Repeater {
             model: root.spaces
-            delegate: Rectangle {
+            // The tooltip area is the button and the mouse area its child, as the pager nests them, so
+            // the tooltip doesn't take the hover.
+            delegate: PlasmaCore.ToolTipArea {
                 id: space
                 required property var modelData
-                readonly property real aspect: root.numbersOnly ? 1 : modelData.width / modelData.height
+                readonly property bool focused: modelData.focused
+                readonly property bool shown: modelData.shown && !modelData.focused
+                readonly property bool hovered: area.containsMouse
                 // KWin's own default name for an unnamed desktop, in KWin's translation domain
                 // (virtualdesktops.cpp: i18n("Desktop %1")), so "Desktop 2" is no name of its own.
                 readonly property string defaultName: i18nd("kwin", "Desktop %1", modelData.num)
                 readonly property bool isNamed: Logic.named(modelData.num, modelData.name, defaultName)
-                readonly property string label: Logic.label(modelData.num, modelData.name, defaultName)
-                Layout.preferredHeight: root.vertical ? row.thickness / aspect : row.thickness
-                // Numbers only: a named workspace's button widens to fit "2 mail".
-                Layout.preferredWidth: root.vertical ? row.thickness : Math.max(row.thickness * aspect, root.numbersOnly && isNamed ? metrics.width + row.thickness * 0.4 : 0)
+                readonly property string label: root.style === "thumbnailNumbers" ? String(modelData.num) : Logic.label(modelData.num, modelData.name, defaultName)
+                readonly property string fullName: isNamed ? i18n("Workspace %1: %2", modelData.num, modelData.name) : i18n("Workspace %1", modelData.num)
+                readonly property real aspect: root.showWindows ? modelData.width / modelData.height : 1
+                // Along the panel and across it, by style.
+                readonly property real along: {
+                    switch (root.style) {
+                    case "i3":
+                        // i3bar: the label + 4 px padding + a 1 px border each side
+                        // (predict_button_width); stacked on a vertical panel, which i3bar has not.
+                        return root.vertical ? i3Font.height + 2 * 3 + 2 : i3Label.width + 2 * 4 + 2;
+                    case "dots":
+                        return Math.max(Kirigami.Units.gridUnit, row.thickness * 0.6);
+                    case "text":
+                        // A named workspace's button widens to fit "2 mail".
+                        return root.vertical ? row.thickness : Math.max(row.thickness, isNamed ? metrics.width + row.thickness * 0.4 : 0);
+                    default:
+                        return root.vertical ? row.thickness / aspect : row.thickness * aspect;
+                    }
+                }
+                // i3bar's button is the bar's height less 1 px each side (draw_button).
+                readonly property real across: Math.max(root.style === "i3" ? row.thickness - 2 : row.thickness, root.minAcross)
+                Layout.preferredWidth: root.vertical ? across : along
+                Layout.preferredHeight: root.vertical ? along : across
+                Layout.alignment: Qt.AlignCenter
+
+                mainText: fullName
+                subText: modelData.focused ? i18n("Shown, with the focus") : modelData.shown ? i18n("Shown on its output") : ""
+
                 TextMetrics {
                     id: metrics
                     font.pixelSize: Math.max(8, row.thickness * 0.5)
-                    font.bold: space.modelData.focused
+                    font.bold: space.focused
                     text: space.label
                 }
-                radius: 2
-                color: modelData.focused ? Qt.alpha(Kirigami.Theme.highlightColor, 0.55) : modelData.shown ? Qt.alpha(Kirigami.Theme.highlightColor, 0.25) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
-                border.width: 1
-                border.color: modelData.shown ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.3)
+                TextMetrics {
+                    id: i3Label
+                    font: Kirigami.Theme.defaultFont
+                    text: space.label
+                }
 
-                Repeater {
-                    model: root.numbersOnly ? [] : space.modelData.windows
-                    delegate: Rectangle {
-                        required property var modelData
-                        x: modelData.x * space.width
-                        y: modelData.y * space.height
-                        width: Math.max(1, modelData.width * space.width)
-                        height: Math.max(1, modelData.height * space.height)
-                        color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
-                        border.width: 1
-                        border.color: modelData.active ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
+                // Thumbnails and Text: Plasma's pager frames, swapped as the pager swaps them
+                // (plasma-desktop applets/pager/qml/main.qml, its PagerFrame). The theme has one
+                // current desktop, so a workspace shown on another output takes the active frame
+                // at half.
+                Item {
+                    anchors.fill: parent
+                    visible: root.style === "thumbnails" || root.style === "thumbnailNumbers" || root.style === "text"
+
+                    // The windows, 1 px inside the frame and below it, in the pager's colours.
+                    Item {
+                        id: clip
+                        x: 1
+                        y: 1
+                        z: 1
+                        width: parent.width - 2
+                        height: parent.height - 2
+                        clip: true
+                        Repeater {
+                            model: root.showWindows ? space.modelData.windows : []
+                            delegate: Rectangle {
+                                required property var modelData
+                                x: Math.round(modelData.x * clip.width)
+                                y: Math.round(modelData.y * clip.height)
+                                width: Math.max(1, Math.round(modelData.width * clip.width))
+                                height: Math.max(1, Math.round(modelData.height * clip.height))
+                                color: Qt.alpha(Kirigami.Theme.textColor, space.modelData.shown ? (modelData.active ? 0.6 : 0.35) : (modelData.active ? 0.5 : 0.17))
+                                border.width: 1
+                                border.color: modelData.active ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.5)
+                            }
+                        }
+                    }
+                    KSvg.FrameSvgItem {
+                        anchors.fill: parent
+                        z: 2
+                        imagePath: "widgets/pager"
+                        prefix: "hover"
+                        opacity: space.hovered ? 1 : 0
+                    }
+                    KSvg.FrameSvgItem {
+                        anchors.fill: parent
+                        z: 3
+                        imagePath: "widgets/pager"
+                        prefix: "active"
+                        opacity: space.hovered ? 0 : space.focused ? 1 : space.shown ? 0.5 : 0
+                    }
+                    KSvg.FrameSvgItem {
+                        anchors.fill: parent
+                        z: 4
+                        imagePath: "widgets/pager"
+                        prefix: "normal"
+                        opacity: space.hovered || space.focused || space.shown ? 0 : 1
+                    }
+                    Text {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        z: 5
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: space.label
+                        color: Kirigami.Theme.textColor
+                        font.bold: space.focused
+                        font.pixelSize: Math.max(8, Math.min(space.height, space.width) * 0.5)
+                        fontSizeMode: Text.Fit          // a name shrinks to fit a small thumbnail
+                        minimumPixelSize: 8
+                        elide: Text.ElideRight
                     }
                 }
-                Text {
+
+                // i3: i3bar's button in i3bar's default colours (i3bar/src/xcb.c, the colours'
+                // defaults), the one style that doesn't follow the theme.
+                Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 2
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: space.label
-                    color: Kirigami.Theme.textColor
-                    font.bold: space.modelData.focused
-                    font.pixelSize: Math.max(8, Math.min(space.height, space.width) * 0.5)
-                    fontSizeMode: Text.Fit          // a name shrinks to fit a small thumbnail
-                    minimumPixelSize: 8
-                    elide: Text.ElideRight
+                    visible: root.style === "i3"
+                    color: space.focused ? "#285577" : space.shown ? "#333333" : "#222222"
+                    border.width: 1
+                    border.color: space.focused ? "#4c7899" : "#333333"
+                    Text {
+                        anchors.fill: parent
+                        anchors.leftMargin: 1 + 4
+                        anchors.rightMargin: 1 + 4
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: space.label
+                        color: space.focused || space.shown ? "#FFFFFF" : "#888888"
+                        font: Kirigami.Theme.defaultFont
+                        elide: Text.ElideRight
+                    }
                 }
+
+                // Dots: focused filled, shown a ring with a centre, in use a ring.
+                Rectangle {
+                    readonly property real d: Kirigami.Units.gridUnit * 0.5
+                    visible: root.style === "dots"
+                    anchors.centerIn: parent
+                    width: d
+                    height: d
+                    radius: d / 2
+                    color: space.focused ? Kirigami.Theme.highlightColor : "transparent"
+                    border.width: space.focused ? 0 : 1.5
+                    border.color: space.shown ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, space.hovered ? 1 : 0.6)
+                    Rectangle {
+                        visible: space.shown
+                        anchors.centerIn: parent
+                        width: parent.d / 3
+                        height: parent.d / 3
+                        radius: parent.d / 6
+                        color: Kirigami.Theme.highlightColor
+                    }
+                }
+
                 MouseArea {
                     id: area
                     anchors.fill: parent
+                    z: 10
                     hoverEnabled: true
                     onClicked: root.show(space.modelData.num)
                     Accessible.role: Accessible.Button
-                    Accessible.name: space.isNamed ? i18n("Workspace %1: %2", space.modelData.num, space.modelData.name) : i18n("Workspace %1", space.modelData.num)
+                    Accessible.name: space.fullName
                     Accessible.onPressAction: root.show(space.modelData.num)
-                }
-                PlasmaCore.ToolTipArea {
-                    anchors.fill: parent
-                    mainText: space.isNamed ? i18n("Workspace %1: %2", space.modelData.num, space.modelData.name) : i18n("Workspace %1", space.modelData.num)
-                    subText: space.modelData.focused ? i18n("Shown, with the focus") : space.modelData.shown ? i18n("Shown on its output") : ""
                 }
             }
         }
