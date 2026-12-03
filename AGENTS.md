@@ -39,9 +39,9 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
 
   **A smaller change** (one feature or one fix, in the script or in one plugin): **one review**.
   1. **Spec**: i3 first (its source, file:line), ending in the list of every way the change
-     differs from that source, each with its reason or marked as one to close; a change to
-     something kwin-i3's own that copies i3 (the widget's i3bar buttons) is held to it the same
-     way. For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
+     differs from that source, each with its reason or marked as one to close; kwin-i3's own
+     things are held to i3 only where they copy it on purpose (the widget's states, label and i3
+     styles copy i3bar; otherwise the widget's reference is Plasma's pager). For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
      source). Then what changes, the `behaviour.md` rows
      and any foundation it touches, the blast radius (every path the change runs through: other
      modifiers, the helper's filters, floating containers, other outputs, every animation and

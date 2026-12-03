@@ -99,7 +99,8 @@ function workspaces(d) {
 
 // The workspace a scroll goes to: the next or previous one in use, from `from` (the
 // one a scroll asked for before the widget heard back), else the focused one, else the first
-// shown, wrapping (i3bar stops at the ends: behaviour.md Q9). null with nothing to go to.
+// shown; none past the first or last, as i3bar's and Plasma's pager's wheel (behaviour.md Q9).
+// null with nothing to go to.
 // (An empty workspace on the focused monitor isn't known as focused: Plasma's task data knows
 // focus only through windows. Then the first shown one is the start.)
 function step(list, dir, from) {
@@ -116,7 +117,8 @@ function step(list, dir, from) {
                 break;
             }
     if (at < 0) return list[0].num;
-    return list[(at + (dir > 0 ? 1 : list.length - 1)) % list.length].num;
+    var to = at + (dir > 0 ? 1 : -1);
+    return to >= 0 && to < list.length ? list[to].num : null;
 }
 
 // A workspace's label: its desktop's name as typed when it has one of its own ("mail", or

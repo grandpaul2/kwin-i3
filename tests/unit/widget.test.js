@@ -137,7 +137,7 @@ test("one monitor and three", () => {
     );
 });
 
-test("scroll: next and previous in use from the focused one, wrapping", () => {
+test("scroll: next and previous in use from the focused one, stopping at the ends", () => {
     const l = [
         { num: 1, shown: false, focused: false },
         { num: 3, shown: true, focused: true },
@@ -155,8 +155,10 @@ test("scroll: next and previous in use from the focused one, wrapping", () => {
     );
     assert.strictEqual(W.step([], 1), null);
     // Steps before the answer: from the one last asked for (three quick notches: three steps).
-    assert.strictEqual(W.step(l, 1, 7), 1);
     assert.strictEqual(W.step(l, 1, 1), 3);
+    // None past the last or the first, as i3bar and Plasma's pager.
+    assert.strictEqual(W.step(l, 1, 7), null);
+    assert.strictEqual(W.step(l, -1, 1), null);
     // No window focused: from the first shown one.
     assert.strictEqual(
         W.step(
@@ -171,8 +173,8 @@ test("scroll: next and previous in use from the focused one, wrapping", () => {
     );
 });
 
-// A workspace's label: "2 mail" for a desktop with a name of its own; KWin's
-// default ("Desktop 2", in the user's language) is no name.
+// A workspace's label: the name of a desktop with a name of its own; KWin's default ("Desktop 2",
+// in the user's language) is no name.
 test("label: a name of its own is shown as typed, as i3bar shows a name; KWin's default or none shows the number", () => {
     assert.strictEqual(W.label(2, "mail", "Desktop 2"), "mail");
     assert.strictEqual(

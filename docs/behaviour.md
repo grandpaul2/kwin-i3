@@ -1116,24 +1116,26 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 
 ### The workspace widget
 
-`widget/`: kwin-i3's own (`plan.md` rule 3), copying i3bar's workspace buttons where it shows
-what they show; checked against i3 4.24's `i3bar/src/xcb.c` and `workspaces.c`.
+`widget/`: kwin-i3's own (`plan.md` rule 3), a Plasma applet in the bar's place (the bar is out,
+`plan.md`): where i3bar and Plasma's pager differ it follows the pager; what it copies of i3bar on
+purpose (the states, the label, the i3 styles) is checked against i3 4.24's `i3bar/src/xcb.c` and
+`workspaces.c`.
 
-**=** as in i3bar · **≠** differs (the reason in the note; "to close": no reason yet, `OPEN.md`) · **+** no i3bar counterpart
+**=** as in i3bar · **≠** differs (the reason in the note) · **+** no i3bar counterpart
 
 **Q. The workspace widget**
 
 | # | What | Result | i3 | Note |
 |---|---|---|---|---|
 | Q1 | Which workspaces | each workspace in use: with windows (a hidden scratchpad window, minimized and on all desktops, left out) or shown on an output; by number | = | i3bar lists i3's workspaces, which exist only while in use (an empty one is closed when left, `workspace.c:526-535`); the scratchpad's is never listed |
-| Q2 | Which outputs' | every output's, in one widget, each workspace drawn at its own output's shape | ≠ | i3bar's bar on an output lists that output's workspaces only (`xcb.c:640-653`, `walk->workspaces`). To close |
+| Q2 | Which outputs' | every output's, in one widget, each workspace drawn at its own output's shape | ≠ | i3bar's bar on an output lists that output's workspaces only (`xcb.c:640-653`, `walk->workspaces`). The bar is out (`plan.md`): the widget is a Plasma applet, on a panel Plasma puts on one screen by default, and showing every output's workspaces is why it is in (`plan.md` rule 3) |
 | Q3 | States | focused (shown on the focused output), shown (on another output), in use; each style draws the three apart | = | i3bar's focused, active and inactive (`xcb.c:2137-2155`); urgent is out (`plan.md`, "Out") |
 | Q4 | Label | a named workspace's name as typed (W7: "mail", or "2:mail" with the number typed in); an unnamed one's number | = | i3bar shows the name as i3 has it (`workspaces.c:134-135`); stripping a number is its option (`strip_workspace_numbers`), off by default |
 | Q5 | The i3 style | i3bar's button: the label + 4 px padding + a 1 px border each side, the bar's height less 2 px, 1 px between buttons, i3bar's default colours | = | `xcb.c:561-564`, `:2092-2101`, `:117`, `:460-471`. The font is Plasma's fixed-width one where i3's default is `monospace 8` (`etc/config:14`): the look |
 | Q6 | The other styles | Thumbnails (the default: the output's shape, its windows as rectangles, the active one's outline in the highlight colour), Text (the label in a square widened to fit a name), i3 (theme colours) (Q5's buttons in the thumbnails' tints, the label dimmed in use, bold focused), Dots (a dot each, no label: focused filled, shown a ring with a centre, in use a ring) | + | Plasma's pager's look, and the theme's colours: the look |
 | Q7 | Click on a workspace | `kwin-i3 Workspace N` (as Meta+N) | = | i3bar's `workspace` command for it (`xcb.c:590-605`) |
-| Q8 | Click off the workspaces (the lead, a gap) | nothing | ≠ | i3bar focuses its output's shown workspace if it isn't focused (`xcb.c:722-730`). To close |
-| Q9 | The wheel | the next or previous workspace in use, from the focused one (else the first shown), wrapping at the ends | ≠ | i3bar steps through its output's workspaces from the one shown there and stops at the first and last (`xcb.c:696-716`). To close |
+| Q8 | Click off the workspaces (the lead, a gap) | nothing | ≠ | i3bar focuses its output's shown workspace if it isn't focused (`xcb.c:722-730`); Plasma's pager does nothing there (`applets/pager/qml/main.qml:93-99`, no buttons), and where the two differ the widget is the pager's |
+| Q9 | The wheel | the next or previous workspace in use, from the focused one (else the first shown); nothing past the first or last | = | i3bar stops at the first and last (`xcb.c:696-716`), as Plasma's pager by default (`wrapPage`, `applets/pager/main.xml`). i3bar steps through its own output's workspaces, the widget through every output's (Q2) |
 | Q10 | Right-click on a workspace | its menu: Rename Workspace N… (a field by the button: Enter sets the name, W7; Escape or clicking away leaves it), then the widget's Configure and the panel's Edit Mode, as the task manager's on a task; elsewhere Plasma's own widget menu | + | i3bar's right button does nothing unless bound (`bar { bindsym button3 … }`) |
 | Q11 | Hover | the tooltip names the workspace and says whether it is shown | + | |
 | Q12 | Without kwin-i3 | draws; a click does nothing (no fallback to KWin's own switch: the pager is the tool there) | + | |
