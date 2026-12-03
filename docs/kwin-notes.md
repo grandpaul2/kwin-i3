@@ -232,8 +232,15 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
   `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
   A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).
-- **A window restored under a still pointer** is activated by focus follows mouse (with kwin-i3's
-  live options, probed 6.8.3), where a window growing under it is not: a restore is a new enter.
+- **A window restored under a still pointer is activated under focus follows mouse** (probed
+  6.8.3), against KWin's own intent (`window.cpp:2930-2935`: an enter focuses only if the pointer
+  moved since `focusMousePosition`). The touch and tablet handlers run the same
+  `InputDeviceHandler::update` as the pointer on every minimize change, stacking change and desktop
+  switch (`input.cpp:3617-3619`), and each writes its own position into the one
+  `focusMousePosition` (`:3711`, `:3718`), so the pointer's next enter at a still position counts as
+  a move. Focus policy alone decides it: click to focus, nothing; `nextFocusPrefersMouse` plays no
+  part (probed, branch `probe-show-focus`). kwin-i3 sets the activation aside after a scratchpad
+  show (`behaviour.md` B5).
 - **A refused minimize** (`isMinimizable()` false: a special window not transient, an applet
   popup, a KWin rule): `setMinimized` returns before `minimizedChanged`, so the flag a script
   wrote stays false (`window.cpp:847`; from the source: the probe's Force rule never matched).
