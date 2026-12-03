@@ -936,7 +936,7 @@ One that should change becomes an `OPEN.md` or `LATER.md` item.
   (`plan.md` decision 10). Read from the source, not yet seen.
 - **The workspace widget** on a thin panel with many workspaces in use has no overflow (each
   button shrinks to an 8 px floor; Text, i3 or Dots help). In the thumbnails and Text,
-  visible and focused workspaces differ only by their tint and the bold label.
+  visible and focused workspaces differ only by their tint (and in the thumbnails the bold label).
 - **A window adopted late on a workspace with a `[workspace=…] floating enable` rule** (as above)
   opens tiling: only a window new to kwin-i3 takes the workspace's floating.
 - **Keep Above is kwin-i3's on its windows**: a user's own Keep Above is cleared when the window is
@@ -1132,7 +1132,7 @@ purpose (the states, the label, the i3 styles) is checked against i3 4.24's `i3b
 | Q3 | States | focused (shown on the focused output), shown (on another output), in use; each style draws the three apart | = | i3bar's focused, active and inactive (`xcb.c:2137-2155`); urgent is out (`plan.md`, "Out") |
 | Q4 | Label | a named workspace's name as typed (W7: "mail", or "2:mail" with the number typed in); an unnamed one's number | = | i3bar shows the name as i3 has it (`workspaces.c:134-135`); stripping a number is its option (`strip_workspace_numbers`), off by default |
 | Q5 | The i3 style | i3bar's button: the label + 4 px padding + a 1 px border each side, the bar's height less 2 px, 1 px between buttons, i3bar's default colours | = | `xcb.c:561-564`, `:2092-2101`, `:117`, `:460-471`. The font is Plasma's fixed-width one where i3's default is `monospace 8` (`etc/config:14`): the look |
-| Q6 | The other styles | Thumbnails (the default: the output's shape, its windows as rectangles, the active one's outline in the highlight colour), Text (the label in a square widened to fit a name), i3 (theme colours) (Q5's buttons in the thumbnails' tints, the label dimmed in use, bold focused), Dots (a dot each, no label: focused filled, shown a ring with a centre, in use a ring) | + | Plasma's pager's look, and the theme's colours: the look |
+| Q6 | The other styles | Thumbnails (the default: the output's shape, its windows as rectangles, the active one's outline in the highlight colour), Text (the label in a square widened to fit a name), i3 (theme colours) (Q5's buttons in the thumbnails' tints, the label dimmed in use), Dots (a dot each, no label: focused filled, shown a ring with a centre, in use a ring) | + | Plasma's pager's look, and the theme's colours: the look |
 | Q7 | Click on a workspace | `kwin-i3 Workspace N` (as Meta+N) | = | i3bar's `workspace` command for it (`xcb.c:590-605`) |
 | Q8 | Click off the workspaces (the lead, a gap) | nothing | ≠ | i3bar focuses its output's shown workspace if it isn't focused (`xcb.c:722-730`); Plasma's pager does nothing there (`applets/pager/qml/main.qml:93-99`, no buttons), and where the two differ the widget is the pager's |
 | Q9 | The wheel | the next or previous workspace in use, from the focused one (else the first shown); nothing past the first or last | = | i3bar stops at the first and last (`xcb.c:696-716`), as Plasma's pager by default (`wrapPage`, `applets/pager/main.xml`). i3bar steps through its own output's workspaces, the widget through every output's (Q2) |

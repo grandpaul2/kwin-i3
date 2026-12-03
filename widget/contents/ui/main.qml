@@ -398,7 +398,6 @@ PlasmoidItem {
                 TextMetrics {
                     id: metrics
                     font.pixelSize: Math.max(8, row.thickness * 0.5)
-                    font.bold: space.focused
                     text: space.label
                 }
                 TextMetrics {
@@ -437,7 +436,8 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                         text: space.label
                         color: Kirigami.Theme.textColor
-                        font.bold: space.focused
+                        // Bold marks the focused thumbnail; Text stays quiet, its tint enough.
+                        font.bold: root.style === "thumbnails" && space.focused
                         font.pixelSize: Math.max(8, Math.min(space.height, space.width) * 0.5)
                         fontSizeMode: Text.Fit          // a name shrinks to fit a small thumbnail
                         minimumPixelSize: 8
@@ -465,7 +465,6 @@ PlasmoidItem {
                         color: parent.own ? (space.focused || space.shown ? "#FFFFFF" : "#888888") : space.focused || space.shown ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
                         font.family: Kirigami.Theme.fixedWidthFont.family
                         font.pointSize: Kirigami.Theme.fixedWidthFont.pointSize
-                        font.bold: !parent.own && space.focused
                         elide: Text.ElideRight
                     }
                 }
