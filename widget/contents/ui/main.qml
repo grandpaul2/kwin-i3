@@ -6,6 +6,8 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.extras as PlasmaExtras
+import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.taskmanager as TaskManager
@@ -151,6 +153,125 @@ PlasmoidItem {
         }
     }
     Component.onCompleted: gather()
+
+    // A workspace's name is its desktop's, KWin's (docs/plan.md decision 9): set over D-Bus, read
+    // back through desktopNamesChanged. An empty name gives back KWin's default ("Desktop N"), so
+    // the desktop is unnamed again.
+    function rename(id, num, name) {
+        const n = name.trim();
+        const reply = DBus.SessionBus.asyncCall({
+            "service": "org.kde.KWin",
+            "path": "/VirtualDesktopManager",
+            "iface": "org.kde.KWin.VirtualDesktopManager",
+            "member": "setDesktopName",
+            "arguments": [new DBus.string(id), new DBus.string(n || i18nd("kwin", "Desktop %1", num))],
+            "signature": "(ss)"
+        });
+        reply.finished.connect(() => {
+            if (reply.isError)
+                console.warn("kwin-i3 workspaces: " + reply.error.message);
+        });
+    }
+
+    // A workspace's own menu on a right-click, as the task manager's on a task (plasma-desktop
+    // applets/taskmanager/qml/ContextMenu.qml): Rename, then the widget's and the panel's own
+    // entries, since this menu takes the place of Plasma's on a button.
+    property var menuFor: null              // the button the menu is open for
+    PlasmaExtras.Menu {
+        id: menu
+        placement: {
+            if (Plasmoid.location === PlasmaCore.Types.LeftEdge)
+                return PlasmaExtras.Menu.RightPosedTopAlignedPopup;
+            if (Plasmoid.location === PlasmaCore.Types.TopEdge)
+                return PlasmaExtras.Menu.BottomPosedLeftAlignedPopup;
+            if (Plasmoid.location === PlasmaCore.Types.RightEdge)
+                return PlasmaExtras.Menu.LeftPosedTopAlignedPopup;
+            return PlasmaExtras.Menu.TopPosedLeftAlignedPopup;
+        }
+        PlasmaExtras.MenuItem {
+            text: root.menuFor ? i18n("Rename Workspace %1…", root.menuFor.modelData.num) : ""
+            icon: "edit-rename"
+            // A turn later: Qt hides the menu before it runs the item, so by then the menu is
+            // gone and can't take the focus back from the field.
+            onClicked: {
+                const button = root.menuFor;
+                Qt.callLater(() => renamePopup.openFor(button));
+            }
+        }
+        PlasmaExtras.MenuItem {
+            separator: true
+        }
+        PlasmaExtras.MenuItem {
+            property PlasmaCore.Action configureAction: null
+            enabled: configureAction && configureAction.enabled
+            visible: configureAction && configureAction.visible
+            text: configureAction ? configureAction.text : ""
+            icon: configureAction ? configureAction.icon : ""
+            onClicked: configureAction.trigger()
+            Component.onCompleted: configureAction = Plasmoid.internalAction("configure")
+        }
+        PlasmaExtras.MenuItem {
+            property PlasmaCore.Action editModeAction: null
+            enabled: editModeAction && editModeAction.enabled
+            visible: editModeAction && editModeAction.visible
+            text: editModeAction ? editModeAction.text : ""
+            icon: editModeAction ? editModeAction.icon : ""
+            onClicked: editModeAction.trigger()
+            Component.onCompleted: editModeAction = Plasmoid.containment ? Plasmoid.containment.internalAction("configure") : null
+        }
+    }
+    function openMenu(button) {
+        root.menuFor = button;
+        menu.visualParent = button;
+        menu.openRelative();
+    }
+
+    // The rename field, by the button, as the task manager's group popup sits by its task
+    // (GroupDialog.qml): Enter applies, Escape or clicking away leaves the name as it was.
+    PlasmaCore.PopupPlasmaWindow {
+        id: renamePopup
+        property var target: null
+        removeBorderStrategy: Plasmoid.location === PlasmaCore.Types.Floating ? PlasmaCore.AppletPopup.AtScreenEdges : PlasmaCore.AppletPopup.AtScreenEdges | PlasmaCore.AppletPopup.AtPanelEdges
+        popupDirection: Plasmoid.location === PlasmaCore.Types.TopEdge ? Qt.BottomEdge : Plasmoid.location === PlasmaCore.Types.LeftEdge ? Qt.RightEdge : Plasmoid.location === PlasmaCore.Types.RightEdge ? Qt.LeftEdge : Qt.TopEdge
+        width: field.implicitWidth + leftPadding + rightPadding
+        height: field.implicitHeight + topPadding + bottomPadding
+        function openFor(button) {
+            target = button;
+            visualParent = button;
+            field.text = button.isNamed ? button.modelData.name : "";
+            visible = true;
+            field.selectAll();
+            field.forceActiveFocus();
+        }
+        // Clicking away closes it, after a moment, as the task manager's group popup does
+        // (GroupDialog.qml): the focus can flicker as the popup maps.
+        Timer {
+            id: closeOnTimer
+            interval: 100
+            onTriggered: {
+                if (!renamePopup.active)
+                    renamePopup.visible = false;
+            }
+        }
+        onActiveChanged: {
+            if (!active)
+                closeOnTimer.restart();
+        }
+        mainItem: PlasmaComponents3.TextField {
+            id: field
+            implicitWidth: Kirigami.Units.gridUnit * 12
+            maximumLength: 32
+            placeholderText: renamePopup.target ? i18n("Workspace %1's name", renamePopup.target.modelData.num) : ""
+            Accessible.name: placeholderText
+            onAccepted: {
+                const t = renamePopup.target;
+                if (t)
+                    root.rename(t.modelData.id, t.modelData.num, text);
+                renamePopup.visible = false;
+            }
+            Keys.onEscapePressed: renamePopup.visible = false
+        }
+    }
 
     // kwin-i3's "Workspace N" (Meta+N), so the widget and the key do the same.
     function show(num) {
@@ -368,7 +489,17 @@ PlasmoidItem {
                     anchors.fill: parent
                     z: 10
                     hoverEnabled: true
-                    onClicked: root.show(space.modelData.num)
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    // The menu opens on the press, as the task manager's (Task.qml): a popup asks
+                    // for the pointer while the button is held.
+                    onPressed: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            root.openMenu(space);
+                    }
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.LeftButton)
+                            root.show(space.modelData.num);
+                    }
                     Accessible.role: Accessible.Button
                     Accessible.name: space.fullName
                     Accessible.onPressAction: root.show(space.modelData.num)

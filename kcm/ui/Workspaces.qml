@@ -2,7 +2,8 @@
 // defaultOrientation), back and forth (workspaceAutoBackAndForth); then each workspace's
 // monitors in order (workspaceOutputs, "1=DP-4 HDMI-A-1": the first connected one is used, as
 // i3's workspace N output A B), and whether its new windows open floating (the rule
-// [workspace="^N$"] floating enable in forWindow), one row per workspace.
+// [workspace="^N$"] floating enable in forWindow), and its name (KWin's desktop name, kcm.names), one
+// row per workspace.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -17,6 +18,7 @@ KCM.SimpleKCM {
     readonly property var settings: kcm.settings
     readonly property var lists: Logic.parseOutputLists(settings.workspaceOutputs)
     readonly property var plasma: Logic.floatingWorkspaceList(settings.forWindow)
+    readonly property var names: kcm.names
     // Connected monitors, by name and model ("DP-1 — the monitor's model"). Qt.application's screens
     // is QtQuick's, which qmllint doesn't know.
     // qmllint disable missing-property
@@ -93,6 +95,7 @@ KCM.SimpleKCM {
     readonly property real workspacesColumn: Math.max(workspaceLayoutBox.implicitWidth, orientationBox.implicitWidth)
     readonly property real screenWidth: Kirigami.Units.gridUnit * 10
     readonly property real newWidth: Kirigami.Units.gridUnit * 7
+    readonly property real nameWidth: Kirigami.Units.gridUnit * 8
 
     // Two forms: the settings above, the workspaces' table below. One form would take the long
     // labels above for the table's label column too, and drop the whole tab to labels over their
@@ -192,7 +195,7 @@ KCM.SimpleKCM {
         // Its help is the table's alone, so it sits by the table's heading, not atop the tab.
         SectionHeading {
             text: i18nc("@title:group", "Each workspace")
-            help: i18nc("@info:tooltip", "A workspace given a screen opens there, or on its second screen while the first isn't connected. Others open on the screen that has the focus when they are first shown. On a floating workspace new windows float (a rule in Window Rules). Meta+Shift+Space tiles a floating window or floats a tiling one. A screen that isn't connected is kept for when it returns. i3: workspace N output")
+            help: i18nc("@info:tooltip", "A workspace given a screen opens there, or on its second screen while the first isn't connected. Others open on the screen that has the focus when they are first shown. On a floating workspace new windows float (a rule in Window Rules). Meta+Shift+Space tiles a floating window or floats a tiling one. A screen that isn't connected is kept for when it returns. A name shows after the number in the widget, the pager and the Overview; naming a workspace not used yet makes its virtual desktop. i3: workspace N output")
         }
         Kirigami.FormLayout {
             Layout.fillWidth: true
@@ -213,6 +216,11 @@ KCM.SimpleKCM {
                     level: 5
                     text: i18nc("@title:column how a workspace's new windows open", "New windows")
                     Layout.preferredWidth: page.newWidth
+                }
+                Kirigami.Heading {
+                    level: 5
+                    text: i18nc("@title:column a workspace's name", "Name")
+                    Layout.preferredWidth: page.nameWidth
                 }
             }
             Repeater {
@@ -262,6 +270,30 @@ KCM.SimpleKCM {
                             configObject: page.settings
                             settingName: "forWindow"
                         }
+                    }
+                    // KWin's desktop name, not a kwin-i3 setting: Apply and Reset take it,
+                    // Defaults leaves it. Re-synced rather than bound, as the boxes: typing
+                    // breaks a binding, and Reset must still show.
+                    QQC2.TextField {
+                        Layout.preferredWidth: page.nameWidth
+                        maximumLength: page.names.maxLength
+                        readonly property string stored: page.names.names[row.index] || ""
+                        function sync() {
+                            if (text !== stored)
+                                text = stored;
+                        }
+                        onStoredChanged: sync()
+                        Component.onCompleted: sync()
+                        // Reset reloads the names: a field whose name didn't change (only spaces
+                        // typed) shows it again too.
+                        Connections {
+                            target: page.names
+                            function onChanged() {
+                                parent.sync();
+                            }
+                        }
+                        onTextEdited: page.names.setName(row.num, text)
+                        Accessible.name: i18nc("@label:textbox", "Workspace %1 name", row.num)
                     }
                 }
             }

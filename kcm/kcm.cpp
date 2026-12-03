@@ -5,6 +5,7 @@
 
 #include "keys.h"
 #include "kwini3settings.h"
+#include "names.h"
 #include "setup.h"
 
 #include <KApplicationTrader>
@@ -156,6 +157,7 @@ class KWinI3Kcm : public KQuickManagedConfigModule
     Q_PROPERTY(KWinI3Settings *settings READ settings CONSTANT)
     Q_PROPERTY(KeysModel *keys READ keys CONSTANT)
     Q_PROPERTY(SetupModel *setup READ setup CONSTANT)
+    Q_PROPERTY(NamesModel *names READ names CONSTANT)
     Q_PROPERTY(bool scriptEnabled MEMBER m_scriptEnabled NOTIFY stateChanged)
     Q_PROPERTY(bool scriptLoaded MEMBER m_scriptLoaded NOTIFY stateChanged)
     Q_PROPERTY(bool holdLoaded MEMBER m_holdLoaded NOTIFY stateChanged)
@@ -173,10 +175,12 @@ public:
         , m_settings(new KWinI3Settings(nullptr))
         , m_keys(new KeysModel(this))
         , m_setup(new SetupModel(this))
+        , m_names(new NamesModel(this))
     {
         qmlRegisterAnonymousType<KWinI3Settings>("org.kde.kwini3", 1);
         qmlRegisterAnonymousType<KeysModel>("org.kde.kwini3", 1);
         qmlRegisterAnonymousType<SetupModel>("org.kde.kwini3", 1);
+        qmlRegisterAnonymousType<NamesModel>("org.kde.kwini3", 1);
         setButtons(Apply | Default);
         // Every setting's change re-asks Apply's and Defaults' state, as registerSettings does.
         const QMetaObject *mo = m_settings->metaObject();
@@ -186,6 +190,7 @@ public:
                 connect(m_settings.get(), mo->property(i).notifySignal(), this, changed);
         connect(m_keys, &KeysModel::changed, this, &KWinI3Kcm::settingsChanged);
         connect(m_setup, &SetupModel::edited, this, &KWinI3Kcm::settingsChanged);
+        connect(m_names, &NamesModel::edited, this, &KWinI3Kcm::settingsChanged);
     }
 
     KWinI3Settings *settings() const
@@ -212,6 +217,10 @@ public:
     {
         return m_setup;
     }
+    NamesModel *names() const
+    {
+        return m_names;
+    }
 
     void load() override
     {
@@ -227,6 +236,7 @@ public:
         m_keys->save();
         m_setup->save();
         m_setup->load();
+        m_names->save();
         // The helper's key override reads kwin-i3's keys again (a key bound here); without the
         // plugins nothing answers.
         QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"),
@@ -363,6 +373,7 @@ public:
         m_canSuspend = QDBusConnection::systemBus().call(canSuspend).arguments().value(0).toString() == QLatin1String("yes");
         m_keys->load();
         m_setup->load();
+        m_names->load();
         Q_EMIT stateChanged();
         settingsChanged();
     }
@@ -376,7 +387,7 @@ Q_SIGNALS:
 private:
     bool isSaveNeeded() const override
     {
-        return m_settings->isSaveNeeded() || m_keys->isSaveNeeded() || m_setup->isSaveNeeded();
+        return m_settings->isSaveNeeded() || m_keys->isSaveNeeded() || m_setup->isSaveNeeded() || m_names->isSaveNeeded();
     }
     // The tab shown at its defaults (as defaults() makes it).
     bool isDefaults() const override
@@ -440,6 +451,7 @@ private:
     int m_tab = TilingTab; // the first tab, shown when the page opens
     KeysModel *m_keys;
     SetupModel *m_setup;
+    NamesModel *m_names;
     bool m_scriptEnabled = false;
     bool m_scriptLoaded = false;
     bool m_holdLoaded = false;

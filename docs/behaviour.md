@@ -313,6 +313,7 @@ settings page's Workspaces tab (§11).
 | W4 | **An empty workspace**, unless focused (W3), has no lasting output: it takes the output it is next visible on (S3) | = | i3 closes an empty workspace when it is hidden, and makes it again where asked; an empty focused one is kept and moved (`randr.c` `move_content`) |
 | W5 | **Workspace output** (`workspaceOutputs`, i3's `workspace N output A B …`): a list of outputs per number, space-separated (`1=DP-4 HDMI-A-1, 2=DP-6`), the first connected one wins; when it appears, its workspaces go there. An output name can't contain a space (i3's can't either) | = | i3's `get_assigned_output` |
 | W6 | A new workspace's direction (`defaultOrientation`): `auto` is side by side unless its output is taller than wide | = | `default_orientation` |
+| W7 | A workspace named (the widget's right-click Rename, the Workspaces tab's Name column, or Plasma's own Virtual Desktops page): the name is desktop N's, KWin's, shown after the number ("2 mail") in the widget, the pager and the Overview; emptied, the desktop takes KWin's default name back. Named from the page before it is used, its desktop is made, with any before it, as W2 makes them | ≠ | i3's `rename workspace` renames the workspace itself: its number is read again from the name and a name in use is refused (`commands.c:2150-2237`); here the number is the workspace and the name only shows, `plan.md` decision 9, reason (a) |
 
 **S. Showing and sending (the actions)**
 
@@ -1066,7 +1067,9 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 - **Workspaces tab**, each workspace: for each of the ten, its outputs in order (the page says screens) (the first, and a second
   used when the first isn't connected; any, a connected one, or a stored one listed as not
   connected; a longer list in kwinrc keeps its tail) and new windows tiling or floating (the
-  rule `[workspace="^N$"] floating enable` in `forWindow`).
+  rule `[workspace="^N$"] floating enable` in `forWindow`), and its name (W7): KWin's desktop
+  name, written on Apply over D-Bus, the desktops up to N appended first where N has none; the
+  tab's Defaults leaves names, which are KWin's, not kwin-i3's.
 - **Window Rules tab**: one box per rule of `forWindow` and `assign`, in the order the
   script runs them, in a framed list with a line between rules, every box the same: its
   application and what it does (floats, tiles, opens on workspace N, opens on output X) on the
@@ -1129,7 +1132,10 @@ use:
 
 In the thumbnails and Text the focused workspace is tinted in the highlight colour and bold, a
 shown one tinted lighter, both with a highlight border. A widget that had the old "Numbers only" on, with no style chosen, shows Text. The tooltip
-names the workspace. A click runs `kwin-i3 Workspace N` (as Meta+N); the wheel steps
+names the workspace. A right-click on a workspace opens its menu: Rename Workspace N… (a field by
+the button; Enter sets the name, W7, Escape or clicking away leaves it), then the widget's
+Configure and the panel's Edit Mode, as the task manager's menu on a task; elsewhere on the widget
+Plasma's own menu. A click runs `kwin-i3 Workspace N` (as Meta+N); the wheel steps
 through workspaces in use, wrapping. The widget is kwin-i3's:
 without kwin-i3 it draws, and a click does nothing: it doesn't fall back to KWin's own switch, as
 the pager is the tool there.

@@ -61,7 +61,7 @@ and the release key. What each does, exactly: `docs/behaviour.md`.
 | i3's explicit forms of a bound command (`focus next sibling`, `focus tiling`, `layout splith`, `split toggle`, `floating enable`) | the bound toggles already reach every state they set; a command reaching a state or place no bound key reaches is in (above) |
 | a bar, notifications, lock, session control | Plasma's panel, notifications, screen locker and logout (kwin-i3's Exit key leaves Plasma's way, as `endSession` says) |
 | i3's config file, `i3-msg` IPC and a command language (`bindsym`, `mode`, chains) | settings belong in System Settings (and `kwinrc`); a key's action takes no arguments, `mode` or chain (a setting may still shape what an action does, as `resizeStep` does for resize). No scripting surface is promised during the Stage (`LATER.md`, "Release prep") |
-| workspace names, and workspaces past 10 | decision 9 |
+| a workspace's name as its identity (i3's `workspace 2:mail`, a rename that renumbers), and workspaces past 10 | decision 9 |
 | fullscreen's global mode (`fullscreen global`) | KWin's fullscreen is per output; one window across all outputs isn't something its tiles or fullscreen can hold (reason (a)) |
 | an X11 session | Plasma's direction is Wayland, and the plugins are Wayland-only |
 | the launch workspace (i3's `startup_ws`, `manage.c:336`: a window opens where it was launched, for programs i3 started with startup notification) | a window opens on the workspace focused when it appears (`behaviour.md` C1, reason (d)); for programs a launcher, Steam or a game client starts, i3 did the same. A maybe for the release, kwin-i3's own Terminal key first: `LATER.md`, item 28 |
@@ -343,7 +343,9 @@ follows it:
    `workspace.c:526-535`), reason (a): Plasma's pager, Overview and the workspace widget show
    KWin's desktops, which are numbered, and removing one renumbers every desktop after it. The cap
    at 10 is not KWin's (it allows 25) but the keys' reach, i3's default config binding ten: past
-   10 is out of scope, reason (d).
+   10 is out of scope, reason (d). A workspace may carry a display name, KWin's desktop name, set
+   from the widget's menu or the settings page's Workspaces tab: shown after the number wherever
+   Plasma shows desktops, never its identity (no refusal of a duplicate, no renumbering).
 10. **Outputs come and go as in i3's `randr.c`** (no remembered output is kept for one that isn't
     there: that state was behind most replug bugs, scenarios 42, 45-48):
     - **an output goes away**: its workspaces all move to the first output, the primary first
