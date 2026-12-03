@@ -5,7 +5,7 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     id: page
-    // style unset ("") falls back to the old "Numbers only": on, Text; off, Thumbnails with names.
+    // style unset ("") falls back to the old "Numbers only": on, Text; off, Thumbnails. A value not in the list shows as Thumbnails.
     // Both keys are the page's, so Defaults resets both; choosing a style clears the old one.
     property string cfg_style
     property string cfg_styleDefault: ""
@@ -15,11 +15,7 @@ KCM.SimpleKCM {
     readonly property var styles: [
         {
             value: "thumbnails",
-            text: i18n("Thumbnails with names")
-        },
-        {
-            value: "thumbnailNumbers",
-            text: i18n("Thumbnails with numbers")
+            text: i18n("Thumbnails")
         },
         {
             value: "text",

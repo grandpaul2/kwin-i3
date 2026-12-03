@@ -1113,14 +1113,13 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 
 ### The workspace widget
 
-`widget/`: a button for each workspace in use (with windows, or visible), in one of six styles
+`widget/`: a button for each workspace in use (with windows, or visible), in one of five styles
 (its setting "Style"), each drawing i3bar's three states, focused, shown on another output, and in
 use:
 
-- **Thumbnails with names** (the default): its output's shape with its windows as rectangles (a
+- **Thumbnails** (the default): its output's shape with its windows as rectangles (a
   hidden scratchpad window, minimized and on all desktops, left out), the active window's
   outline in the highlight colour; a named desktop shows "N name", an unnamed one "N".
-- **Thumbnails with numbers**: the same, labelled "N" always.
 - **Text**: the label alone, in a square widened to fit a name.
 - **i3**: i3bar's buttons and default colours (the one style that doesn't follow the theme), in
   Plasma's fixed-width font (i3's default is monospace, so every digit is one width).

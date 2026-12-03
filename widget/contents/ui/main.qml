@@ -19,10 +19,14 @@ PlasmoidItem {
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool onPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || vertical
     // The style chosen; unset, a widget that had "Numbers only" on keeps that look (Text).
-    readonly property string style: Plasmoid.configuration.style || (Plasmoid.configuration.numbersOnly ? "text" : "thumbnails")
+    // A style no longer offered ("thumbnailNumbers", merged into the thumbnails) shows the thumbnails.
+    readonly property string style: {
+        const s = Plasmoid.configuration.style || (Plasmoid.configuration.numbersOnly ? "text" : "thumbnails");
+        return ["thumbnails", "text", "i3", "i3Theme", "dots"].indexOf(s) >= 0 ? s : "thumbnails";
+    }
     // i3bar's button shape: in i3bar's colours ("i3") or the theme's ("i3Theme").
     readonly property bool i3Shape: style === "i3" || style === "i3Theme"
-    readonly property bool showWindows: style === "thumbnails" || style === "thumbnailNumbers"
+    readonly property bool showWindows: style === "thumbnails"
     // Off a panel the widget's thickness is its own height, which follows its content: the styles
     // with no shape of their own take a floor across, so the window can't shrink them away.
     readonly property real minAcross: onPanel ? 0 : i3Shape ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
@@ -234,7 +238,7 @@ PlasmoidItem {
                 // (virtualdesktops.cpp: i18n("Desktop %1")), so "Desktop 2" is no name of its own.
                 readonly property string defaultName: i18nd("kwin", "Desktop %1", modelData.num)
                 readonly property bool isNamed: Logic.named(modelData.num, modelData.name, defaultName)
-                readonly property string label: root.style === "thumbnailNumbers" ? String(modelData.num) : Logic.label(modelData.num, modelData.name, defaultName)
+                readonly property string label: Logic.label(modelData.num, modelData.name, defaultName)
                 readonly property string fullName: isNamed ? i18n("Workspace %1: %2", modelData.num, modelData.name) : i18n("Workspace %1", modelData.num)
                 readonly property real aspect: root.showWindows ? modelData.width / modelData.height : 1
                 // Along the panel and across it, by style.
@@ -279,7 +283,7 @@ PlasmoidItem {
                 // windows outlined, the active one's in the highlight colour.
                 Rectangle {
                     anchors.fill: parent
-                    visible: root.style === "thumbnails" || root.style === "thumbnailNumbers" || root.style === "text"
+                    visible: root.style === "thumbnails" || root.style === "text"
                     radius: 2
                     color: space.modelData.focused ? Qt.alpha(Kirigami.Theme.highlightColor, 0.55) : space.modelData.shown ? Qt.alpha(Kirigami.Theme.highlightColor, 0.25) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
                     border.width: 1
