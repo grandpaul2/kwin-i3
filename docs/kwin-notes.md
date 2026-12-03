@@ -226,7 +226,15 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   motion (`pointer_input.cpp:950`) and every activation.
 - Closing: `closed()` fires, then KWin activates a successor (`activateNextWindow`: the window under
   the pointer if NextFocusPrefersMouse, else its focus chain), then `windowRemoved`.
-- `doMinimize` activates the next window **before** `minimizedChanged`.
+- `doMinimize` activates the next window **before** `minimizedChanged`. Only if the window is still the
+  active one (`activateNextWindow`, `activation.cpp:435`): a script that activates another window
+  first, then minimizes, keeps that window active, and KWin picks nothing (probed, 6.8.3).
+- **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
+  `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
+  A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).
+- **A refused minimize** (`isMinimizable()` false: a special window not transient, an applet
+  popup, a KWin rule): `setMinimized` returns before `minimizedChanged`, so the flag a script
+  wrote stays false (`window.cpp:847`; from the source: the probe's Force rule never matched).
 - After a monitor unplug KWin can activate a window whose desktop its monitor no longer shows.
 - `activateWindow` of a window Show Desktop hides turns Show Desktop off; Plasma's edit mode turns
   it on. Scripts can't read Show Desktop (no property), but `callDBus` to `/KWin`
