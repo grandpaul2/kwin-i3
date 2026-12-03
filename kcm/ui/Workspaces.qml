@@ -195,7 +195,7 @@ KCM.SimpleKCM {
         // Its help is the table's alone, so it sits by the table's heading, not atop the tab.
         SectionHeading {
             text: i18nc("@title:group", "Each workspace")
-            help: i18nc("@info:tooltip", "A workspace given a screen opens there, or on its second screen while the first isn't connected. Others open on the screen that has the focus when they are first shown. On a floating workspace new windows float (a rule in Window Rules). Meta+Shift+Space tiles a floating window or floats a tiling one. A screen that isn't connected is kept for when it returns. A name shows after the number in the widget, the pager and the Overview; naming a workspace not used yet makes its virtual desktop. i3: workspace N output")
+            help: i18nc("@info:tooltip", "A workspace given a screen opens there, or on its second screen while the first isn't connected. Others open on the screen that has the focus when they are first shown. On a floating workspace new windows float (a rule in Window Rules). Meta+Shift+Space tiles a floating window or floats a tiling one. A screen that isn't connected is kept for when it returns. A name shows as typed, in place of the number, in the widget, the pager and the Overview; naming a workspace not used yet makes its virtual desktop. i3: workspace N output")
         }
         Kirigami.FormLayout {
             Layout.fillWidth: true

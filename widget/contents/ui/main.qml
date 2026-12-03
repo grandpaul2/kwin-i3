@@ -380,7 +380,7 @@ PlasmoidItem {
                     case "dots":
                         return Math.max(Kirigami.Units.gridUnit, row.thickness * 0.6);
                     case "text":
-                        // A named workspace's button widens to fit "2 mail".
+                        // A named workspace's button widens to fit its name.
                         return root.vertical ? row.thickness : Math.max(row.thickness, isNamed ? metrics.width + row.thickness * 0.4 : 0);
                     default:
                         return root.vertical ? row.thickness / aspect : row.thickness * aspect;

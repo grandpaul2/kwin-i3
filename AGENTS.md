@@ -38,14 +38,18 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   judged live.
 
   **A smaller change** (one feature or one fix, in the script or in one plugin): **one review**.
-  1. **Spec**: i3 first (its source, file:line); for a bug, the cause named from the evidence
-     (the capture, a test-KWin trace, KWin's source). Then what changes, the `behaviour.md` rows
+  1. **Spec**: i3 first (its source, file:line), ending in the list of every way the change
+     differs from that source, each with its reason or marked as one to close; a change to
+     something kwin-i3's own that copies i3 (the widget's i3bar buttons) is held to it the same
+     way. For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
+     source). Then what changes, the `behaviour.md` rows
      and any foundation it touches, the blast radius (every path the change runs through: other
      modifiers, the helper's filters, floating containers, other outputs, every animation and
      effect, with and without the plugins), and the runs that will check it (existing scenarios;
      a new test only with the go).
   2. **The spec's review**: an outside agent given the spec and the code it touches, not your
-     conclusions, asked what is wrong, what breaks, and the smallest version. Its report in a file.
+     conclusions, asked what is wrong, what breaks, the smallest version, and where the change
+     differs from the i3 source it cites without a reason. Its report in a file.
   3. **The maintainer's go**: they hear the review's verdict and the adjusted plan; their go on
      the spec is the go to build. **An answer is not a go**: answering a question builds nothing.
   4. **Build** to the spec in a worktree; **test** as `docs/testing.md` says; **live** with the go
@@ -55,7 +59,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   in new ways): **two reviews**, the smaller workflow's steps 1-3, then:
   4. **Build** to the spec in a worktree.
   5. **The diff's review**: an outside agent given the spec and the diff, not your conclusions,
-     its report in a file. Every finding is checked against the code before it is fixed or
+     asked the same of the code (where it differs from i3's source without a reason), its report
+     in a file. Every finding is checked against the code before it is fixed or
      answered, and the maintainer hears what was found and done.
   6. **Test** as `docs/testing.md` says; **live** with the go ("Safety").
 

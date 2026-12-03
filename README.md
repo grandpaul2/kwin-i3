@@ -254,7 +254,7 @@ Its setting, *Style*: Thumbnails (the default), Text, i3
 (i3bar's buttons and colours), i3 (theme colours) or Dots. A workspace's
 name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
 right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
-(or System Settings > Virtual Desktops). A named one is labelled "2 mail". The widget is kwin-i3's: without kwin-i3 running, a
+(or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a
 click does nothing (use Plasma's pager there).
 
 ## Configuration

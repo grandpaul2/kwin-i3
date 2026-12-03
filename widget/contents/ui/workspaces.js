@@ -99,7 +99,7 @@ function workspaces(d) {
 
 // The workspace a scroll goes to: the next or previous one in use, from `from` (the
 // one a scroll asked for before the widget heard back), else the focused one, else the first
-// shown, wrapping as i3bar does. null with nothing to go to.
+// shown, wrapping (i3bar stops at the ends: behaviour.md Q9). null with nothing to go to.
 // (An empty workspace on the focused monitor isn't known as focused: Plasma's task data knows
 // focus only through windows. Then the first shown one is the start.)
 function step(list, dir, from) {
@@ -119,14 +119,14 @@ function step(list, dir, from) {
     return list[(at + (dir > 0 ? 1 : list.length - 1)) % list.length].num;
 }
 
-// A workspace's label: "2 mail" when its desktop has a name
-// of its own, else "2". An unnamed desktop carries KWin's default, "Desktop 2" in the user's
+// A workspace's label: its desktop's name as typed when it has one of its own ("mail", or
+// "2:mail" if the user typed the number), as i3bar shows a workspace's name; else its number. An unnamed desktop carries KWin's default, "Desktop 2" in the user's
 // language, which the caller passes as defaultName.
 function named(num, name, defaultName) {
     return !!name && name !== defaultName && name !== String(num);
 }
 function label(num, name, defaultName) {
-    return named(num, name, defaultName) ? num + " " + name : String(num);
+    return named(num, name, defaultName) ? name : String(num);
 }
 
 // The gap before the first workspace on a panel: an icons-only task button's inset around its

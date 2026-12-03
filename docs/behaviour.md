@@ -313,7 +313,7 @@ settings page's Workspaces tab (§11).
 | W4 | **An empty workspace**, unless focused (W3), has no lasting output: it takes the output it is next visible on (S3) | = | i3 closes an empty workspace when it is hidden, and makes it again where asked; an empty focused one is kept and moved (`randr.c` `move_content`) |
 | W5 | **Workspace output** (`workspaceOutputs`, i3's `workspace N output A B …`): a list of outputs per number, space-separated (`1=DP-4 HDMI-A-1, 2=DP-6`), the first connected one wins; when it appears, its workspaces go there. An output name can't contain a space (i3's can't either) | = | i3's `get_assigned_output` |
 | W6 | A new workspace's direction (`defaultOrientation`): `auto` is side by side unless its output is taller than wide | = | `default_orientation` |
-| W7 | A workspace named (the widget's right-click Rename, the Workspaces tab's Name column, or Plasma's own Virtual Desktops page): the name is desktop N's, KWin's, shown after the number ("2 mail") in the widget, the pager and the Overview; emptied, the desktop takes KWin's default name back. Named from the page before it is used, its desktop is made, with any before it, as W2 makes them | ≠ | i3's `rename workspace` renames the workspace itself: its number is read again from the name and a name in use is refused (`commands.c:2150-2237`); here the number is the workspace and the name only shows, `plan.md` decision 9, reason (a) |
+| W7 | A workspace named (the widget's right-click Rename, the Workspaces tab's Name column, or Plasma's own Virtual Desktops page): the name is desktop N's, KWin's, shown as typed in place of the number ("mail"; "2:mail" if the number is typed in) in the widget, the pager and the Overview, as i3bar shows a workspace's name (`i3bar/src/workspaces.c:134-135`); emptied, the desktop takes KWin's default name back. Named from the page before it is used, its desktop is made, with any before it, as W2 makes them | ≠ | i3's `rename workspace` renames the workspace itself: its number is read again from the name and a name in use is refused (`commands.c:2150-2237`); here the number is the workspace and the name only shows, `plan.md` decision 9, reason (a) |
 
 **S. Showing and sending (the actions)**
 
@@ -1116,29 +1116,30 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 
 ### The workspace widget
 
-`widget/`: a button for each workspace in use (with windows, or visible), in one of five styles
-(its setting "Style"), each drawing i3bar's three states, focused, shown on another output, and in
-use:
+`widget/`: kwin-i3's own (`plan.md` rule 3), copying i3bar's workspace buttons where it shows
+what they show; checked against i3 4.24's `i3bar/src/xcb.c` and `workspaces.c`.
 
-- **Thumbnails** (the default): its output's shape with its windows as rectangles (a
-  hidden scratchpad window, minimized and on all desktops, left out), the active window's
-  outline in the highlight colour; a named desktop shows "N name", an unnamed one "N".
-- **Text**: the label alone, in a square widened to fit a name.
-- **i3**: i3bar's buttons and default colours (the one style that doesn't follow the theme), in
-  Plasma's fixed-width font (i3's default is monospace, so every digit is one width).
-- **i3 (theme colours)**: the same buttons in the thumbnails' tints, the label dimmed on a
-  workspace in use but not shown, bold when focused.
-- **Dots**: a dot each, no label: focused filled, shown a ring with a centre, in use a ring.
+**=** as in i3bar · **≠** differs (the reason in the note; "to close": no reason yet, `OPEN.md`) · **+** no i3bar counterpart
 
-In the thumbnails and Text the focused workspace is tinted in the highlight colour and bold, a
-shown one tinted lighter, both with a highlight border. A widget that had the old "Numbers only" on, with no style chosen, shows Text. The tooltip
-names the workspace. A right-click on a workspace opens its menu: Rename Workspace N… (a field by
-the button; Enter sets the name, W7, Escape or clicking away leaves it), then the widget's
-Configure and the panel's Edit Mode, as the task manager's menu on a task; elsewhere on the widget
-Plasma's own menu. A click runs `kwin-i3 Workspace N` (as Meta+N); the wheel steps
-through workspaces in use, wrapping. The widget is kwin-i3's:
-without kwin-i3 it draws, and a click does nothing: it doesn't fall back to KWin's own switch, as
-the pager is the tool there.
+**Q. The workspace widget**
+
+| # | What | Result | i3 | Note |
+|---|---|---|---|---|
+| Q1 | Which workspaces | each workspace in use: with windows (a hidden scratchpad window, minimized and on all desktops, left out) or shown on an output; by number | = | i3bar lists i3's workspaces, which exist only while in use (an empty one is closed when left, `workspace.c:526-535`); the scratchpad's is never listed |
+| Q2 | Which outputs' | every output's, in one widget, each workspace drawn at its own output's shape | ≠ | i3bar's bar on an output lists that output's workspaces only (`xcb.c:640-653`, `walk->workspaces`). To close |
+| Q3 | States | focused (shown on the focused output), shown (on another output), in use; each style draws the three apart | = | i3bar's focused, active and inactive (`xcb.c:2137-2155`); urgent is out (`plan.md`, "Out") |
+| Q4 | Label | a named workspace's name as typed (W7: "mail", or "2:mail" with the number typed in); an unnamed one's number | = | i3bar shows the name as i3 has it (`workspaces.c:134-135`); stripping a number is its option (`strip_workspace_numbers`), off by default |
+| Q5 | The i3 style | i3bar's button: the label + 4 px padding + a 1 px border each side, the bar's height less 2 px, 1 px between buttons, i3bar's default colours | = | `xcb.c:561-564`, `:2092-2101`, `:117`, `:460-471`. The font is Plasma's fixed-width one where i3's default is `monospace 8` (`etc/config:14`): the look |
+| Q6 | The other styles | Thumbnails (the default: the output's shape, its windows as rectangles, the active one's outline in the highlight colour), Text (the label in a square widened to fit a name), i3 (theme colours) (Q5's buttons in the thumbnails' tints, the label dimmed in use, bold focused), Dots (a dot each, no label: focused filled, shown a ring with a centre, in use a ring) | + | Plasma's pager's look, and the theme's colours: the look |
+| Q7 | Click on a workspace | `kwin-i3 Workspace N` (as Meta+N) | = | i3bar's `workspace` command for it (`xcb.c:590-605`) |
+| Q8 | Click off the workspaces (the lead, a gap) | nothing | ≠ | i3bar focuses its output's shown workspace if it isn't focused (`xcb.c:722-730`). To close |
+| Q9 | The wheel | the next or previous workspace in use, from the focused one (else the first shown), wrapping at the ends | ≠ | i3bar steps through its output's workspaces from the one shown there and stops at the first and last (`xcb.c:696-716`). To close |
+| Q10 | Right-click on a workspace | its menu: Rename Workspace N… (a field by the button: Enter sets the name, W7; Escape or clicking away leaves it), then the widget's Configure and the panel's Edit Mode, as the task manager's on a task; elsewhere Plasma's own widget menu | + | i3bar's right button does nothing unless bound (`bar { bindsym button3 … }`) |
+| Q11 | Hover | the tooltip names the workspace and says whether it is shown | + | |
+| Q12 | Without kwin-i3 | draws; a click does nothing (no fallback to KWin's own switch: the pager is the tool there) | + | |
+
+The style is the widget's setting "Style"; a widget that had the old "Numbers only" on, with no
+style chosen, shows Text.
 
 ---
 

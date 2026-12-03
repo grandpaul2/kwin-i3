@@ -344,8 +344,8 @@ follows it:
    KWin's desktops, which are numbered, and removing one renumbers every desktop after it. The cap
    at 10 is not KWin's (it allows 25) but the keys' reach, i3's default config binding ten: past
    10 is out of scope, reason (d). A workspace may carry a display name, KWin's desktop name, set
-   from the widget's menu or the settings page's Workspaces tab: shown after the number wherever
-   Plasma shows desktops, never its identity (no refusal of a duplicate, no renumbering).
+   from the widget's menu or the settings page's Workspaces tab: shown in place of the number wherever
+   Plasma shows desktops (the number typed in, if the user wants it), never its identity (no refusal of a duplicate, no renumbering).
 10. **Outputs come and go as in i3's `randr.c`** (no remembered output is kept for one that isn't
     there: that state was behind most replug bugs, scenarios 42, 45-48):
     - **an output goes away**: its workspaces all move to the first output, the primary first

@@ -173,8 +173,13 @@ test("scroll: next and previous in use from the focused one, wrapping", () => {
 
 // A workspace's label: "2 mail" for a desktop with a name of its own; KWin's
 // default ("Desktop 2", in the user's language) is no name.
-test("label: a name of its own is shown after the number; KWin's default or none is not", () => {
-    assert.strictEqual(W.label(2, "mail", "Desktop 2"), "2 mail");
+test("label: a name of its own is shown as typed, as i3bar shows a name; KWin's default or none shows the number", () => {
+    assert.strictEqual(W.label(2, "mail", "Desktop 2"), "mail");
+    assert.strictEqual(
+        W.label(2, "2:mail", "Desktop 2"),
+        "2:mail",
+        "a number typed in is kept"
+    );
     assert.strictEqual(
         W.label(2, "Desktop 2", "Desktop 2"),
         "2",
@@ -187,7 +192,7 @@ test("label: a name of its own is shown after the number; KWin's default or none
     );
     assert.strictEqual(
         W.label(2, "Desktop 2", "Arbeitsfläche 2"),
-        "2 Desktop 2",
+        "Desktop 2",
         "English text under a German default is a name"
     );
     assert.strictEqual(

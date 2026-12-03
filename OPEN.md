@@ -81,3 +81,10 @@ window's own minimum and maximum only (`behaviour.md` R20), as KWin keeps neithe
 script and Wayland has neither. The helper could read an X11 window's `WM_NORMAL_HINTS` itself
 and tell the script. Next: a spec (the helper reads them, the script's `checkSize` and
 `sizeLimit` apply them, X11 only).
+
+**129. The widget's differences from i3bar** (2026-12-03, from writing `behaviour.md`'s widget
+table). Marked "to close": Q2 (one widget shows every output's workspaces, where each i3bar shows
+its own output's), Q8 (a click off the workspaces does nothing, where i3bar focuses its output's
+shown one), Q9 (the wheel wraps and starts from the focused workspace, where i3bar's stops at the
+ends and steps through its own output's). Next: the maintainer's call on Q2 (it decides Q9's
+"its output"), then one spec for the three.
