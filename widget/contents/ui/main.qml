@@ -176,7 +176,9 @@ PlasmoidItem {
     // A workspace's own menu on a right-click, as the task manager's on a task (plasma-desktop
     // applets/taskmanager/qml/ContextMenu.qml): Rename, then the widget's and the panel's own
     // entries, since this menu takes the place of Plasma's on a button.
-    property var menuFor: null              // the button the menu is open for
+    // The workspace the menu is open for, as values: the buttons are rebuilt whenever a window's
+    // state changes (giving the rename field the focus is one), so a button can't be held.
+    property var menuFor: null              // { num, id, name, button }
     PlasmaExtras.Menu {
         id: menu
         placement: {
@@ -189,13 +191,13 @@ PlasmoidItem {
             return PlasmaExtras.Menu.TopPosedLeftAlignedPopup;
         }
         PlasmaExtras.MenuItem {
-            text: root.menuFor ? i18n("Rename Workspace %1…", root.menuFor.modelData.num) : ""
+            text: root.menuFor ? i18n("Rename Workspace %1…", root.menuFor.num) : ""
             icon: "edit-rename"
             // A turn later: Qt hides the menu before it runs the item, so by then the menu is
             // gone and can't take the focus back from the field.
             onClicked: {
-                const button = root.menuFor;
-                Qt.callLater(() => renamePopup.openFor(button));
+                const target = root.menuFor;
+                Qt.callLater(() => renamePopup.openFor(target));
             }
         }
         PlasmaExtras.MenuItem {
@@ -221,7 +223,12 @@ PlasmoidItem {
         }
     }
     function openMenu(button) {
-        root.menuFor = button;
+        root.menuFor = {
+            num: button.modelData.num,
+            id: button.modelData.id,
+            name: button.isNamed ? button.modelData.name : "",
+            button: button
+        };
         menu.visualParent = button;
         menu.openRelative();
     }
@@ -230,15 +237,15 @@ PlasmoidItem {
     // (GroupDialog.qml): Enter applies, Escape or clicking away leaves the name as it was.
     PlasmaCore.PopupPlasmaWindow {
         id: renamePopup
-        property var target: null
+        property var target: null           // as root.menuFor
         removeBorderStrategy: Plasmoid.location === PlasmaCore.Types.Floating ? PlasmaCore.AppletPopup.AtScreenEdges : PlasmaCore.AppletPopup.AtScreenEdges | PlasmaCore.AppletPopup.AtPanelEdges
         popupDirection: Plasmoid.location === PlasmaCore.Types.TopEdge ? Qt.BottomEdge : Plasmoid.location === PlasmaCore.Types.LeftEdge ? Qt.RightEdge : Plasmoid.location === PlasmaCore.Types.RightEdge ? Qt.LeftEdge : Qt.TopEdge
         width: field.implicitWidth + leftPadding + rightPadding
         height: field.implicitHeight + topPadding + bottomPadding
-        function openFor(button) {
-            target = button;
-            visualParent = button;
-            field.text = button.isNamed ? button.modelData.name : "";
+        function openFor(t) {
+            target = t;
+            visualParent = t.button;
+            field.text = t.name;
             visible = true;
             field.selectAll();
             field.forceActiveFocus();
@@ -261,12 +268,12 @@ PlasmoidItem {
             id: field
             implicitWidth: Kirigami.Units.gridUnit * 12
             maximumLength: 32
-            placeholderText: renamePopup.target ? i18n("Workspace %1's name", renamePopup.target.modelData.num) : ""
+            placeholderText: renamePopup.target ? i18n("Workspace %1's name", renamePopup.target.num) : ""
             Accessible.name: placeholderText
             onAccepted: {
                 const t = renamePopup.target;
                 if (t)
-                    root.rename(t.modelData.id, t.modelData.num, text);
+                    root.rename(t.id, t.num, text);
                 renamePopup.visible = false;
             }
             Keys.onEscapePressed: renamePopup.visible = false
