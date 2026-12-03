@@ -232,6 +232,8 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
   `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
   A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).
+- **A window restored under a still pointer** is activated by focus follows mouse (with kwin-i3's
+  live options, probed 6.8.3), where a window growing under it is not: a restore is a new enter.
 - **A refused minimize** (`isMinimizable()` false: a special window not transient, an applet
   popup, a KWin rule): `setMinimized` returns before `minimizedChanged`, so the flag a script
   wrote stays false (`window.cpp:847`; from the source: the probe's Force rule never matched).

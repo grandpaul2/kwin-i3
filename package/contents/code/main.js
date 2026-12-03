@@ -8316,6 +8316,10 @@ var KI3 = (function () {
     // that the send didn't list (an X11 group transient: no transientFor) is caught as a member.
     var sending = 0,
         sendCaught = [];
+    // Windows a show just restored: KWin's focus follows mouse activates one that appears under a
+    // still pointer, where i3 ignores the crossing its own map causes (behaviour.md B5), so such an
+    // activation is set aside for a moment and the show's focus stands.
+    var justShown = {};
     // Every transient of the windows in `ws`, recursively, by transientFor (the scripting API has
     // no list of a window's transients).
     function dialogsOf(ws) {
@@ -8554,6 +8558,14 @@ var KI3 = (function () {
         var fl = Tree.insideFloating(r.windows[0]),
             whole = !!floatedOf(r.windows[0]);
         var set = base.concat(dialogs);
+        set.forEach(function (w) {
+            justShown[id(w)] = true;
+        });
+        later(150, function () {
+            set.forEach(function (w) {
+                delete justShown[id(w)];
+            });
+        });
         busy(set, true);
         try {
             if (whole) {
@@ -11535,6 +11547,20 @@ var KI3 = (function () {
                         "ACTIVE " +
                             shortCaption(w) +
                             " refused: in the scratchpad"
+                    );
+                    wantFocus();
+                    return;
+                }
+                if (
+                    !switching &&
+                    justShown[id(w)] &&
+                    model.focused !== model.byWin[id(w)]
+                ) {
+                    log(
+                        "ACTIVE " +
+                            shortCaption(w) +
+                            " under the still pointer after its show: the focus stays " +
+                            conCaption(model.focused)
                     );
                     wantFocus();
                     return;
