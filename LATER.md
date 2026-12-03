@@ -159,6 +159,13 @@ a row saying what kwin-i3 does. Next: for each, i3's handling of the matching re
 
 ## Upstream
 
+**KWin's touch and tablet handlers overwrite the pointer's focus position** (KWin 6.8.3, probed;
+`kwin-notes.md`, "Activation and focus"): every minimize change, stacking change and desktop switch
+runs `InputDeviceHandler::update` for each device, and each writes its own position into the one
+`focusMousePosition`, so under focus follows mouse a window that appears under a still pointer is
+activated, against `window.cpp:2930-2935`'s own intent. kwin-i3 guards the scratchpad's show
+(`behaviour.md` B5). A KWin bug report, the probe on branch `probe-show-focus` as its steps.
+
 **kwriteconfig6 --notify loses its signal**: it sends KConfig's
 `ConfigChanged` with a fire-and-forget `QDBusConnection::send` (`kconfig.cpp`, `notifyClients`)
 and exits; on a slower machine 4 writes in 30 reached the file but never the bus. A KConfig bug
