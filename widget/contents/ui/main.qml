@@ -272,62 +272,32 @@ PlasmoidItem {
                     text: space.label
                 }
 
-                // Thumbnails and Text: Plasma's pager frames, swapped as the pager swaps them
-                // (plasma-desktop applets/pager/qml/main.qml, its PagerFrame). The theme has one
-                // current desktop, so a workspace shown on another output takes the active frame
-                // at half.
-                Item {
+                // Thumbnails and Text: the focused and shown ones tinted in the highlight colour,
+                // windows outlined, the active one's in the highlight colour.
+                Rectangle {
                     anchors.fill: parent
                     visible: root.style === "thumbnails" || root.style === "thumbnailNumbers" || root.style === "text"
+                    radius: 2
+                    color: space.modelData.focused ? Qt.alpha(Kirigami.Theme.highlightColor, 0.55) : space.modelData.shown ? Qt.alpha(Kirigami.Theme.highlightColor, 0.25) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                    border.width: 1
+                    border.color: space.modelData.shown ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.3)
 
-                    // The windows, 1 px inside the frame and below it, in the pager's colours.
-                    Item {
-                        id: clip
-                        x: 1
-                        y: 1
-                        z: 1
-                        width: parent.width - 2
-                        height: parent.height - 2
-                        clip: true
-                        Repeater {
-                            model: root.showWindows ? space.modelData.windows : []
-                            delegate: Rectangle {
-                                required property var modelData
-                                x: Math.round(modelData.x * clip.width)
-                                y: Math.round(modelData.y * clip.height)
-                                width: Math.max(1, Math.round(modelData.width * clip.width))
-                                height: Math.max(1, Math.round(modelData.height * clip.height))
-                                color: Qt.alpha(Kirigami.Theme.textColor, space.modelData.shown ? (modelData.active ? 0.6 : 0.35) : (modelData.active ? 0.5 : 0.17))
-                                border.width: 1
-                                border.color: modelData.active ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.5)
-                            }
+                    Repeater {
+                        model: root.showWindows ? space.modelData.windows : []
+                        delegate: Rectangle {
+                            required property var modelData
+                            x: modelData.x * space.width
+                            y: modelData.y * space.height
+                            width: Math.max(1, modelData.width * space.width)
+                            height: Math.max(1, modelData.height * space.height)
+                            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
+                            border.width: 1
+                            border.color: modelData.active ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
                         }
-                    }
-                    KSvg.FrameSvgItem {
-                        anchors.fill: parent
-                        z: 2
-                        imagePath: "widgets/pager"
-                        prefix: "hover"
-                        opacity: space.hovered ? 1 : 0
-                    }
-                    KSvg.FrameSvgItem {
-                        anchors.fill: parent
-                        z: 3
-                        imagePath: "widgets/pager"
-                        prefix: "active"
-                        opacity: space.hovered ? 0 : space.focused ? 1 : space.shown ? 0.5 : 0
-                    }
-                    KSvg.FrameSvgItem {
-                        anchors.fill: parent
-                        z: 4
-                        imagePath: "widgets/pager"
-                        prefix: "normal"
-                        opacity: space.hovered || space.focused || space.shown ? 0 : 1
                     }
                     Text {
                         anchors.fill: parent
                         anchors.margins: 2
-                        z: 5
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: space.label

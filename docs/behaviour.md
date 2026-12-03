@@ -934,9 +934,8 @@ One that should change becomes an `OPEN.md` or `LATER.md` item.
   sees an ordinary output change: the workspaces move to it and back, as i3's root output
   (`plan.md` decision 10). Read from the source, not yet seen.
 - **The workspace widget** on a thin panel with many workspaces in use has no overflow (each
-  button shrinks to an 8 px floor; Text, i3 or Dots help). In the pager-frame styles (the
-  thumbnails, Text) shown and focused differ only by the frame's strength and the bold label: the
-  theme has one current-desktop frame.
+  button shrinks to an 8 px floor; Text, i3 or Dots help). In the thumbnails and Text,
+  visible and focused workspaces differ only by their tint and the bold label.
 - **A window adopted late on a workspace with a `[workspace=…] floating enable` rule** (as above)
   opens tiling: only a window new to kwin-i3 takes the workspace's floating.
 - **Keep Above is kwin-i3's on its windows**: a user's own Keep Above is cleared when the window is
@@ -1119,16 +1118,16 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 use:
 
 - **Thumbnails with names** (the default): its output's shape with its windows as rectangles (a
-  hidden scratchpad window, minimized and on all desktops, left out), in Plasma's pager frames
-  and window colours; a named desktop shows "N name", an unnamed one "N".
+  hidden scratchpad window, minimized and on all desktops, left out), the active window's
+  outline in the highlight colour; a named desktop shows "N name", an unnamed one "N".
 - **Thumbnails with numbers**: the same, labelled "N" always.
-- **Text**: the label alone, in a square widened to fit a name, in the pager's frames.
+- **Text**: the label alone, in a square widened to fit a name.
 - **i3**: i3bar's buttons and default colours (the one style that doesn't follow the theme), in
   Plasma's font.
 - **Dots**: a dot each, no label: focused filled, shown a ring with a centre, in use a ring.
 
-In the pager's frames focused is the active frame, shown the same at half, and the focused label
-bold. A widget that had the old "Numbers only" on, with no style chosen, shows Text. The tooltip
+In the thumbnails and Text the focused workspace is tinted in the highlight colour and bold, a
+shown one tinted lighter, both with a highlight border. A widget that had the old "Numbers only" on, with no style chosen, shows Text. The tooltip
 names the workspace. A click runs `kwin-i3 Workspace N` (as Meta+N); the wheel steps
 through workspaces in use, wrapping. The widget is kwin-i3's:
 without kwin-i3 it draws, and a click does nothing: it doesn't fall back to KWin's own switch, as
