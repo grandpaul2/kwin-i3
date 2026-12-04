@@ -43,7 +43,9 @@ with their bar, layout toggle and resize (by key, its resize mode,
 and by mouse); workspaces that live on an output, with i3's workspace output and `assign`;
 floating (a window, or a container floated whole), sticky floating and the focus mode toggle;
 the scratchpad (`move scratchpad`, `scratchpad show`);
-i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3's mouse ("The
+i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3bar's look for
+Plasma's panel, as a Plasma Style the user picks (the panel, its size and place and what is on it
+stay Plasma's); i3's mouse ("The
 mouse", below: the tiling drag, the resize, the floating move); i3's window kinds and its `for_window`
 floating rules (`docs/definitions.md`); i3's settings for all of these (below). With them, i3's
 commands that reach a state or a place no bound key reaches, left unbound as i3 leaves them
@@ -59,7 +61,7 @@ and the release key. What each does, exactly: `docs/behaviour.md`.
 | urgency | it was shown in i3's bar, and there is no bar |
 | marks, i3's restart | outside the core of i3's feel that kwin-i3 copies; restart is for a new i3 binary, and an install reloads kwin-i3 |
 | i3's explicit forms of a bound command (`focus next sibling`, `focus tiling`, `layout splith`, `split toggle`, `floating enable`) | the bound toggles already reach every state they set; a command reaching a state or place no bound key reaches is in (above) |
-| a bar, notifications, lock, session control | Plasma's panel, notifications, screen locker and logout (kwin-i3's Exit key leaves Plasma's way, as `endSession` says) |
+| a bar (but its look, "In"), notifications, lock, session control | Plasma's panel, notifications, screen locker and logout (kwin-i3's Exit key leaves Plasma's way, as `endSession` says) |
 | i3's config file, `i3-msg` IPC and a command language (`bindsym`, `mode`, chains) | settings belong in System Settings (and `kwinrc`); a key's action takes no arguments, `mode` or chain (a setting may still shape what an action does, as `resizeStep` does for resize). No scripting surface is promised during the Stage (`LATER.md`, "Release prep") |
 | a workspace's name as its identity (i3's `workspace 2:mail`, a rename that renumbers), and workspaces past 10 | decision 9 |
 | fullscreen's global mode (`fullscreen global`) | KWin's fullscreen is per output; one window across all outputs isn't something its tiles or fullscreen can hold (reason (a)) |
