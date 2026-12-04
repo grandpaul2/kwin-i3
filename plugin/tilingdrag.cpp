@@ -1064,9 +1064,10 @@ bool TilingDrag::pointerButton(PointerButtonEvent *event)
         // Anywhere in the window, with no threshold (i3's floating modifier, click.c), and no
         // activation: i3 starts the drag before it focuses anything (step 2 before 3), and after
         // the drop the focus stays unless the dragged window had it (§9 G1). With
-        // tiling_drag off or titlebar (G3): the press is swallowed all the same, or KWin's
-        // window-action filter would float the window (G4's reason); it activates, as G4 does.
-        if (!m_modifierDrag) {
+        // tiling_drag off or titlebar (G3), or nowhere to drop (has_drop_targets, G4): the press
+        // is swallowed all the same, or KWin's window-action filter would float the window (G4's
+        // reason), and it activates, as i3's step 3 focuses after step 2 declines (click.c:277).
+        if (!m_modifierDrag || !m_dropTargets) {
             window->performMousePressCommand(Options::MouseActivateAndRaise, event->position);
             m_taken |= Qt::LeftButton;
             return true;
@@ -1339,7 +1340,9 @@ bool TilingDrag::pressBar(PointerButtonEvent *event)
         }
         return true;
     }
-    if (left && withMod && m_modifierDrag) {
+    // Nowhere to drop (G4): the tab click below, which focuses the tab, as i3's step 3 on a
+    // decoration (click.c:260-275).
+    if (left && withMod && m_modifierDrag && m_dropTargets) {
         takePress(shown, Qt::LeftButton, event->position, false, QString(), false);
         m_tab = QStringLiteral("%1:%2").arg(bar->key).arg(index);
         return true;
