@@ -48,7 +48,11 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
      and any foundation it touches, the blast radius (every path the change runs through: other
      modifiers, the helper's filters, floating containers, other outputs, every animation and
      effect, with and without the plugins), and the runs that will check it (existing scenarios;
-     a new test only with the go).
+     a new test only with the go). Before the review, four greps, each result in the spec: the
+     faulty pattern itself across `src/` and `plugin/` (the same defect elsewhere); i3's whole
+     path for it, the parser (`parser-specs/`) and shipped config (`etc/`) as well as the handler;
+     every KWin property or call the change makes, read in the installed KWin's source; and
+     `tests/live` for the setting or function, before a scenario is named as its check.
   2. **The spec's review**: an outside agent given the spec and the code it touches, not your
      conclusions, asked what is wrong, what breaks, the smallest version, and where the change
      differs from the i3 source it cites without a reason. Its report in a file.
