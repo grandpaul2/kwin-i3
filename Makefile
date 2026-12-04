@@ -1,4 +1,4 @@
-.PHONY: build format lint lint-tools test unit live mutate mutate-live tools video fuzz fuzz-shrink plugin plugin-install kcm kcm-install widget-install install uninstall
+.PHONY: build format lint lint-tools test unit live mutate mutate-live tools video fuzz fuzz-shrink plugin plugin-install kcm kcm-install widget-install style-install install uninstall
 # The plugins are optional (README, "Optional: the plugins"): the live tests and the fuzzer build
 # them when kwin-devel is installed (its CMake config); without it,
 # tests/live/run.sh skips the scenarios that need the plugins and says so.
@@ -60,6 +60,9 @@ kcm-install: kcm
 # The workspace widget (widget/): QML only, nothing to build.
 widget-install:
 	kpackagetool6 -t Plasma/Applet -u widget >/dev/null 2>&1 || kpackagetool6 -t Plasma/Applet -i widget
+# The i3bar look (style/): a Plasma Style, nothing to build. make install installs it too.
+style-install:
+	kpackagetool6 -t Plasma/Theme -u style >/dev/null 2>&1 || kpackagetool6 -t Plasma/Theme -i style
 # The install's every step that needs no choice, and its undoing (docs/plan.md, "Install and first run").
 install: plugin kcm
 	tools/install.sh

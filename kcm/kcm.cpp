@@ -91,7 +91,10 @@ static QStringList tabKeys(int tab)
 // The Plasma setting a tab shows as one of its rows (kcm/setup.cpp), its Defaults giving it back.
 static QString plasmaRow(int tab)
 {
-    return tab == WorkspacesTab ? QStringLiteral("perOutput") : tab == RulesTab ? QStringLiteral("animations") : QString();
+    return tab == WorkspacesTab ? QStringLiteral("perOutput")
+        : tab == RulesTab       ? QStringLiteral("animations")
+        : tab == FrameTab       ? QStringLiteral("panel")
+                                : QString();
 }
 
 // The rules of a forWindow text, as ui/settings.js splitRules (and the script's src/rules.js): a
@@ -258,6 +261,8 @@ public:
             if (m_settings->forWindow() != target)
                 m_settings->setForWindow(target);
             m_setup->givePlasmaBack(plasmaRow(m_tab));
+        } else if (m_tab == FrameTab) {
+            m_setup->givePlasmaBack(plasmaRow(m_tab));
         } else if (m_tab == KeysTab) {
             m_keys->defaults();
         }
@@ -399,6 +404,8 @@ private:
         }
         if (m_tab == WorkspacesTab || m_tab == RulesTab)
             return m_settings->forWindow() == forWindowTarget() && m_setup->isPlasmaBack(plasmaRow(m_tab));
+        if (m_tab == FrameTab)
+            return m_setup->isPlasmaBack(plasmaRow(m_tab));
         if (m_tab == KeysTab)
             return m_keys->isDefaults();
         return true;

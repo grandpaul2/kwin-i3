@@ -27,6 +27,7 @@ Contents: 1 the pieces · 2 the tree · 3 window kinds · 4 workspaces and outpu
 | `kwini3helper` | a KWin plugin: frame focus, the tiling drag and resize, the resize mode and terminal key, the key override, the position keys, popup grace, the gap strips, and a pointer probe for the tools | `plugin/main.cpp`, `helper.cpp`, `framefocus.cpp`, `tilingdrag.cpp`, `resizemode.cpp`, `keyoverride.cpp`, `layoutkeys.cpp`, `popupgrace.cpp`, `gapstrips.cpp`, `pointerprobe.cpp`, `metadata.json` | `make plugin-install` (with `make install`) |
 | the settings page | a System Settings module (`kcm_kwin_i3`, Wayland only, under Window Management) | `kcm/` | `make kcm-install` (with `make install`) |
 | the workspace widget | a Plasma applet, an alternative to the pager | `widget/` | `make widget-install` |
+| the i3bar style | a Plasma Style (Plasma/Theme package `kwin-i3`): i3bar's look for Plasma's panels | `style/` | `make style-install` (with `make install`); picked by the settings page's Frame tab |
 
 **The product is the script and its two plugins** (`docs/philosophy.md`, "Defaults"); the script
 runs alone too. What each plugin piece adds, and what happens without it:
@@ -1061,7 +1062,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
   and new windows), **Window Rules**, **Frame** (`tiledLook`, width; the two colour classes (§7
   L3), a row each with the frame's colour and the next-window side's, the latter "same as the
   frame" when empty; `hideEdgeBorders`; corners; frame on floating windows; greyed without the
-  effect), **Keys**. **A help button** beside each setting with an i3 counterpart
+  effect; then "Panels look like i3bar", Plasma's, never greyed, §H), **Keys**. **A help button** beside each setting with an i3 counterpart
   (§11's N table): what it does in a sentence or two, then i3's directive ("i3:
   focus_wrapping"). Each is the next Tab stop after its control, as on Plasma's pages.
 - **Workspaces tab**, each workspace: for each of the ten, its outputs in order (the page says screens) (the first, and a second
@@ -1090,7 +1091,9 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
   `endSession` as a dropdown beside its label (Sleep only where logind's `CanSuspend` is "yes", or
   it is already the setting). Not visible while kwin-i3 isn't running.
 - **Plasma's own settings** (the first-run step, `plan.md` "Install and first run";
-  `kcm/setup.cpp`), the two kwin-i3 can't win at runtime (`plan.md` reason (e)), each a row on the
+  `kcm/setup.cpp`), the two kwin-i3 can't win at runtime (`plan.md` reason (e)) and the i3bar look
+  (Frame, "Panels look like i3bar (optional)": the Plasma Style and each horizontal panel's height
+  and floating, read and written through plasmashell's scripting, §H), each a row on the
   tab it belongs with: **Workspaces** "Screens switch workspaces separately: (recommended)" (per-output desktops) and **Window Rules** "Window animations: Set window
   animations to none (optional)" (Plasma's Animations page: every effect of the open/close,
   maximize, minimize, full screen and desktop-switching groups off in `[Plugins]`, and unloaded;
@@ -1144,6 +1147,29 @@ The style is the widget's setting "Style"; a widget that had the old "Numbers on
 style chosen, shows Text.
 
 ---
+
+### The i3bar look
+
+`style/` and the settings page's Frame row "Panels look like i3bar" (`kcm/setup.cpp`, as the
+Plasma rows of §11 Settings: saved first, given back on untick, Defaults and `make uninstall`):
+i3bar's look for Plasma's panels (`plan.md`, "In"); the panels, their place and what is on them
+stay Plasma's. Checked against i3 4.24's `i3bar/src/xcb.c`.
+
+**H. The i3bar look**
+
+| # | What | Result | i3 | Note |
+|---|---|---|---|---|
+| H1 | The panel's colour | flat `#000000` (`style/widgets/panel-background.svg`, its one `center` element) | = | i3bar's default `bar_bg` (`xcb.c:458`), the bar filled with it (`:2130`) |
+| H2 | Its shape | square, flush to its edges, no shadow: the SVG has no borders, margins, mask or shadow; the row sets each horizontal panel not floating. Its length stays the panel's (Plasma's stock panel is the screen's width) | = | i3bar's bar is a plain rectangle the output's width, at its edge |
+| H3 | Its height | each horizontal panel set to 20 px (the value plasmashell took is saved, so a clamp is given back right); not set again after: one changed since in the panel's configuration is the user's, and the give-back leaves it | = | i3bar's `font.height + 2 * ws_voff_px` (`xcb.c:1457`, `:1471`), 19-21 px at i3's `monospace 8`; 20 is Plasma's floor |
+| H4 | Its place | as it is, with its length, offset and screen: a top panel stays at the top, a bottom one at the bottom | = | i3bar's `position top\|bottom` is the user's (`config_directives.c:848-849`), several `bar {}` allowed; Plasma's stock panel is at the bottom, i3bar's default (`configuration.h:328-330`) |
+| H5 | Vertical panels | left as they are by the row; the style's black reaches them too | + | i3bar has no vertical bar; a Plasma Style covers every panel |
+| H6 | The text | Breeze Dark's light text (`style/colors`, Breeze Dark's unchanged: `#FCFCFC`) | ≠ | i3bar's `bar_fg` is `#FFFFFF` (`xcb.c:457`); the two can't be told apart, and the one colour file serves every popup too: the look, reason (b) |
+| H7 | Off the panel | the Plasma Style is desktop-wide: popups, tooltips and OSDs take Breeze Dark's colours over Breeze's own SVGs | + | Plasma has no per-panel style; a panel containment of kwin-i3's would take the panel over, out of scope |
+| H8 | The panel's Opacity | greyed in the panel's configuration while the style is on (its `plasmarc` turns adaptive transparency off: `panelview.cpp:477-482` forces translucent, `PanelConfiguration.qml:480-484` greys the control); the panel is black in every mode | = | i3bar is opaque unless its colour is set with alpha |
+| H9 | i3status's dividers, the status line, the mode indicator | none: the clock and tray are Plasma's; the resize mode's sign is K4's banner | ≠ | `xcb.c:177-183`'s `#666666` dividers part i3status's blocks, whose content is Plasma's (`plan.md`, "Out") |
+| H10 | Without the package, or plasmashell refusing | the row can't apply: "the Plasma Style isn't installed: make install"; a panel plasmashell refuses (locked widgets, a kiosk policy) or doesn't take at the value fails the row ("These could not be changed"), what was changed saved for the give-back. The panels are read at each load and after each change, so one added while the page is open is in the row at Apply | + | |
+| H11 | `make uninstall` | gives back the saved style and panel values (`tools/plasma-settings.py`), then, if the style is still in use, sets Breeze (`plasma-apply-desktoptheme default`) before removing the package: removed while in use, Plasma would keep its name with nothing behind it | + | |
 
 ## 12. Start, reload, release
 

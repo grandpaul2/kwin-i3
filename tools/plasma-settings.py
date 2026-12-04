@@ -4,10 +4,13 @@
 # where it wasn't set) only where Plasma still has what kwin-i3 wrote; one changed since keeps the
 # change, its old value printed. Then KWin re-reads its settings.
 #   restore
-# The save: $XDG_STATE_HOME/kwin-i3/plasma-settings.json (~/.local/state). Only kreadconfig6,
-# kwriteconfig6, busctl and the standard library.
+# The save: $XDG_STATE_HOME/kwin-i3/plasma-settings.json (~/.local/state). A record whose file is
+# "plasmashell" is a panel's setting (group "Panel <id>", key height or floating), read and written
+# through plasmashell's scripting as the page does. Only kreadconfig6, kwriteconfig6, busctl and the
+# standard library.
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,9 +22,44 @@ STATE = os.path.join(
 )
 
 
+# The panel settings the page changes, by their save key (kcm/setup.cpp).
+PANEL_KEYS = {"height": "height", "floating": "floating"}
+
+
+def panel_script(js):
+    """plasmashell's evaluateScript: what the script printed."""
+    out = subprocess.run(
+        [
+            "busctl",
+            "--user",
+            "--json=short",
+            "call",
+            "org.kde.plasmashell",
+            "/PlasmaShell",
+            "org.kde.PlasmaShell",
+            "evaluateScript",
+            "s",
+            js,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return json.loads(out)["data"][0]
+
+
+def panel_id(e):
+    return int(e["group"].removeprefix("Panel "))
+
+
 def raw(e):
     """The key as written, or None where it isn't set (kreadconfig6 can't tell "" from unset:
-    --default with a value no setting has can)."""
+    --default with a value no setting has can); a panel's, None where the panel is gone."""
+    if e["file"] == "plasmashell":
+        v = panel_script(
+            f"var p = panelById({panel_id(e)}); print(p ? String(p.{PANEL_KEYS[e['key']]}) : '')"
+        )
+        return v or None
     unset = "\x01kwin-i3-unset"
     v = subprocess.run(
         [
@@ -43,6 +81,13 @@ def raw(e):
 
 
 def write(e, value):
+    if e["file"] == "plasmashell":
+        # A number or a boolean, as the page saved it: checked, as it becomes script text.
+        if value is not None and re.fullmatch(r"[0-9]+|true|false", value):
+            panel_script(
+                f"var p = panelById({panel_id(e)}); if (p) p.{PANEL_KEYS[e['key']]} = {value};"
+            )
+        return
     cmd = [
         "kwriteconfig6",
         "--notify",
@@ -62,7 +107,7 @@ def restore():
         return
     saved = json.loads(Path(STATE).read_text())
     for id, e in list(saved.items()):
-        where = f"{e['file']} [{e['group']}] {e['key']}"
+        where = f"{e.get('file')} [{e.get('group')}] {e.get('key')}"
         try:
             now = raw(e)
             if now == e["set"]:
@@ -74,7 +119,7 @@ def restore():
                 print(
                     f"  {where}: changed since kwin-i3 set it; left as it is (it was: {'unset' if e['old'] is None else e['old']})"
                 )
-        except subprocess.CalledProcessError as err:
+        except (subprocess.CalledProcessError, ValueError, KeyError, TypeError) as err:
             print(f"  {where}: not given back ({err}); kept in the save")
             continue
         del saved[id]

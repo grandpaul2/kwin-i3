@@ -255,7 +255,7 @@ follows it:
 
 - **One command, one log-out, one first-run step.** `make install` does every step that needs no
   choice (the script's link and its enabling, the plugins and their rebuild's user units, the
-  settings page) and is safe to run
+  settings page, the i3bar look's Plasma Style, installed unused) and is safe to run
   again; the log-out is KWin's, which reads a new script's and plugins' paths only at login; every
   choice waits for the first-run step. Packaging is `LATER.md`'s "Release prep".
 - **The first-run step is the settings page**, its banner shown while anything kwin-i3 needs
@@ -268,7 +268,8 @@ follows it:
   The install's last line points there.
 - **The list**: only what kwin-i3 can't win at runtime (reason (e)): the Plasma settings kwin-i3
   needs (per-output desktops, with more than one output); and the optional (window animations set to None, not the global speed; i3 has
-  none).
+  none), and the optional i3bar look (the Plasma Style `kwin-i3`, each horizontal panel's height
+  and floating; `behaviour.md` §H).
 - **What kwin-i3 wins at runtime asks nothing**: focus follows mouse with no delay and the next
   focus under the pointer, a new window's focus, screen-edge tiling and maximizing off, the window
   actions' left drag activating and raising, kwin-i3's keys over the Plasma shortcuts that share them, Meta+T kept from the tile editor. Each is in
@@ -369,7 +370,7 @@ follows it:
 ## Repo layout
 
 `docs/behaviour.md` §1: the script (`src/`, built into `package/`), the two plugins (`plugin/`),
-the settings page (`kcm/`) and the widget (`widget/`); tests in `tests/unit`, `tests/live`,
+the settings page (`kcm/`), the widget (`widget/`) and the i3bar style (`style/`); tests in `tests/unit`, `tests/live`,
 `tests/fuzz`; tools in `tools/`.
 
 ## Keys

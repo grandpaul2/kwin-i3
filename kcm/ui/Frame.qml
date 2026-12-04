@@ -1,6 +1,7 @@
 // The Frame tab: how tiling windows look (tiledLook), the frame's width and colours, hiding it at
-// the edges (hideEdgeBorders), rounded corners, and the frame on floating windows. All drawn by
-// kwini3hold: greyed without it.
+// the edges (hideEdgeBorders), rounded corners, and the frame on floating windows, all drawn by
+// kwini3hold and greyed without it; then i3bar's look for Plasma's panels (kcm/setup.cpp), which
+// is Plasma's own and needs no plugin.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -192,6 +193,15 @@ KCM.SimpleKCM {
             Help {
                 topic: i18nc("@item help topic", "the frame on floating windows")
                 toolTipText: i18nc("@info:tooltip", "Floating windows lose their titlebar too and get the frame. i3: default_floating_border")
+            }
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18nc("@label", "Panels look like i3bar:")
+            Kirigami.FormData.buddyFor: panelBox
+            spacing: Kirigami.Units.smallSpacing
+            PlasmaTick {
+                id: panelBox
+                row: "panel"
             }
         }
     }

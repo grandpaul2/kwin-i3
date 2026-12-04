@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # make install: every step that needs no choice (docs/plan.md, "Install and first run"): the
-# script linked and enabled, the plugins, the settings page. Safe to run again: an update is
+# script linked and enabled, the plugins, the settings page, the i3bar look's Plasma Style. Safe to run again: an update is
 # git pull, then make install, which reloads a running kwin-i3. The choices (the keys other
 # shortcuts hold, Plasma's settings) wait for the first run, after the log-out; this changes none.
 #   KI3_SCRIPTS_DIR   KWin's user script dir (default $XDG_DATA_HOME/kwin/scripts; tests)
@@ -53,6 +53,12 @@ if [[ -f $watched ]]; then
     fi
 fi
 "$here/tools/kcm-install.sh"
+# The i3bar look's Plasma Style (style/): installed unused; the settings page's Frame tab picks it.
+if kpackagetool6 -t Plasma/Theme -u "$here/style" >/dev/null 2>&1 || kpackagetool6 -t Plasma/Theme -i "$here/style" >/dev/null 2>&1; then
+    echo "install: the Plasma Style kwin-i3 (i3bar), for the settings page's Panel row"
+else
+    echo "install: the Plasma Style kwin-i3 (i3bar) didn't install: the Panel row can't apply it" >&2
+fi
 loaded() { [[ $(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting isScriptLoaded s kwin-i3 2>/dev/null) == "b true" ]]; }
 if loaded; then
     # An update: the new script in place of the old (it re-tiles the windows once).

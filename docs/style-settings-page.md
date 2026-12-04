@@ -116,7 +116,7 @@ appended:
   Defaults is the default, not the recommendation: i3's default where i3 has one, else kwin-i3's
   own; a Plasma setting's row, Plasma's own value back.
 - **Where the page changes Plasma's own settings** (per-output desktops on Workspaces, the
-  animations on Window Rules), the row is a checkbox like any other, ticked being kwin-i3's way;
+  animations on Window Rules, the panels' i3bar look on Frame), the row is a checkbox like any other, ticked being kwin-i3's way;
   its help says it is Plasma's setting, where Plasma keeps it, and that changing it here is the
   same as in System Settings. The user makes every change, through the page's Apply.
 
@@ -178,3 +178,5 @@ plugins, so its Frame section is all greyed.
 | a window's title bar | | **titlebar** | Plasma's spelling |
 | kwin-i3's plugins | | **kwin-i3's plugins**, never which one | installed together |
 | a workspace | workspace | **workspace** | i3's; help may say "a virtual desktop" once |
+| Plasma's bar | bar (i3bar) | **panel** | Plasma's word; "i3bar" names the look it copies |
+| a Plasma theme for the shell | | **Plasma Style** | Plasma's own page's name; a help may name a style by the name that page lists |

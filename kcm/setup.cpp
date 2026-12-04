@@ -39,6 +39,63 @@ static bool writeSave(const QJsonObject &save)
     return out.open(QIODevice::WriteOnly) && out.write(QJsonDocument(save).toJson()) >= 0 && out.commit();
 }
 
+// A panel's setting (the Panel row): file "plasmashell", group "Panel <id>", key the scripting
+// property (height, floating). Plasma keeps them in plasmashell's own config, which it rewrites
+// from memory, so they are read and written through plasmashell's scripting
+// (plasma-workspace shell/scripting/panel.h), as Plasma's own scripts do.
+static bool isPanel(const SetupModel::Change &c)
+{
+    return c.file == QLatin1String("plasmashell");
+}
+
+// plasmashell's evaluateScript: what the script printed, or nothing where plasmashell isn't there
+// or refuses (locked widgets, a kiosk policy: shellcorona.cpp evaluateScript).
+static std::optional<QString> panelScript(const QString &js)
+{
+    auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
+                                              QStringLiteral("/PlasmaShell"),
+                                              QStringLiteral("org.kde.PlasmaShell"),
+                                              QStringLiteral("evaluateScript"));
+    msg << js;
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 3000);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return std::nullopt;
+    return reply.arguments().first().toString();
+}
+
+// Every panel's values, read in one script ("Panel <id>|height" -> "20"), and the horizontal
+// panels shown on a screen, in plasmashell's order: a panel with no screen has no view, and the
+// scripting reads its defaults there (panel.cpp height(), floating()). Read at each load and
+// after each write, so a panel added or removed while the page is open is seen.
+static QHash<QString, QString> s_panelValues;
+static QStringList s_panelGroups;
+
+static bool readPanels()
+{
+    s_panelValues.clear();
+    s_panelGroups.clear();
+    const auto out = panelScript(
+        QStringLiteral("panels().forEach(function (p) { print(p.id + ' ' + p.height + ' ' + p.floating + ' ' + p.formFactor + ' ' + p.screen + '\\n'); })"));
+    if (!out)
+        return false;
+    for (const QString &line : out->split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        const QStringList f = line.split(QLatin1Char(' '));
+        if (f.size() != 5 || f[4].toInt() < 0)
+            continue;
+        const QString group = QStringLiteral("Panel ") + f[0];
+        s_panelValues[group + QStringLiteral("|height")] = f[1];
+        s_panelValues[group + QStringLiteral("|floating")] = f[2];
+        if (f[3] == QLatin1String("horizontal"))
+            s_panelGroups << group;
+    }
+    return true;
+}
+
+static QString panelOf(const SetupModel::Change &c)
+{
+    return c.group.section(QLatin1Char(' '), 1);
+}
+
 static QString idOf(const SetupModel::Change &c)
 {
     return c.file + QLatin1Char('|') + c.group + QLatin1Char('|') + c.key;
@@ -55,6 +112,9 @@ static KConfigGroup groupOf(const SetupModel::Change &c)
 // changed is read right.
 static QString stock(const SetupModel::Change &c)
 {
+    // A panel's has none: Plasma's side leaves it as it is.
+    if (isPanel(c))
+        return QString();
     if (!c.stock.isEmpty())
         return c.stock;
     static QString kcfg;
@@ -71,18 +131,34 @@ static QString stock(const SetupModel::Change &c)
 
 static QJsonValue raw(const SetupModel::Change &c)
 {
+    if (isPanel(c)) {
+        const auto v = s_panelValues.constFind(c.group + QLatin1Char('|') + c.key);
+        return v == s_panelValues.constEnd() ? QJsonValue(QJsonValue::Null) : QJsonValue(*v);
+    }
     const KConfigGroup g = groupOf(c);
     return g.hasKey(c.key) ? QJsonValue(g.readEntry(c.key, QString())) : QJsonValue(QJsonValue::Null);
 }
 
-static void write(const SetupModel::Change &c, const QJsonValue &v)
+// Returns false where the write didn't happen (a panel's: plasmashell refused or isn't there).
+static bool write(const SetupModel::Change &c, const QJsonValue &v)
 {
+    if (isPanel(c)) {
+        // A number or a boolean, as read: checked, as it becomes script text. A gone panel is skipped.
+        const QString s = v.toString();
+        static const QRegularExpression literal(QStringLiteral("^([0-9]+|true|false)$"));
+        if (!literal.match(s).hasMatch())
+            return true;
+        const bool ok = panelScript(QStringLiteral("var p = panelById(%1); if (p) p.%2 = %3;").arg(panelOf(c), c.key, s)).has_value();
+        readPanels();
+        return ok;
+    }
     KConfigGroup g = groupOf(c);
     if (v.isNull())
         g.deleteEntry(c.key, KConfig::Notify);
     else
         g.writeEntry(c.key, v.toString(), KConfig::Notify);
     g.sync();
+    return true;
 }
 
 SetupModel::SetupModel(QObject *parent)
@@ -158,6 +234,54 @@ SetupModel::SetupModel(QObject *parent)
         return said(what.isEmpty() ? i18nc("@item no animations", "None") : what.join(QStringLiteral(", ")));
     };
     m_defs << anim;
+
+    // i3bar's look (docs/plan.md, "In"): the Plasma Style style/ installs, and each horizontal
+    // panel as i3bar's bar: 20 px (i3bar's font height + 6, xcb.c:1457-1471, at Plasma's floor)
+    // and not floating (flush to the edge). A panel keeps its place, as i3's bar `position` is the
+    // user's; a vertical one is left as it is (i3bar has none).
+    Row panel{QStringLiteral("panel"),
+              i18nc("@option:check", "Panels look like i3bar"),
+              i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": Breeze Dark with a flat black panel, square and without a shadow. Each horizontal panel is "
+                   "set 20 pixels high and not floating, and stays where it is. Plasma's settings: Colors & Themes, Plasma Style; a panel's Edit Mode. i3: bar "
+                   "{ colors { background } }"),
+              {},
+              true,
+              {Change{QStringLiteral("plasmarc"), QStringLiteral("Theme"), QStringLiteral("name"), QStringLiteral("kwin-i3"), QStringLiteral("default")}},
+              nullptr};
+    // The panels' changes are added at each load (setPanels), so the row follows the panels there are.
+    panel.plasma = [this, said](const Getter &g) {
+        const QList<Change> &ch = m_defs[m_panelRow].changes;
+        // The style by its name, as Plasma's Plasma Style page lists it; then each panel's height,
+        // and "floating" where it floats.
+        const QString style = g(ch[0]);
+        QFile f(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("plasma/desktoptheme/%1/metadata.json").arg(style)));
+        const QString name = f.open(QIODevice::ReadOnly)
+            ? QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("KPlugin")).toObject().value(QStringLiteral("Name")).toString(style)
+            : style;
+        QStringList what{name};
+        for (int i = 1; i + 1 < ch.size(); i += 2) {
+            const QString h = g(ch[i]);
+            if (h.isEmpty())
+                continue;
+            what << (g(ch[i + 1]) == QLatin1String("true") ? i18nc("@item a panel's height, in a list", "a floating panel %1 px", h)
+                                                           : i18nc("@item a panel's height, in a list", "a panel %1 px", h));
+        }
+        return said(what.join(QStringLiteral(", ")));
+    };
+    m_panelRow = m_defs.size();
+    m_defs << panel;
+}
+
+// The Panel row's changes: the Plasma Style, then each horizontal panel's height and floating, as
+// plasmashell has them now.
+void SetupModel::setPanels()
+{
+    readPanels();
+    QList<Change> &ch = m_defs[m_panelRow].changes;
+    ch.erase(ch.begin() + 1, ch.end());
+    for (const QString &group : std::as_const(s_panelGroups))
+        ch << Change{QStringLiteral("plasmashell"), group, QStringLiteral("height"), QStringLiteral("20")}
+           << Change{QStringLiteral("plasmashell"), group, QStringLiteral("floating"), QStringLiteral("false")};
 }
 
 QString SetupModel::before(const Change &c) const
@@ -194,6 +318,8 @@ void SetupModel::setPlasmaSide(const Row &r)
 
 QString SetupModel::effective(const Change &c) const
 {
+    if (isPanel(c))
+        return raw(c).toString();
     const KConfigGroup g = groupOf(c);
     return g.hasKey(c.key) ? g.readEntry(c.key, QString()) : stock(c);
 }
@@ -215,6 +341,7 @@ bool SetupModel::changedByUs(const Row &r) const
 
 void SetupModel::load()
 {
+    setPanels();
     m_rows.clear();
     m_needed = false;
     m_initial.clear();
@@ -294,13 +421,22 @@ void SetupModel::save()
 {
     if (!isSaveNeeded())
         return;
+    // The panels as they are at Apply, not at load: one added or removed since is followed.
+    setPanels();
     QStringList failed;
     for (const Row &r : m_defs) {
         if (!m_wanted.contains(r.id) || m_wanted.value(r.id) == m_initial.value(r.id))
             continue;
-        if (m_wanted.value(r.id).toBool())
+        if (m_wanted.value(r.id).toBool()) {
+            // The Plasma Style is make install's; without it Plasma would keep a name with
+            // nothing behind it.
+            if (r.id == QLatin1String("panel")
+                && QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("plasma/desktoptheme/kwin-i3/metadata.json")).isEmpty()) {
+                failed << r.title + i18nc("@info the reason a change failed", " (the Plasma Style isn't installed: make install)");
+                continue;
+            }
             failed << applyRow(r);
-        else if (changedByUs(r))
+        } else if (changedByUs(r))
             giveBackRow(r); // what the reader had before kwin-i3 changed it
         else
             setPlasmaSide(r);
@@ -350,7 +486,18 @@ QStringList SetupModel::applyRow(const Row &r)
             failed << r.title;
             break;
         }
-        write(c, c.value);
+        // A panel's value as plasmashell took it (it may clamp a height) is what the give-back
+        // compares with; one it didn't take fails the row, its record kept harmless.
+        const bool ok = write(c, c.value);
+        if (isPanel(c)) {
+            e[QStringLiteral("set")] = raw(c);
+            save[idOf(c)] = e;
+            writeSave(save);
+        }
+        if (!ok || effective(c) != c.value) {
+            failed << r.title;
+            break;
+        }
     }
     return failed;
 }

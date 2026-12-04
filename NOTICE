@@ -40,3 +40,7 @@ Parts of it are derived from other projects:
 
 - plugin/ builds against KWin's headers and links its libraries; KWin is GPL-2.0-or-later,
   copyright the KDE community.
+
+- style/colors is Breeze Dark's colour scheme from KDE's Plasma Style (libplasma's
+  desktoptheme/breeze-dark), unchanged; it is LGPL-2.0-or-later, copyright the KDE Visual Design
+  Group.

@@ -257,6 +257,16 @@ right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, W
 (or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a
 click does nothing (use Plasma's pager there).
 
+### Optional: the i3bar look
+
+i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
+kwin-i3's settings, Frame, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
+(i3bar)* (Breeze Dark with a flat black, square panel without a shadow) and each horizontal panel
+20 px high and not floating. Panels keep their place, and what is on them. The Plasma Style is
+desktop-wide, so popups and tooltips turn dark too. Unticked and applied, the earlier style and
+panel settings come back; `make uninstall` gives them back too. With the widget's *i3* style
+beside it, the panel reads as i3bar.
+
 ## Configuration
 
 kwin-i3 is the window manager: its workspaces, outputs and keyboard focus apply to every window

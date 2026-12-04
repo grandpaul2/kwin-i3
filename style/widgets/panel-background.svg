@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- i3bar's bar: one fill of its default bar_bg, #000000 (i3 4.24, i3bar/src/xcb.c:458, :2130);
+     no borders, margins, mask or shadow, so square and flush. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <rect id="center" x="0" y="0" width="16" height="16" fill="#000000"/>
+</svg>
