@@ -254,7 +254,8 @@ Workspaces* (or *Add Widgets*). It is meant to sit just right of the application
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
 Its setting, *Style*: Thumbnails (the default), Text, i3
-(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. A workspace's
+(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its *Font*, for the two i3
+styles (i3bar's `bar { font }`), is Plasma's general font unless set. A workspace's
 name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
 right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
 (or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a

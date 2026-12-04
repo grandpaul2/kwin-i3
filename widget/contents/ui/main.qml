@@ -31,9 +31,21 @@ PlasmoidItem {
     // Off a panel the widget's thickness is its own height, which follows its content: the styles
     // with no shape of their own take a floor across, so the window can't shrink them away.
     readonly property real minAcross: onPanel ? 0 : i3Shape ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
+    // The i3 styles' font: the widget's own (i3bar's bar { font }), else Plasma's general font, the
+    // panel's other text. A missing family or size is the general font's, member by member.
+    readonly property font labelFont: {
+        const c = Plasmoid.configuration, d = Kirigami.Theme.defaultFont;
+        if (!c.fontFamily || !(c.fontSize > 0))
+            return d;
+        return Qt.font({
+            family: c.fontFamily,
+            pointSize: c.fontSize,
+            weight: c.fontWeight > 0 ? c.fontWeight : d.weight
+        });
+    }
     FontMetrics {
         id: i3Font
-        font: Kirigami.Theme.defaultFont
+        font: root.labelFont
     }
     property var spaces: []
     property string spacesJson: ""
@@ -403,7 +415,7 @@ PlasmoidItem {
                 }
                 TextMetrics {
                     id: i3Label
-                    font: Kirigami.Theme.defaultFont
+                    font: root.labelFont
                     text: space.label
                 }
 
@@ -464,8 +476,7 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                         text: space.label
                         color: parent.own ? (space.focused || space.shown ? "#FFFFFF" : "#888888") : space.focused || space.shown ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
-                        font.family: Kirigami.Theme.defaultFont.family
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                        font: root.labelFont
                         elide: Text.ElideRight
                     }
                 }
