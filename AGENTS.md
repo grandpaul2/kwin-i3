@@ -160,7 +160,7 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
 - **`make fuzz`** (`tests/fuzz/`; `docs/fuzz-design.md` is why it looks as it does) runs random
   actions with pixel invariants. Not during the Stage (`LATER.md`, "Reliability"), and when it
   returns, in runs of 5 minutes or less. `tests/fuzz/run.py --reshrink SEED` shrinks a saved failure again.
-- Its finds cluster at the KWin seam (hidden desktops, monitor unplug/replug, fullscreen, modal
+- Its finds cluster at the KWin seam (hidden desktops, output unplug/replug, fullscreen, modal
   dialogs), not in `tree.js`: `docs/kwin-notes.md`.
 
 ## Testing

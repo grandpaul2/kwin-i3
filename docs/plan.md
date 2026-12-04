@@ -199,7 +199,7 @@ has a row for each case. Where the line runs between kwin-i3 and Plasma:
   flag); on the container, it tiles it whole (`floating_disable`). Without the helper, floating a
   container does nothing (logged; the settings page's banner says the plugins are missing), as
   `behaviour.md` K4 and K18; one saved
-  floating comes back tiled.
+  floating comes back tiling.
 - **A tiling drag drops onto tiling windows and empty visible workspaces only**
   (`is_tiling_drop_target`), never onto a window inside a floating container. i3's check is meant
   for tiling targets, but `con_is_floating` is true of a floating container's direct child alone,

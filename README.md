@@ -150,14 +150,14 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    Meta+Shift+Left/Right) runs kwin-i3's command, with Meta+T kept from Plasma's tile editor
    (the **Keys** tab's "On a key conflict, kwin-i3's key wins", which needs the plugins; the
    Overview stays on the screen's top-left corner and Grid View on Meta+G). Plasma's own values
-   are back when kwin-i3 is released or removed. Two things kwin-i3 can't decide this way are
-   rows on the settings page (a third, optional, gives the panels i3bar's look: "Optional: the i3bar
-   look", below) (System Settings > Window Management > kwin-i3): each screen
+   are back when kwin-i3 is released or removed. Three things kwin-i3 can't decide this way are
+   rows on the settings page (System Settings > Window Management > kwin-i3): each screen
    switching workspaces alone, on the **Workspaces** tab (with it off, a workspace switch changes
    every monitor; the page says so in a banner, with **Review…**); and, optional, window
    animations set to None, on the **Window Rules** tab (opening and closing, maximizing,
    minimizing, full screen and desktop switching; i3 has none; the animation speed stays as it
-   is). These are **Plasma's settings, not kwin-i3's**: tick each one you want, then **Apply**,
+   is); and, optional, the panels' i3bar look, on the **Frame** tab ("Optional: the i3bar look",
+   below). These are **Plasma's settings, not kwin-i3's**: tick each one you want, then **Apply**,
    the same as changing them in System Settings. kwin-i3 keeps
    what each was: untick it and Apply to put it back (one you changed since stays as you set it).
    **With two or more monitors**, give each workspace its screen too (the
