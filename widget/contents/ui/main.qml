@@ -1,5 +1,5 @@
 // kwin-i3 Workspaces: every workspace in use on one panel, each
-// at its own monitor's shape with its windows, the shown ones marked; a click is kwin-i3's Meta+N.
+// at its own monitor's shape with its windows, the visible ones marked; a click is kwin-i3's Meta+N.
 // Everything comes from Plasma's task manager, which follows per-monitor desktops; the logic is
 // in workspaces.js.
 import QtQuick
@@ -20,10 +20,9 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool onPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || vertical
-    // The style chosen; unset, a widget that had "Numbers only" on keeps that look (Text).
-    // A style no longer offered ("thumbnailNumbers", merged into the thumbnails) shows the thumbnails.
+    // The style chosen; one not offered (none, or an old "thumbnailNumbers") shows the thumbnails.
     readonly property string style: {
-        const s = Plasmoid.configuration.style || (Plasmoid.configuration.numbersOnly ? "text" : "thumbnails");
+        const s = Plasmoid.configuration.style;
         return ["thumbnails", "text", "i3", "i3Theme", "dots"].indexOf(s) >= 0 ? s : "thumbnails";
     }
     // i3bar's button shape: in i3bar's colours ("i3") or the theme's ("i3Theme").
@@ -395,7 +394,7 @@ PlasmoidItem {
                 Layout.alignment: Qt.AlignCenter
 
                 mainText: fullName
-                subText: modelData.focused ? i18n("Shown, with the focus") : modelData.shown ? i18n("Shown on its output") : ""
+                subText: modelData.focused ? i18n("Visible, with the focus") : modelData.shown ? i18n("Visible on its output") : ""
 
                 TextMetrics {
                     id: metrics
@@ -408,7 +407,7 @@ PlasmoidItem {
                     text: space.label
                 }
 
-                // Thumbnails and Text: the focused and shown ones tinted in the highlight colour,
+                // Thumbnails and Text: the focused and visible ones tinted in the highlight colour,
                 // windows outlined, the active one's in the highlight colour.
                 Rectangle {
                     anchors.fill: parent
@@ -471,7 +470,7 @@ PlasmoidItem {
                     }
                 }
 
-                // Dots: focused filled, shown a ring with a centre, in use a ring.
+                // Dots: focused filled, visible a ring with a centre, in use a ring.
                 Rectangle {
                     readonly property real d: Kirigami.Units.gridUnit * 0.5
                     visible: root.style === "dots"

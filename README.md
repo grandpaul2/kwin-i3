@@ -246,7 +246,7 @@ KWin library, so a Plasma update doesn't turn it off.
 Plasma's pager draws every desktop as all your outputs side by side, and every desktop, used or
 not; with per-output desktops a workspace lives on one output, so half of each thumbnail is
 empty. kwin-i3's widget, **kwin-i3 Workspaces**, shows every workspace in use (windows on it, or an
-output showing it, as i3bar does), each at its own output's shape with its windows, the shown
+output showing it, as i3bar does), each at its own output's shape with its windows, the visible
 ones marked (more strongly on the output with focus); a click is Meta+N, a scroll goes to the
 next or previous one. `make widget-install` (QML only: nothing to build, nothing to redo after a
 Plasma update), then on the panel: right-click the pager, *Show Alternatives*, *kwin-i3

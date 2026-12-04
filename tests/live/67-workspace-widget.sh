@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The workspace widget (widget/) in plasmawindowed inside the test
 # KWin: every workspace in use, each at its own monitor's shape (1280x720 here, not both monitors'
-# 2560), the shown ones marked; a click is kwin-i3's Meta+N. The widget reports what it computed
+# 2560), the visible ones marked; a click is kwin-i3's Meta+N. The widget reports what it computed
 # on Qt's debug log (qml.debug on), which the checks read.
 source "$(dirname "$0")/lib.sh"
 spaces() { grep -o 'kwin-i3 workspaces: .*' "$KI3_TMP/pw.log" | tail -1 | cut -d' ' -f3-; }
@@ -26,8 +26,8 @@ QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="qml.debug=true" plasmawindowed net.l
 check "the widget tiles on workspace 5" poll eval '[[ "$(tree 5)" == "H[kwin-i3_Workspaces"* ]]'
 check "the widget reports" poll eval '[ -n "$(spaces)" ]'
 # [num, monitor, width, height, windows, shown, focused]: 1, 3, 4, 5 (2 and 6-10 unused), each
-# one monitor's 1280x720; 3 (Virtual-0) and 5 (Virtual-1) shown, 5 focused (the widget is active).
-check "1, 3, 4, 5, each one monitor, 3 and 5 shown, 5 focused" poll spaces_are '[[1,"Virtual-0",1280,720,1,false,false],[3,"Virtual-0",1280,720,2,true,false],[4,"Virtual-1",1280,720,1,false,false],[5,"Virtual-1",1280,720,1,true,true]]' || echo "    $(spaces)"
+# one monitor's 1280x720; 3 (Virtual-0) and 5 (Virtual-1) visible, 5 focused (the widget is active).
+check "1, 3, 4, 5, each one monitor, 3 and 5 visible, 5 focused" poll spaces_are '[[1,"Virtual-0",1280,720,1,false,false],[3,"Virtual-0",1280,720,2,true,false],[4,"Virtual-1",1280,720,1,false,false],[5,"Virtual-1",1280,720,1,true,true]]' || echo "    $(spaces)"
 # The task manager's frame read from the theme (left right top bottom, then the lead): margins
 # found, and no lead outside a panel, so 1's thumbnail starts at the widget's edge.
 frame() { grep -o 'kwin-i3 workspaces frame: .*' "$KI3_TMP/pw.log" | tail -1 | cut -d' ' -f4-; }

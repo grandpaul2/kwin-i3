@@ -4,12 +4,9 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
-    <!-- thumbnails, text, i3, i3Theme or dots; unset, numbersOnly picks (the old setting) -->
+    <!-- thumbnails, text, i3, i3Theme or dots -->
     <entry name="style" type="String">
-      <default></default>
-    </entry>
-    <entry name="numbersOnly" type="Bool">
-      <default>false</default>
+      <default>thumbnails</default>
     </entry>
   </group>
 </kcfg>

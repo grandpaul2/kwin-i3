@@ -85,7 +85,7 @@ function onScreen(wins) {
         });
 }
 
-// Workspaces in use (i3bar's rule): windows on it, or shown on a monitor. Windows on
+// Workspaces in use (i3bar's rule): windows on it, or visible on a monitor. Windows on
 // all desktops belong to none (kwin-i3 manages none of them).
 function workspaces(d) {
     var out = [];
@@ -142,10 +142,10 @@ function workspaces(d) {
 
 // The workspace a scroll goes to: the next or previous one in use, from `from` (the
 // one a scroll asked for before the widget heard back), else the focused one, else the first
-// shown; none past the first or last, as i3bar's and Plasma's pager's wheel (behaviour.md Q9).
+// visible; none past the first or last, as i3bar's and Plasma's pager's wheel (behaviour.md Q9).
 // null with nothing to go to.
 // (An empty workspace on the focused monitor isn't known as focused: Plasma's task data knows
-// focus only through windows. Then the first shown one is the start.)
+// focus only through windows. Then the first visible one is the start.)
 function step(list, dir, from) {
     if (!list.length) return null;
     var at = -1;

@@ -5,13 +5,9 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     id: page
-    // style unset ("") falls back to the old "Numbers only": on, Text; off, Thumbnails. A value not in the list shows as Thumbnails.
-    // Both keys are the page's, so Defaults resets both; choosing a style clears the old one.
+    // A value not in the list (or none) shows as Thumbnails, the default.
     property string cfg_style
-    property string cfg_styleDefault: ""
-    property bool cfg_numbersOnly
-    property bool cfg_numbersOnlyDefault: false
-    readonly property string used: cfg_style || (cfg_numbersOnly ? "text" : "thumbnails")
+    property string cfg_styleDefault: "thumbnails"
     readonly property var styles: [
         {
             value: "thumbnails",
@@ -38,7 +34,7 @@ KCM.SimpleKCM {
         return Math.max(0, styles.findIndex(s => s.value === value));
     }
     // Only the box follows the setting here: writing cfg_ on load would light Apply untouched.
-    onUsedChanged: styleBox.currentIndex = indexOf(used)
+    onCfg_styleChanged: styleBox.currentIndex = indexOf(cfg_style)
 
     Kirigami.FormLayout {
         QQC2.ComboBox {
@@ -47,11 +43,8 @@ KCM.SimpleKCM {
             model: page.styles
             textRole: "text"
             valueRole: "value"
-            Component.onCompleted: currentIndex = page.indexOf(page.used)
-            onActivated: {
-                page.cfg_style = currentValue;
-                page.cfg_numbersOnly = false;
-            }
+            Component.onCompleted: currentIndex = page.indexOf(page.cfg_style)
+            onActivated: page.cfg_style = currentValue
         }
     }
 }
