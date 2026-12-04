@@ -389,7 +389,9 @@ PlasmoidItem {
                     case "i3Theme":
                         // i3bar: the label + 4 px padding + a 1 px border each side
                         // (predict_button_width); stacked on a vertical panel, which i3bar has not.
-                        return root.vertical ? i3Font.height + 2 * 3 + 2 : i3Label.width + 2 * 4 + 2;
+                        // The label's advance, pango's logical width as i3 measures it (libi3
+                        // font.c:142), not its ink: a "1" as wide as a "2" in a font whose digits are.
+                        return root.vertical ? i3Font.height + 2 * 3 + 2 : Math.ceil(i3Label.advanceWidth) + 2 * 4 + 2;
                     case "dots":
                         return Math.max(Kirigami.Units.gridUnit, row.thickness * 0.6);
                     case "text":
