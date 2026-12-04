@@ -1837,7 +1837,7 @@ void Hold::fontsRefreshed()
     m_fontSettle.start();
 }
 
-// Plasma's Window title font (kdeglobals [WM] activeFont, KDecoration's title font), else Qt's
+// kwin-i3's titleFont (i3's font), else Plasma's Window title font (kdeglobals [WM] activeFont, KDecoration's title font), else Qt's
 // title font; a tab row from it by i3's render_deco_height (render.c:27-33): the font's height + 4,
 // + 1 when odd. A changed row reaches kwin-i3 through a reconfigure (it asks Stats on each).
 void Hold::loadTitleFont()

@@ -17,6 +17,8 @@
 #include <KSharedConfig>
 #include <QFont>
 #include <QFontDatabase>
+#include <QFontDialog>
+#include <QLocale>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -285,13 +287,8 @@ public:
         QTimer::singleShot(1000, this, &KWinI3Kcm::refresh);
     }
 
-    // A setting's default as main.xml has it: the Window Rules tab marks default entries.
-    // The tab headers' font (titleFont): a Qt font string to and from the page's font dialog, and
-    // its name for the field; empty is Plasma's window title font (kdeglobals [WM] activeFont).
-    Q_INVOKABLE QString fontString(const QFont &font) const
-    {
-        return font.toString();
-    }
+    // The group titles' font (titleFont): a Qt font string, its font and its name for the page;
+    // empty is Plasma's window title font (kdeglobals [WM] activeFont).
     Q_INVOKABLE QFont fontOf(const QString &spec) const
     {
         QFont f;
@@ -306,8 +303,22 @@ public:
     Q_INVOKABLE QString fontName(const QString &spec) const
     {
         const QFont f = fontOf(spec);
-        return i18nc("@item a font: its family and size", "%1 %2 pt", f.family(), f.pointSize());
+        return f.pointSizeF() > 0 ? i18nc("@item a font: its family and size in points", "%1 %2 pt", f.family(), QLocale().toString(f.pointSizeF()))
+                                  : i18nc("@item a font: its family and size in pixels", "%1 %2 px", f.family(), f.pixelSize());
     }
+    // Qt's font dialog, as Plasma's fonts page opens one (from C++, a Widgets dialog: always there
+    // in System Settings). Returns the setting to store: the font picked, or `spec` unchanged when
+    // cancelled or when the pick is Plasma's own font with nothing set (nothing pinned).
+    Q_INVOKABLE QString pickFont(const QString &spec, const QString &title) const
+    {
+        bool ok = false;
+        const QFont picked = QFontDialog::getFont(&ok, fontOf(spec), nullptr, title);
+        if (!ok || (spec.isEmpty() && picked == fontOf(QString()))) {
+            return spec;
+        }
+        return picked.toString();
+    }
+    // A setting's default as main.xml has it: the Window Rules tab marks default entries.
     Q_INVOKABLE QVariant defaultValue(const QString &key) const
     {
         const KConfigSkeletonItem *item = m_settings->findItem(key);
