@@ -7,6 +7,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import QtQuick.Dialogs as QQD
 
 KCM.SimpleKCM {
     id: root
@@ -193,6 +194,38 @@ KCM.SimpleKCM {
             Help {
                 topic: i18nc("@item help topic", "the frame on floating windows")
                 toolTipText: i18nc("@info:tooltip", "Floating windows lose their titlebar too and get the frame. i3: default_floating_border")
+            }
+        }
+        // i3's font, for the tab and stacked headers only (window title bars are Plasma's). Its
+        // place is provisional (OPEN.md item 134). Empty: Plasma's window title font.
+        RowLayout {
+            Kirigami.FormData.label: i18nc("@label", "Tab header font:")
+            Kirigami.FormData.buddyFor: titleFontButton
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.Button {
+                id: titleFontButton
+                Layout.preferredWidth: root.frameColumn
+                text: root.settings.titleFont ? kcm.fontName(root.settings.titleFont) : i18nc("@action:button the default font", "Plasma's window title font")
+                icon.name: "preferences-desktop-font"
+                Accessible.name: i18nc("@action:button", "Tab header font")
+                onClicked: {
+                    titleFontDialog.selectedFont = kcm.fontOf(root.settings.titleFont);
+                    titleFontDialog.open();
+                }
+                KCM.SettingStateBinding {
+                    configObject: root.settings
+                    settingName: "titleFont"
+                    extraEnabledConditions: kcm.frameAvailable
+                }
+            }
+            Help {
+                topic: i18nc("@item help topic", "the tab header font")
+                toolTipText: i18nc("@info:tooltip", "The font of tabbed and stacked headers, whose height follows it; window title bars keep Plasma's. Defaults: Plasma's window title font. i3: font")
+            }
+            QQD.FontDialog {
+                id: titleFontDialog
+                title: i18nc("@title:window", "Tab header font")
+                onAccepted: root.settings.titleFont = kcm.fontString(selectedFont)
             }
         }
         RowLayout {

@@ -155,6 +155,9 @@ var Settings = (function () {
         frameInactive: { type: "colour", def: "#333333" },
         frameIndicatorActive: { type: "colour", def: "#3daee9" },
         frameIndicatorInactive: { type: "colour", def: "" },
+        // i3's font for the tab and stacked headers, drawn by kwini3hold (it parses it: a Qt font
+        // string, QFont::toString); empty, Plasma's window title font.
+        titleFont: { type: "text", def: "" },
         // The frame on floating windows too, in the same colour classes (L11).
         frameOnFloating: { type: "bool", def: "false" },
         // How tiled windows look: i3's frame, their own title bars, or

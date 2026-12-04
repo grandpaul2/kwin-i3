@@ -10,10 +10,13 @@
 
 #include <KApplicationTrader>
 #include <KConfigGroup>
+#include <KLocalizedString>
 #include <KPluginFactory>
 #include <KQuickManagedConfigModule>
 #include <KService>
 #include <KSharedConfig>
+#include <QFont>
+#include <QFontDatabase>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -81,7 +84,8 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("frameIndicatorInactive"),
                 QStringLiteral("hideEdgeBorders"),
                 QStringLiteral("roundedCorners"),
-                QStringLiteral("frameOnFloating")};
+                QStringLiteral("frameOnFloating"),
+                QStringLiteral("titleFont")};
     case KeysTab:
         return {QStringLiteral("endSession"), QStringLiteral("keysOverride")};
     }
@@ -282,6 +286,28 @@ public:
     }
 
     // A setting's default as main.xml has it: the Window Rules tab marks default entries.
+    // The tab headers' font (titleFont): a Qt font string to and from the page's font dialog, and
+    // its name for the field; empty is Plasma's window title font (kdeglobals [WM] activeFont).
+    Q_INVOKABLE QString fontString(const QFont &font) const
+    {
+        return font.toString();
+    }
+    Q_INVOKABLE QFont fontOf(const QString &spec) const
+    {
+        QFont f;
+        if (spec.isEmpty() || !f.fromString(spec)) {
+            const QString plasma = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("WM")).readEntry("activeFont", QString());
+            if (plasma.isEmpty() || !f.fromString(plasma)) {
+                f = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+            }
+        }
+        return f;
+    }
+    Q_INVOKABLE QString fontName(const QString &spec) const
+    {
+        const QFont f = fontOf(spec);
+        return i18nc("@item a font: its family and size", "%1 %2 pt", f.family(), f.pointSize());
+    }
     Q_INVOKABLE QVariant defaultValue(const QString &key) const
     {
         const KConfigSkeletonItem *item = m_settings->findItem(key);

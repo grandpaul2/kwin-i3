@@ -214,6 +214,11 @@ void Hold::loadConfig()
     m_indicatorColour[1] = optColour("frameIndicatorInactive", QColor());
     m_frameOnFloating = group.readEntry("frameOnFloating", false);
     m_roundedCorners = group.readEntry("roundedCorners", true);
+    const QString titleFont = group.readEntry("titleFont", QString());
+    if (titleFont != m_titleFontSetting) {
+        m_titleFontSetting = titleFont;
+        loadTitleFont();
+    }
     updateRadii();
     effects->addRepaintFull();
     if (!m_enabled) {
@@ -1839,10 +1844,13 @@ void Hold::loadTitleFont()
 {
     auto config = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
     config->reparseConfiguration();
+    // kwin-i3's own (titleFont, i3's font) first, then Plasma's.
     const QString spec = config->group(QStringLiteral("WM")).readEntry("activeFont", QString());
     QFont font;
-    if (spec.isEmpty() || !font.fromString(spec)) {
-        font = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+    if (m_titleFontSetting.isEmpty() || !font.fromString(m_titleFontSetting)) {
+        if (spec.isEmpty() || !font.fromString(spec)) {
+            font = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+        }
     }
     const int h = QFontMetrics(font).height();
     const int row = h > 0 ? h + 4 + (h & 1) : m_barRow; // a font that measures nothing: the row stays

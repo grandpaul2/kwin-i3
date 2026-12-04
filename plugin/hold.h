@@ -287,6 +287,7 @@ private:
     KConfigWatcher::Ptr m_globalsWatcher;
     QTimer m_fontSettle;
     QFont m_titleFont;
+    QString m_titleFontSetting; // titleFont, kwin-i3's own (i3's font); empty: Plasma's
     int m_barRow = 24;
     bool m_enabled = true;
     int m_timeoutMs = 200;

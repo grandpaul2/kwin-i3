@@ -484,8 +484,8 @@ can hold:
   multiplied through;
 - a **tabbed or stacked** container is a vertical pair: an empty bar tile, then the tiles of the
   child it shows (its focused one). The bar is one row for tabbed and one row a child for stacked,
-  a row being i3's `render_deco_height` (`render.c:27-33`) of Plasma's **Window title** font
-  (`kdeglobals [WM] activeFont`, else Qt's title font): its height + 4, + 1 when odd, the tab
+  a row being i3's `render_deco_height` (`render.c:27-33`) of the tab header font (`titleFont`,
+  N23), else Plasma's **Window title** font (`kdeglobals [WM] activeFont`, else Qt's title font): its height + 4, + 1 when odd, the tab
   titles drawn in it (≠ i3's one `font` for titles and bar: Plasma's title font, the look, reason
   (b); the height Qt's `QFontMetrics`, where i3 measures an empty pango layout,
   `libi3/font.c:60-69`, a pixel apart at most, reason (a); a font change re-lays every group at
@@ -1018,6 +1018,7 @@ again.
 | `frameActive`, `frameInactive` | `#4c7899`, `#333333` | `#rrggbb` | the ring's colour classes, i3's `focused`, `unfocused` (§7 L3) | the effect at once |
 | `frameIndicatorActive`, `frameIndicatorInactive` | `#3daee9`, empty | `#rrggbb`, or empty for the class's frame colour | the indicator side's colour per class (§7 L4) | the effect at once |
 | `frameOnFloating` | off | | ring on floating windows, in the same classes (§7 L11) | next pass |
+| `titleFont` | empty | a Qt font (`QFont::toString`), picked in the page's font dialog; empty: Plasma's window title font | the tab and stacked headers' font, and so their row (§6, the group bar) | the effect at once |
 | `roundedCorners` | on | | §7 | the effect at once |
 | `holdEnabled` | on | | §7 | the effect at once |
 | `holdTimeoutMs` | 200 | 10-2000 ms | §7 | the effect at once |
@@ -1029,7 +1030,7 @@ its range falls back to the default whole, in the script and the plugins alike (
 `holdTimeoutMs`). A list skips a bad entry and keeps the rest.
 
 **N. Against i3's config** (i3 4.24 `parser-specs/config.spec`, the full
-list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-socket`,
+list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
 `set`, `include` are Plasma's or have nothing to set.
 
 **=** as in i3 · **≠** differs (the reason in the note) · **+** no i3 counterpart
@@ -1058,6 +1059,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 | N20 | `resize … 10 px or 10 ppt` (in a binding) | `resizeStep`, `floatingStep` | = | a setting, as a key takes no arguments |
 | N21 | (no i3 option) `roundedCorners`, `holdEnabled`, `holdTimeoutMs`, `debugLog` | kwin-i3's own (§7) | + | `holdTimeoutMs` and `debugLog` are internal values: kwinrc only (`plan.md`, Settings), not on the page |
 | N22 | `bindsym $mod+Shift+e exec i3-nagbar … exit` (in i3, rebinding the key) | `endSession` (`logout`, `sleep`, `shutdown`, `ask`), on the Keys page in End session's row | = | how Exit leaves, §8 K17 |
+| N23 | `font` | `titleFont`, the Frame tab's "Tab header font" | ≠ | i3's `font` draws every window title; here the tab and stacked headers only, as window title bars are Plasma's decoration (L1); a Qt font from a dialog, not a pango string (`pango:` refused), KWin drawing with Qt: reason (a). Empty, Plasma's window title font: the look, reason (b) |
 
 ### The settings page
 

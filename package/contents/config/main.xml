@@ -119,6 +119,10 @@
     <entry name="frameIndicatorInactive" type="String">
       <default></default>
     </entry>
+    <!-- i3's font for tabbed and stacked headers: a Qt font string; empty, Plasma's window title font -->
+    <entry name="titleFont" type="String">
+      <default></default>
+    </entry>
     <entry name="frameOnFloating" type="Bool">
       <default>false</default>
     </entry>
