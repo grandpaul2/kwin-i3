@@ -111,8 +111,13 @@ static bool readPanels()
             const QString style = f.value(QStringLiteral("style")).toString();
             const QString family = f.value(QStringLiteral("family")).toString();
             const double size = f.value(QStringLiteral("size")).toDouble();
-            if ((style != QLatin1String("i3") && style != QLatin1String("i3Theme")) || family.isEmpty() || !(size > 0))
-                continue; // no i3 label, or the general font's (the fallback below)
+            if (style != QLatin1String("i3") && style != QLatin1String("i3Theme"))
+                continue; // no i3 label
+            if (family.isEmpty() || !(size > 0)) {
+                // drawn in the general font: it counts too, beside another widget's own
+                s_panelFontHeight[group] = std::max(s_panelFontHeight.value(group), fontHeight(QGuiApplication::font()));
+                continue;
+            }
             QFont font(family);
             font.setPointSizeF(size);
             const int weight = f.value(QStringLiteral("weight")).toInt();
@@ -269,14 +274,15 @@ SetupModel::SetupModel(QObject *parent)
     m_defs << anim;
 
     // i3bar's look (docs/plan.md, "In"): the Plasma Style style/ installs, and each horizontal
-    // panel as i3bar's bar: i3bar's height from Plasma's General font, the panel's other text
-    // (the font's height + 6, xcb.c:1457-1471; at least Plasma's 20, panelHeight) and not floating
+    // panel as i3bar's bar: i3bar's height from its kwin-i3 widget's font, else Plasma's General
+    // font, the panel's other text (the font's height + 6, xcb.c:1457-1471; at least Plasma's 20, panelHeight) and not floating
     // (flush to the edge). A panel keeps its place, as i3's bar `position` is the
     // user's; a vertical one is left as it is (i3bar has none).
     Row panel{QStringLiteral("panel"),
               i18nc("@option:check", "Panels look like i3bar"),
               i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": Breeze Dark with a flat black panel, square and without a shadow. Each horizontal panel is "
-                   "set as high as i3bar's for the general font and not floating, and stays where it is. Plasma's settings: Colors & Themes, Plasma Style; a "
+                   "set as high as i3bar's for its workspace widget's font (else the general font) and not floating, and stays where it is. Plasma's settings: "
+                   "Colors & Themes, Plasma Style; a "
                    "panel's Edit Mode. i3: bar "
                    "{ colors { background } }"),
               {},

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import Qt.labs.platform as Platform
@@ -60,24 +61,26 @@ KCM.SimpleKCM {
         }
         RowLayout {
             Kirigami.FormData.label: i18n("Font:")
-            enabled: page.i3Style
+            Kirigami.FormData.buddyFor: fontButton
             QQC2.Button {
                 id: fontButton
-                text: page.fontSet ? i18nc("@action:button %1 the size, %2 the family", "%1 pt %2", page.cfg_fontSize, page.cfg_fontFamily) : i18nc("@action:button", "Plasma's general font")
+                enabled: page.i3Style
+                text: page.fontSet ? i18nc("@action:button %1 the size, %2 the family", "%1 %2 pt", page.cfg_fontFamily, page.cfg_fontSize) : i18nc("@action:button", "Plasma's general font")
                 icon.name: "preferences-desktop-font"
                 Accessible.name: i18n("Font of the i3 styles: %1", text)
                 onClicked: {
+                    fontDialog.open();
+                    // after open(), as Plasma's clock sets it (configAppearance.qml)
                     fontDialog.currentFont = page.fontSet ? Qt.font({
                         family: page.cfg_fontFamily,
                         pointSize: page.cfg_fontSize,
                         weight: page.cfg_fontWeight
                     }) : Kirigami.Theme.defaultFont;
-                    fontDialog.open();
                 }
             }
             QQC2.Button {
                 text: i18nc("@action:button", "Default")
-                enabled: page.fontSet
+                enabled: page.i3Style && page.fontSet
                 onClicked: {
                     page.cfg_fontFamily = "";
                     page.cfg_fontSize = 0;
@@ -85,18 +88,20 @@ KCM.SimpleKCM {
                 }
             }
             Kirigami.ContextualHelpButton {
-                toolTipText: i18n("The i3 styles' labels. Unset, Plasma's general font, as the panel's other text. A panel's height follows it when kwin-i3's \"Panels look like i3bar\" is applied. i3: bar { font }")
+                toolTipText: i18n("The i3 styles' labels, in its family, size and weight (not italic). Unset, Plasma's general font, as the panel's other text. A horizontal panel's height follows it when kwin-i3's \"Panels look like i3bar\" is applied. i3: bar { font }")
             }
         }
     }
     Platform.FontDialog {
         id: fontDialog
         title: i18nc("@title:window", "Font of the i3 styles")
+        parentWindow: page.Window.window
+        modality: Qt.WindowModal
         onAccepted: {
             const f = font;
             const d = Kirigami.Theme.defaultFont;
             // Plasma's own font accepted with nothing set: nothing stored, so it keeps following.
-            if (!page.fontSet && f.family === d.family && f.pointSize === d.pointSize && f.weight === d.weight)
+            if (!page.fontSet && f.family === d.family && Math.abs(f.pointSize - d.pointSize) < 0.05 && f.weight === d.weight)
                 return;
             page.cfg_fontFamily = f.family;
             page.cfg_fontSize = f.pointSize > 0 ? f.pointSize : d.pointSize;
