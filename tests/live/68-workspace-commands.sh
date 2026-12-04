@@ -4,6 +4,7 @@
 # on-output, focus output, move to output (focus stays), move workspace to output (the source
 # shows the one it showed before, else an unused one; a floating window goes along).
 source "$(dirname "$0")/lib.sh"
+active() { kjs 'log(workspace.activeWindow ? workspace.activeWindow.caption : "-")'; }
 shows() { [[ "$(kjs "workspace.screens.forEach(function (s) { if (s.name === \"$1\") log(workspace.desktops.indexOf(workspace.currentDesktopForScreen(s)) + 1); })")" == "$2" ]]; }
 active_is() { [[ "$(kjs 'log(workspace.activeWindow ? workspace.activeWindow.caption : "")')" == "$1" ]]; }
 x_of() {

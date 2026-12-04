@@ -7,7 +7,7 @@ action** ("none" is not one: an accepted item goes, its reason kept where the de
 Waiting is not a next action either ("when it shows again", "when someone has used it"): such an
 item goes, its facts kept in their homes, and a capture or a red brings it back as a new item.
 
-Last reconciled: **2026-12-03** (the `stable` branch started at v1.1.0 on 2026-10-31; each move
+Last reconciled: **2026-12-04** (the `stable` branch started at v1.1.0 on 2026-10-31; each move
 after `docs/testing.md` P6's gate: green on the host and on Arch and PikaOS). `stable` is at
 `v1.7.0` (2026-11-25, 88fdb83).
 
@@ -110,3 +110,8 @@ install's Plasma rows for the style and panel); (b) presets offered at install (
 rounded corners, gaps) and an i3 purist one (the i3bar look, no gaps, square corners), each
 named, asked and given back as the install's Plasma rows are. Ties in with item 134 (which layer
 each setting belongs to).
+
+**138. A capture: "window opened in tabbed view"** (2026-12-04, kept:
+`~/.local/state/kwin-i3/captures/2026-12-04_003304.971/`). Taken during the session's tab-row and
+font work; not yet read. Next: `tools/capture-read` on it, then the diagnosis (i3 first: where a
+new window opens in a tabbed container, `manage.c`, `tree_open_con`).
