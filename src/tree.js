@@ -774,11 +774,13 @@ var Tree = (function () {
     // stack; its activation raises it to the tail (con_activate). Returns the window's leaf.
     M.openFloating = function (win, ws) {
         if (this.byWin[win]) return this.byWin[win];
+        // The window's con first, then its floating container, as i3's floating_enable makes the
+        // CT_FLOATING_CON for a window that exists (floating.c:285): all_cons order (seq).
+        var leaf = newCon("h", win);
         var nc = newFloatingCon();
         attach(nc, ws, false);
         remove(ws.floating, nc);
         ws.floating.unshift(nc);
-        var leaf = newCon("h", win);
         holdIn(nc, leaf);
         this.byWin[win] = leaf;
         return leaf;
@@ -1861,33 +1863,32 @@ var Tree = (function () {
                     return out;
                 }
             }
-            // 4: a shown one on another workspace, the first in all_cons (creation) order: moved here.
+            // 4: a shown one on another workspace, the first in all_cons (creation) order: moved
+            // here, the focus descended from that first con (scratchpad.c:141-142), not from the
+            // floating container; a minimized window is skipped (C9: the focus never lands on one).
             var best = null,
+                first = null,
                 bestSeq = Infinity;
             Object.keys(this.workspaces).forEach(function (n) {
                 var ws = self.workspaces[n];
                 if (ws === active) return;
                 ws.floating.forEach(function (f) {
                     if (f.scratchpadState === "none" || !reachable(f)) return;
-                    var s = Math.min.apply(
-                        null,
-                        [f.seq].concat(
-                            windowsIn(f).map(function (c) {
-                                return c.seq;
-                            })
-                        )
-                    );
-                    if (s < bestSeq) {
-                        bestSeq = s;
-                        best = f;
-                    }
+                    (function walk(c) {
+                        if (reachable(c) && c.seq < bestSeq) {
+                            bestSeq = c.seq;
+                            best = f;
+                            first = c;
+                        }
+                        c.nodes.forEach(walk);
+                    })(f);
                 });
             });
             if (best) {
                 out.from = wsOf(best);
                 this.moveToWorkspace(best, active);
                 if (wsOf(best) !== active) return out; // refused (focusPermits)
-                this.activate(this.descendFocused(best));
+                this.activate(this.descendFocused(first));
                 out.act = "move";
                 out.windows = windowsIn(best);
                 out.to = active;

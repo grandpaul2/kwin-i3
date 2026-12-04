@@ -1732,3 +1732,44 @@ test("con_parent_with_orientation stops at the content: a vertical workspace's w
     );
     assert.strictEqual(d(m, 2), "H[x]");
 });
+
+// ---- scratchpad_show from another workspace (scratchpad.c:129-145) ----------------------------
+
+test("scratchpad show: a container on another workspace, its oldest window focused", () => {
+    const m = model(true);
+    open(m, 2, "a", "b");
+    m.split(leaf(m, "b"), "v");
+    open(m, 2, "c");
+    const split = leaf(m, "c").parent;
+    m.floatingEnable(split);
+    m.scratchpadMove(split);
+    open(m, 1, "x");
+    m.scratchpadShow(); // shown on 1
+    m.focusWin("c");
+    m.show(m.ws(2));
+    open(m, 2, "y");
+    m.scratchpadShow(); // from 2: the one on 1 comes here
+    assert.strictEqual(
+        m.focused.win,
+        "b",
+        "i3 descends from the oldest con, b, not the container's focus c"
+    );
+});
+
+test("scratchpad show: the oldest window minimized, the next oldest focused", () => {
+    const m = model(true);
+    open(m, 2, "a", "b");
+    m.split(leaf(m, "b"), "v");
+    open(m, 2, "c");
+    const split = leaf(m, "c").parent;
+    m.floatingEnable(split);
+    m.scratchpadMove(split);
+    open(m, 1, "x");
+    m.scratchpadShow();
+    m.focusWin("c");
+    m.setMinimized("b", true);
+    m.show(m.ws(2));
+    open(m, 2, "y");
+    m.scratchpadShow();
+    assert.strictEqual(m.focused.win, "c");
+});
