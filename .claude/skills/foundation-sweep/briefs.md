@@ -48,7 +48,8 @@ only what its brief says. The C areas get the **short** common part.
 > Classes: conflict (two docs say opposite things), home (a fact in two homes or the wrong one),
 > i3 (i3 misstated or a citation wrong), reason (a ≠ with no reason (a)-(g), a reason that
 > doesn't hold, or an = that is a ≠), code (code and `docs/behaviour.md` disagree), words (what
-> a user reads isn't true of the code), word (not `definitions.md`'s word), hole (a case the
+> a user reads isn't true of the code), word (not `definitions.md`'s word: grep every doc and user
+> text for it and list every hit, not examples), hole (a case the
 > foundations don't settle, or settle two ways). High: it misleads a decision or a user, or the
 > code breaks a rule. A guess is not a finding: say what you read, and mark an inference as one.
 >

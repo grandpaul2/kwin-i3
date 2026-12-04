@@ -152,12 +152,70 @@ def check_settings(out):
             out.append(f"main.xml `{key}`: {xml[key]!r}, src/settings.js {code[key]!r}")
 
 
+I3 = Path.home() / ".cache/i3-4.24"
+# A named i3 function or variable and its citation right after it: `name` (`file.c:12-30`).
+CITED = re.compile(
+    r"`([A-Za-z_][A-Za-z0-9_]{3,})` \(`((?:[\w-]+/)*[\w-]+\.c):(\d+)(?:-(\d+))?`"
+)
+
+
+def inside(lines, name, a):
+    """Line a lies in the body of the function `name` (its definition at column 0, to its `}`)."""
+    head = re.compile(r"^[A-Za-z].*\b" + re.escape(name) + r"\(")
+    for d, line in enumerate(lines, 1):
+        if head.match(line) and not line.rstrip().endswith(";"):
+            end = next((k for k in range(d, len(lines) + 1) if lines[k - 1] == "}"), d)
+            if d <= a <= end:
+                return True
+    return False
+
+
+def check_citations(out):
+    """A cited i3 name not found near its cited lines: the citation drifted or names the wrong
+    function. Only citations that name something are checked; the finder reads the rest."""
+    if not I3.is_dir():
+        out.append(f"(skipped: no i3 checkout at {I3})")
+        return
+    files = {}
+    for f in I3.rglob("*.c"):
+        files.setdefault(f.name, []).append(f)
+    docs = [ROOT / d for d in STANDING] + sorted((ROOT / "docs").glob("*.md"))
+    for doc in dict.fromkeys(docs):
+        if not doc.exists():
+            continue
+        for n, line in enumerate(doc.read_text().splitlines(), 1):
+            for m in CITED.finditer(line):
+                name, path, a = m.group(1), m.group(2), int(m.group(3))
+                b = int(m.group(4) or a)
+                cands = [
+                    f for f in files.get(Path(path).name, []) if str(f).endswith(path)
+                ]
+                if not cands:
+                    continue
+                found = False
+                for f in cands:
+                    lines = f.read_text(errors="replace").splitlines()
+                    window = lines[max(0, a - 4) : b + 3]
+                    # a whole name, or its config form (disable_focus_follows_mouse for focus_follows_mouse)
+                    word = re.compile(
+                        r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9_])"
+                    )
+                    if any(word.search(w) for w in window) or inside(lines, name, a):
+                        found = True
+                        break
+                if not found:
+                    out.append(
+                        f"{doc.relative_to(ROOT)}:{n} `{name}` not at `{path}:{m.group(3)}{'-' + m.group(4) if m.group(4) else ''}`"
+                    )
+
+
 def main():
     checks = [
         ("marks and reasons", check_marks),
         ("history and stamps", check_stamps),
         ("table shape", check_tables),
         ("settings defaults", check_settings),
+        ("i3 citations", check_citations),
     ]
     total = 0
     for name, fn in checks:
