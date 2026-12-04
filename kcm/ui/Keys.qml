@@ -40,10 +40,10 @@ KCM.ScrollViewKCM {
             Layout.margins: Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.smallSpacing
             QQC2.Label {
-                text: i18nc("@label", "On a key conflict, kwin-i3's key wins:")
+                text: i18nc("@label", "On a key conflict, these keys win:")
             }
             Tick {
-                name: i18nc("@option:check", "On a key conflict, kwin-i3's key wins")
+                name: i18nc("@option:check", "On a key conflict, these keys win")
                 recommended: true
                 enabled: kcm.helperLoaded
                 checked: kcm.settings.keysOverride

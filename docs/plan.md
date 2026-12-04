@@ -117,7 +117,7 @@ i3 users (`docs/philosophy.md`, "Who it is for").
 another Plasma component also holds runs kwin-i3's command, as i3 grabs its own keys, and **no
 other shortcut is changed**: the helper catches kwin-i3's keys ahead of Plasma's shortcuts
 (`behaviour.md` §8, "Shared keys"), and Meta+T likewise ahead of Plasma's tile editor. The user
-can turn the override off, "On a key conflict, kwin-i3's key wins". kwin-i3 never takes a key
+can turn the override off, "On a key conflict, these keys win". kwin-i3 never takes a key
 from another shortcut.
 
 **Popup grace** (the helper) is kwin-i3's own, for the Plasma audience: with focus follows

@@ -148,7 +148,7 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    window it moves, and a key kwin-i3 shares with Plasma's shortcuts (Meta+arrows for quick
    tiling, Meta+D, Meta+V, Meta+R, Meta+E, Meta+L, Meta+W for the Overview, Meta+0,
    Meta+Shift+Left/Right) runs kwin-i3's command, with Meta+T kept from Plasma's tile editor
-   (the **Keys** tab's "On a key conflict, kwin-i3's key wins", which needs the plugins; the
+   (the **Keys** tab's "On a key conflict, these keys win", which needs the plugins; the
    Overview stays on the screen's top-left corner and Grid View on Meta+G). Plasma's own values
    are back when kwin-i3 is released or removed. Three things kwin-i3 can't decide this way are
    rows on the settings page (System Settings > Window Management > kwin-i3): each screen
@@ -200,7 +200,7 @@ its top when the plugins aren't loaded.
 | plugin | adds | without it |
 |---|---|---|
 | `kwini3hold` (an effect) | the tiling drag's highlight and move cursor; i3's 1 px frame around tiling windows (width and colours in the settings), blue on the active one: tiling windows lose their title bars and the frame is drawn in the room the tiles leave, outside the window, so none of the app is covered. Floating windows keep your decoration (Breeze or any theme). And atomic layout changes: windows that move together land in the same frame | tiling windows keep their title bars; on a fast output, a frame or two of wallpaper where a window is about to land |
-| `kwini3helper` (a KWin plugin) | **the tiling drag and resize** (Meta+drag, a title-bar drag, Meta+right-drag; see "Mouse" above); focus on the frame: hover on it focuses its window, a click on it activates and raises, as on i3's border (and nothing reaches the desktop beneath); **panel popups forgive a stray pointer**: while one has the focus, focus follows mouse waits 1.5 s, so crossing the gap of a floating panel doesn't close it (every other focus change stays as you set it); and **keys for your keyboard layout**: Meta+1 … 0, Meta+Shift+1 … 0 and the `;` keys follow the key position on any layout (KWin matches the symbol a key types, so on German Meta+Shift+2 is Meta+"), refitted when you switch layouts; keys you set yourself are left alone; and **the key override**: with "On a key conflict, kwin-i3's key wins" on (the default), a key kwin-i3 shares with Plasma's shortcuts runs kwin-i3's command, and Meta+T doesn't open Plasma's tile editor | with focus follows mouse and no delay, a floating panel's popups close when the pointer crosses the gap (turn off the panel's floating); on a layout that isn't US, set those keys on the settings page; a shared key runs Plasma's shortcut |
+| `kwini3helper` (a KWin plugin) | **the tiling drag and resize** (Meta+drag, a title-bar drag, Meta+right-drag; see "Mouse" above); focus on the frame: hover on it focuses its window, a click on it activates and raises, as on i3's border (and nothing reaches the desktop beneath); **panel popups forgive a stray pointer**: while one has the focus, focus follows mouse waits 1.5 s, so crossing the gap of a floating panel doesn't close it (every other focus change stays as you set it); and **keys for your keyboard layout**: Meta+1 … 0, Meta+Shift+1 … 0 and the `;` keys follow the key position on any layout (KWin matches the symbol a key types, so on German Meta+Shift+2 is Meta+"), refitted when you switch layouts; keys you set yourself are left alone; and **the key override**: with "On a key conflict, these keys win" on (the default), a key kwin-i3 shares with Plasma's shortcuts runs kwin-i3's command, and Meta+T doesn't open Plasma's tile editor | with focus follows mouse and no delay, a floating panel's popups close when the pointer crosses the gap (turn off the panel's floating); on a layout that isn't US, set those keys on the settings page; a shared key runs Plasma's shortcut |
 
 `make plugin-install` builds both, puts them under `~/.local/lib/kwin-i3/qt6plugins` (a hash in
 each file name: KWin never unloads a library), loads them into the running KWin, and writes a
@@ -232,7 +232,7 @@ kwin-i3's own page in System Settings > Window Management: every setting a user 
 workspace switching), Window Rules (with Plasma's window animations), Frame
 and **Keys** (kwin-i3's keys rebound in one list instead of KWin's). A key another shortcut also holds
 is set all the same: which of the two runs is the key override's (the Keys tab, "On a key
-conflict, kwin-i3's key wins", on by default). Apply takes effect at once, with or without the plugins.
+conflict, these keys win", on by default). Apply takes effect at once, with or without the plugins.
 **Defaults** resets only the tab shown: kwin-i3's settings to their defaults, and a Plasma
 setting there back to what it was before kwin-i3 changed it.
 
@@ -254,7 +254,7 @@ Workspaces* (or *Add Widgets*). It is meant to sit just right of the application
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
 Its setting, *Style*: Thumbnails (the default), Text, i3
-(i3bar's buttons and colours), i3 (theme colours) or Dots. A workspace's
+(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. A workspace's
 name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
 right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
 (or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a

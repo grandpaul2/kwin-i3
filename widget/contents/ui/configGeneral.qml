@@ -19,7 +19,7 @@ KCM.SimpleKCM {
         },
         {
             value: "i3",
-            text: "i3"
+            text: i18n("i3 (i3bar's colours)")
         },
         {
             value: "i3Theme",
