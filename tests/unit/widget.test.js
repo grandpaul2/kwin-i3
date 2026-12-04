@@ -70,6 +70,49 @@ test("windows as fractions of their workspace's monitor", () => {
     );
 });
 
+test("thumbnails draw the windows on screen: a group's hidden tabs, minimized windows out", () => {
+    // A three-tab group: three windows in one tile, the shown one on top.
+    const tabs = [
+        win("d3", 0, 0, 1280, 1440, { stacking: 4 }),
+        win("d3", 0, 0, 1280, 1440, { stacking: 6, active: true }),
+        win("d3", 0, 0, 1280, 1440, { stacking: 5 }),
+    ];
+    let three = run(tabs, {}).find((s) => s.num === 3);
+    assert.strictEqual(three.windows.length, 1);
+    assert.strictEqual(three.windows[0].active, true);
+    // The shown tab a split of two: the hidden tab sits in its focused window's tile, behind it.
+    const split = [
+        win("d3", 0, 0, 640, 1440, { stacking: 3 }),
+        win("d3", 0, 0, 640, 1440, { stacking: 7 }),
+        win("d3", 640, 0, 640, 1440, { stacking: 8 }),
+    ];
+    three = run(split, {}).find((s) => s.num === 3);
+    assert.deepStrictEqual(
+        three.windows.map((w) => w.x),
+        [0, 0.25]
+    );
+    // Minimized: not drawn, the workspace still in use.
+    const two = run(
+        [win("d2", 0, 0, 100, 100, { minimized: true, stacking: 1 })],
+        {}
+    ).find((s) => s.num === 2);
+    assert.ok(two);
+    assert.deepStrictEqual(two.windows, []);
+    // Drawn lowest first, by stacking, whatever the task list's order; one not stacked yet last.
+    const four = run(
+        [
+            win("d4", 0, 0, 100, 100, { stacking: 9 }),
+            win("d4", 200, 0, 100, 100, { stacking: -1 }),
+            win("d4", 400, 0, 100, 100, { stacking: 2 }),
+        ],
+        {}
+    ).find((s) => s.num === 4);
+    assert.deepStrictEqual(
+        four.windows.map((w) => Math.round(w.x * 2560)),
+        [400, 0, 200]
+    );
+});
+
 test("shown and focused: the focused monitor's is the active window's workspace", () => {
     const l = run(
         [

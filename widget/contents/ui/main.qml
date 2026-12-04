@@ -88,7 +88,9 @@ PlasmoidItem {
                 y: g.y,
                 width: g.width,
                 height: g.height,
-                active: !!role(i, R.IsActive)
+                active: !!role(i, R.IsActive),
+                minimized: !!role(i, R.IsMinimized),
+                stacking: role(i, R.StackingOrder)
             });
         }
         const ids = desktops.desktopIds.map(String);

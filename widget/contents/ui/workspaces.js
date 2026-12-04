@@ -7,10 +7,11 @@
 //   names:     [name, ...]                  the desktops' names, same order
 //   screens:   [{ name, x, y, width, height }]
 //   shown:     { screenName: desktopId }    what each monitor shows (per-monitor desktops)
-//   windows:   [{ desktops: [id], onAll, x, y, width, height, active }]
+//   windows:   [{ desktops: [id], onAll, x, y, width, height, active, minimized, stacking }]
+//              (stacking: KWin's stacking order, -1 or absent where not known yet)
 // Output: one entry per workspace in use, by number:
 //   { num, id, name, screen, width, height, windows: [{ x, y, width, height, active }] (fractions
-//     of the monitor), shown, focused }
+//     of the monitor: the windows on screen, lowest first), shown, focused }
 
 function overlap(a, b) {
     var w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
@@ -40,6 +41,48 @@ function monitorOf(id, screens, shown, wins) {
         }
     });
     return best || screens[0] || null;
+}
+
+// The windows a thumbnail draws: those on screen (behaviour.md §Q), as Plasma's pager orders
+// them (by stacking, the topmost last, applets/pager/qml/main.qml `z`). A minimized window is
+// out, as in the pager. A window with the same rect as one above it is a group's hidden tab: kwin-i3
+// puts a tabbed or stacked group's other windows in the tile of the shown child's focused window,
+// as i3 unmaps them (x.c set_hidden_state). The active window, and one KWin hasn't stacked yet,
+// are always drawn.
+function onScreen(wins) {
+    var known = function (w) {
+        return typeof w.stacking === "number" && w.stacking >= 0;
+    };
+    var list = wins
+        .filter(function (w) {
+            return !w.minimized;
+        })
+        .map(function (w, i) {
+            return { w: w, i: i };
+        });
+    list.sort(function (a, b) {
+        var sa = known(a.w) ? a.w.stacking : Infinity,
+            sb = known(b.w) ? b.w.stacking : Infinity;
+        return sa !== sb ? sa - sb : a.i - b.i;
+    });
+    var same = function (a, b) {
+        return (
+            a.x === b.x &&
+            a.y === b.y &&
+            a.width === b.width &&
+            a.height === b.height
+        );
+    };
+    return list
+        .filter(function (e, k) {
+            if (e.w.active || !known(e.w)) return true;
+            for (var j = k + 1; j < list.length; j++)
+                if (same(e.w, list[j].w)) return false;
+            return true;
+        })
+        .map(function (e) {
+            return e.w;
+        });
 }
 
 // Workspaces in use (i3bar's rule): windows on it, or shown on a monitor. Windows on
@@ -72,7 +115,7 @@ function workspaces(d) {
             screen: mon.name,
             width: mon.width,
             height: mon.height,
-            windows: wins
+            windows: onScreen(wins)
                 .map(function (w) {
                     var x0 = clamp((w.x - mon.x) / mon.width),
                         y0 = clamp((w.y - mon.y) / mon.height);
