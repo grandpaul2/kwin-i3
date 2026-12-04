@@ -91,9 +91,3 @@ helper's and the effect's kwinrc keys, the Plasma rows, the widget's own) agains
 judge whether the six tabs' organisation still holds (the Frame tab's font row, item 135, placed provisionally) or needs a larger rework
 (`docs/style-settings-page.md`, "Adding to the page": a new tab or section is the maintainer's
 call), and bring that as one proposal.
-
-**136. i3bar's `bar { font }`: the widget's own font, and the Panels row's height from it**
-(2026-12-04, split from 135). A widget Font setting (empty = the General font), greyed in the
-styles without a label; the Panels row reading each panel's kwin-i3 widget font through
-plasmashell's scripting (`currentConfigGroup ["Configuration","General"]`; several widgets: the
-tallest), the height still set once at Apply (H3). Next: a spec.
