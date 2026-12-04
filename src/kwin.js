@@ -516,7 +516,11 @@ var KI3 = (function () {
     var BAR_ROW = 24,
         rowWaiting = null;
     function takeBarRow(row) {
-        if (!(row > 0) || row === BAR_ROW) return;
+        if (!(row > 0)) return;
+        if (row === BAR_ROW) {
+            rowWaiting = null; // a change undone within a drag
+            return;
+        }
         if (drag) {
             rowWaiting = row;
             return;
@@ -8406,9 +8410,10 @@ var KI3 = (function () {
             "Stats",
             guard("frame check", function (m) {
                 answered = true;
+                // Every answer, not only the latest: the load's rebuild runs on any (adoptRest).
+                if (m) takeBarRow(Number(m.barRow));
                 if (n === effectAsk) {
                     frameMisses = 0;
-                    if (m) takeBarRow(Number(m.barRow)); // before the frame and the load's rebuild
                     effectSeen = !!m;
                     if (!m || m.focused !== focusTold) focusTold = null; // a reloaded effect: tell it again
                     // The frame first, so the windows adopted below see it.

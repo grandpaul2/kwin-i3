@@ -1832,18 +1832,18 @@ void Hold::loadTitleFont()
         font = QFontDatabase::systemFont(QFontDatabase::TitleFont);
     }
     const int h = QFontMetrics(font).height();
-    const int row = h > 0 ? h + 4 + (h & 1) : 24;
-    const bool changed = row != m_barRow || font != m_titleFont;
-    m_titleFont = font;
-    if (!changed) {
-        return;
+    const int row = h > 0 ? h + 4 + (h & 1) : m_barRow; // a font that measures nothing: the row stays
+    if (font != m_titleFont) {
+        m_titleFont = font;
+        for (auto &[key, bar] : m_bars) {
+            bar.width = -1; // drawn again in the new font at the next paint (no GL context here)
+        }
+        effects->addRepaintFull();
     }
-    m_barRow = row;
-    for (auto &[key, bar] : m_bars) {
-        bar.texture.reset(); // drawn again in the new font
+    if (row != m_barRow) {
+        m_barRow = row;
+        QMetaObject::invokeMethod(workspace(), &Workspace::reconfigure, Qt::QueuedConnection);
     }
-    effects->addRepaintFull();
-    QMetaObject::invokeMethod(workspace(), &Workspace::reconfigure, Qt::QueuedConnection);
 }
 
 QVariantMap Hold::Stats() const
