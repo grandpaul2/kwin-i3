@@ -83,13 +83,11 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 `sizeLimit` apply them, X11 only).
 
 
-**132. The widget's words and an old setting** (2026-12-03, foundation sweep). (a) The widget
-still reads the old "Numbers only" (`numbersOnly`: `main.xml`, `main.qml`, `configGeneral.qml`,
-the note after Q12), against `plan.md`'s "no migration": drop all four. (b) Its tooltips and
-metadata say "shown" for i3's **visible** (`definitions.md`). (c) Its Style list's bare "i3" isn't
-obvious cold (the README calls it "i3 (i3bar's buttons and colours)"). (d) The Keys tab's "On a key
-conflict, kwin-i3's key wins:" names kwin-i3 in a control, against `style-settings-page.md`. (c)
-and (d) are the page's and widget's look, judged live. Next: (a) and (b) as one widget change.
+**132. The widget's Style list and the Keys tab's label, judged live** (2026-12-03, foundation
+sweep). (c) The widget's Style list's bare "i3" isn't obvious cold (the README calls it "i3
+(i3bar's buttons and colours)"). (d) The Keys tab's "On a key conflict, kwin-i3's key wins:"
+names kwin-i3 in a control, against `style-settings-page.md`. Next: a wording for each,
+screenshotted for the maintainer's look.
 
 **133. The tab row's height as i3's** (2026-12-04). i3's `render_deco_height` (`render.c:27-33`):
 the font's height + 4, + 1 when the height is odd, from the one `font` setting its bar shares (the
