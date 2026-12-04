@@ -101,3 +101,10 @@ metadata say "shown" for i3's **visible** (`definitions.md`). (c) Its Style list
 obvious cold (the README calls it "i3 (i3bar's buttons and colours)"). (d) The Keys tab's "On a key
 conflict, kwin-i3's key wins:" names kwin-i3 in a control, against `style-settings-page.md`. (c)
 and (d) are the page's and widget's look, judged live. Next: (a) and (b) as one widget change.
+
+**133. The tab row's height as i3's** (2026-12-04). i3's `render_deco_height` (`render.c:27-33`):
+the font's height + 4, + 1 when the height is odd, from the one `font` setting its bar shares (the
+bar: + 6, `i3bar/src/xcb.c:1457`, `:1471`), so a tab row and the bar are within 2 px. kwin-i3's is
+a fixed 24 px (`BAR_ROW`, `src/kwin.js`; `behaviour.md` §6's group bar), with no reason. Next: a
+spec (the row from the height of the font the effect draws tab titles in, the script and the
+effect agreeing on it; the group-bar paragraph and its rows), the look judged live.
