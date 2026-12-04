@@ -388,9 +388,20 @@ void TilingDrag::loadConfig()
 {
     auto config = m_watcher->config();
     config->reparseConfiguration();
-    const QString mode = config->group(QStringLiteral("Script-kwin-i3")).readEntry("tilingDrag", QStringLiteral("modifier titlebar"));
-    m_modifierDrag = mode.contains(QLatin1String("modifier"));
-    m_titlebarDrag = mode.contains(QLatin1String("titlebar"));
+    // As src/settings.js reads it: one of i3's spellings (parser-specs/config.spec TILING_DRAG:
+    // the two words either way, its off words), else the default, as a value that doesn't parse
+    // (behaviour.md §13).
+    const QString mode = config->group(QStringLiteral("Script-kwin-i3")).readEntry("tilingDrag", QStringLiteral("modifier titlebar")).simplified();
+    static const QStringList offWords =
+        {QStringLiteral("off"), QStringLiteral("0"), QStringLiteral("no"), QStringLiteral("false"), QStringLiteral("disable"), QStringLiteral("inactive")};
+    if (offWords.contains(mode)) {
+        m_modifierDrag = m_titlebarDrag = false;
+    } else if (mode == QLatin1String("modifier") || mode == QLatin1String("titlebar")) {
+        m_modifierDrag = mode == QLatin1String("modifier");
+        m_titlebarDrag = !m_modifierDrag;
+    } else {
+        m_modifierDrag = m_titlebarDrag = true; // both words either way, or the default (the script logs the WARN)
+    }
     const auto group = config->group(QStringLiteral("Script-kwin-i3"));
     m_floatMin = parseSize(group.readEntry("floatingMinimumSize", QString()), QSize(75, 50));
     m_floatMax = parseSize(group.readEntry("floatingMaximumSize", QString()), QSize(0, 0));

@@ -72,6 +72,16 @@ var Settings = (function () {
             type: "choice",
             def: "modifier titlebar",
             choices: ["off", "modifier", "titlebar", "modifier titlebar"],
+            // i3's other spellings (parser-specs/config.spec TILING_DRAG, cfg_tiling_drag): the
+            // two words either way, and its off words. The helper reads it the same way.
+            aliases: {
+                "titlebar modifier": "modifier titlebar",
+                0: "off",
+                no: "off",
+                false: "off",
+                disable: "off",
+                inactive: "off",
+            },
         },
         workspaceOutputs: { type: "outputs", def: "" }, // "1=DP-4 HDMI-A-1, 2=DP-6": a list per number
         workspaceAutoBackAndForth: { type: "bool", def: "false" }, // i3's workspace_auto_back_and_forth
@@ -140,8 +150,12 @@ var Settings = (function () {
             var n = parseInt(text, 10);
             return n >= t.min && n <= t.max ? n : null;
         }
-        if (type === "choice")
-            return t.choices.indexOf(text) >= 0 ? text : null;
+        if (type === "choice") {
+            var c = text.replace(/\s+/g, " ");
+            if (t.aliases && Object.prototype.hasOwnProperty.call(t.aliases, c))
+                c = t.aliases[c];
+            return t.choices.indexOf(c) >= 0 ? c : null;
+        }
         // "WxH", 0 and -1 allowed (Rules.parseSize); i3 writes "75 x 50": spaces are taken and
         // the value given back without them.
         // Below -1 is no size (Rules.parseSize): refused here, so it logs its WARN.
