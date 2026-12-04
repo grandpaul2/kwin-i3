@@ -1142,6 +1142,15 @@ var Tree = (function () {
         return [].concat.apply([], con.nodes.map(windowsIn));
     }
 
+    // _con_move_to_con's con_has_fullscreen (con.c:1403-1417): the con fullscreen, or any window
+    // inside it (a split, a group, a floating container). i3 also looks for CF_GLOBAL, which the
+    // model has none of (K11).
+    function holdsFullscreen(con) {
+        return windowsIn(con).some(function (c) {
+            return c.fullscreen;
+        });
+    }
+
     // tree_close_internal, without the X11 part. `keepParent` is i3's dont_kill_parent.
     M.closeCon = function (con, keepParent) {
         var parent = con.parent,
@@ -1434,7 +1443,7 @@ var Tree = (function () {
         if (!ws) return false;
         var movesFocus = this.focused === con;
         // One fullscreen window per workspace (setFullscreen), as moveToWorkspace keeps it.
-        var fs = con.fullscreen ? fullscreenOn(ws) : null;
+        var fs = holdsFullscreen(con) ? fullscreenOn(ws) : null;
         if (fs) fs.fullscreen = false;
         this.attachToWorkspace(con, ws, dir);
         if (movesFocus) this.activate(con);
@@ -1538,12 +1547,7 @@ var Tree = (function () {
         if (!ignoreFocus && !focusPermits(this, ws)) return; // _con_move_to_con, con.c:1319
         if (isFloating(con)) con = con.parent; // con.c:1325: the floating container
         // One fullscreen window per workspace (setFullscreen): the one moving wins.
-        var fsWin =
-            con.fullscreen ||
-            (isFloatingCon(con) &&
-                con.nodes.some(function (c) {
-                    return c.fullscreen;
-                }));
+        var fsWin = holdsFullscreen(con);
         var target = this.descendFocused(ws);
         var focusNext = null,
             old = this.focused,
@@ -1747,7 +1751,7 @@ var Tree = (function () {
             targetWs = wsOf(target);
         if (target.type !== "ws") target = target.parent;
         var fs = fullscreenOn(targetWs);
-        if (con.fullscreen && fs) {
+        if (holdsFullscreen(con) && fs) {
             fs.fullscreen = false;
             fs = null;
         }
