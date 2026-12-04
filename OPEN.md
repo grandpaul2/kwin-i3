@@ -115,3 +115,19 @@ each setting belongs to).
 `~/.local/state/kwin-i3/captures/2026-12-04_003304.971/`). Taken during the session's tab-row and
 font work; not yet read. Next: `tools/capture-read` on it, then the diagnosis (i3 first: where a
 new window opens in a tabbed container, `manage.c`, `tree_open_con`).
+
+**139. A KWin update leaves the plugins built for the old KWin** (2026-12-04, the 6.8.4 update on
+both machines). `plugin/CMakeLists.txt`'s version definition recompiles every object, but AUTOMOC
+re-mocs nothing (CMake 4.3): `main.moc` keeps the old IID (`PluginFactoryInterface6.8.3` after a
+fresh configure for 6.8.4), so `tools/plugin-rebuild.sh` fails "The build is for another KWin" and
+KWin refuses the plugins; a clean build dir fixes it. Every user's KWin update hits it, so the fix
+goes to `stable` as a `v1.N.M`. Next: the spec (smaller workflow): the cause pinned in CMake's
+AUTOMOC dependency rules, the fix (likely the rebuild clearing the `*_autogen` dirs when
+`kwin-version` changes), and the CMakeLists comment made true.
+
+**140. Scenario 67 red once in `make test`: the widget's window grew mid-check** (2026-12-04, KWin
+6.8.4; green alone; red log `tests/live/out/20261204-130013-67-workspace-widget.*`). After the
+thumbnail was measured, the widget's window resized itself to 4936x720, was refit, then asked a
+2560 px minimum and floated; the click landed on workspace 3's thumbnail. The widget, not KWin, set
+those sizes. Next: find what in `widget/contents/ui/main.qml` sets the window's implicit or minimum
+width that wide (the i3 button's label measuring, 376501d, first), from the red log's timeline.

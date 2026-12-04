@@ -503,7 +503,8 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - An effect with no `requestedEffectChainPosition` sits at 0, before Slide (50), and draws with data
   Slide never offset.
 - `CrossFadeEffect::redirect` snapshots synchronously through the active chain: an active CrossFade
-  subclass must bypass itself while snapshotting or the snapshot is blank.
+  subclass must bypass itself while snapshotting or the snapshot is blank (KWin draws the window
+  while snapshotting from 6.8.4, dcfb7711; the bypass stays for older KWins).
 - `OffscreenQuickView` is exported but 6.7.5 gives no texture access: only a `QuickSceneEffect` can
   draw a scene; otherwise upload a QPainter image as a `GLTexture`.
 - A GL texture is freed only where GL is current (mark stale, clear in the paint). A QHash copy
