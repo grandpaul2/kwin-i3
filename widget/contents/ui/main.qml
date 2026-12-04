@@ -33,7 +33,7 @@ PlasmoidItem {
     readonly property real minAcross: onPanel ? 0 : i3Shape ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
     FontMetrics {
         id: i3Font
-        font: Kirigami.Theme.fixedWidthFont
+        font: Kirigami.Theme.defaultFont
     }
     property var spaces: []
     property string spacesJson: ""
@@ -403,7 +403,7 @@ PlasmoidItem {
                 }
                 TextMetrics {
                     id: i3Label
-                    font: Kirigami.Theme.fixedWidthFont
+                    font: Kirigami.Theme.defaultFont
                     text: space.label
                 }
 
@@ -464,8 +464,8 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                         text: space.label
                         color: parent.own ? (space.focused || space.shown ? "#FFFFFF" : "#888888") : space.focused || space.shown ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
-                        font.family: Kirigami.Theme.fixedWidthFont.family
-                        font.pointSize: Kirigami.Theme.fixedWidthFont.pointSize
+                        font.family: Kirigami.Theme.defaultFont.family
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
                         elide: Text.ElideRight
                     }
                 }

@@ -9,12 +9,15 @@
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
+#include <QFontMetricsF>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeySequence>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <cmath>
 
 // The save: what each change replaced ("old", null where the key wasn't set) and what it wrote
 // ("set"), by "file|group|key". tools/plasma-settings.py restore (make uninstall) reads it too.
@@ -236,13 +239,15 @@ SetupModel::SetupModel(QObject *parent)
     m_defs << anim;
 
     // i3bar's look (docs/plan.md, "In"): the Plasma Style style/ installs, and each horizontal
-    // panel as i3bar's bar: 20 px (i3bar's font height + 6, xcb.c:1457-1471, at Plasma's floor)
-    // and not floating (flush to the edge). A panel keeps its place, as i3's bar `position` is the
+    // panel as i3bar's bar: i3bar's height from Plasma's General font, the panel's other text
+    // (the font's height + 6, xcb.c:1457-1471; at least Plasma's 20, panelHeight) and not floating
+    // (flush to the edge). A panel keeps its place, as i3's bar `position` is the
     // user's; a vertical one is left as it is (i3bar has none).
     Row panel{QStringLiteral("panel"),
               i18nc("@option:check", "Panels look like i3bar"),
               i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": Breeze Dark with a flat black panel, square and without a shadow. Each horizontal panel is "
-                   "set 20 pixels high and not floating, and stays where it is. Plasma's settings: Colors & Themes, Plasma Style; a panel's Edit Mode. i3: bar "
+                   "set as high as i3bar's for the general font and not floating, and stays where it is. Plasma's settings: Colors & Themes, Plasma Style; a "
+                   "panel's Edit Mode. i3: bar "
                    "{ colors { background } }"),
               {},
               true,
@@ -272,6 +277,14 @@ SetupModel::SetupModel(QObject *parent)
     m_defs << panel;
 }
 
+// i3bar's height (font height + 2 x ws_voff_px 3, i3bar/src/xcb.c:1457, :1471) for Plasma's
+// General font, the one the panel's applets draw in: System Settings' own Qt font. Rounded up, so
+// the text never lacks a pixel; at least 20, Plasma's floor for a panel (PanelConfiguration.qml).
+static int panelHeight()
+{
+    return std::max(20, int(std::ceil(QFontMetricsF(QGuiApplication::font()).height())) + 6);
+}
+
 // The Panel row's changes: the Plasma Style, then each horizontal panel's height and floating, as
 // plasmashell has them now.
 void SetupModel::setPanels()
@@ -280,7 +293,7 @@ void SetupModel::setPanels()
     QList<Change> &ch = m_defs[m_panelRow].changes;
     ch.erase(ch.begin() + 1, ch.end());
     for (const QString &group : std::as_const(s_panelGroups))
-        ch << Change{QStringLiteral("plasmashell"), group, QStringLiteral("height"), QStringLiteral("20")}
+        ch << Change{QStringLiteral("plasmashell"), group, QStringLiteral("height"), QString::number(panelHeight())}
            << Change{QStringLiteral("plasmashell"), group, QStringLiteral("floating"), QStringLiteral("false")};
 }
 
