@@ -81,3 +81,32 @@ window's own minimum and maximum only (`behaviour.md` R20), as KWin keeps neithe
 script and Wayland has neither. The helper could read an X11 window's `WM_NORMAL_HINTS` itself
 and tell the script. Next: a spec (the helper reads them, the script's `checkSize` and
 `sizeLimit` apply them, X11 only).
+
+**129. A container floated whole keeps the focus when it moves to another output** (2026-12-03,
+foundation sweep). `behaviour.md` T14 says "keeping focus", as i3's `floating_maybe_reassign_ws`
+(`floating.c:490-519`); `nudgeFloating` and `floatedMovedTo` call `model.moveToWorkspace` and
+the focus goes to the source workspace's next window. A lone floating window is right
+(`joinShownWorkspace`). Next: a spec.
+
+**130. Release gives back hidden scratchpad windows** (2026-12-03, foundation sweep). `release`
+leaves a `__i3_scratch` window minimized and on all desktops (`sendOne` set both), against §12
+P5's "KWin's state put back". Next: a spec (un-minimize, back on the focused workspace's desktop,
+as `toShown`), with P5's wording.
+
+**131. The model's smaller departures found by the sweep** (2026-12-03), each a spec of its own or
+a row saying why: (a) one fullscreen window per workspace kept only for the moved con itself, not
+a split holding one (`moveToWorkspace` `fsWin`, `moveToOutputDirected`; i3 `con.c:1403-1417`
+searches inside, T10, T24); (b) Scratchpad Show of a shown container from another workspace
+focuses its last focused window, i3 its oldest (`scratchpad.c:166-176`, T30); (c) a Meta press on
+a tiling window with nowhere to drop is swallowed without focusing it, where i3 focuses
+(`click.c:251-254`, `:277`; G4, as G3 already activates); (d) the helper reads `tilingDrag` by
+substring, so a hand-edited bad value turns both drags off, not the default (§13,
+`tilingdrag.cpp` `loadConfig`). Next: (a)'s spec.
+
+**132. The widget's words and an old setting** (2026-12-03, foundation sweep). (a) The widget
+still reads the old "Numbers only" (`numbersOnly`: `main.xml`, `main.qml`, `configGeneral.qml`,
+the note after Q12), against `plan.md`'s "no migration": drop all four. (b) Its tooltips and
+metadata say "shown" for i3's **visible** (`definitions.md`). (c) Its Style list's bare "i3" isn't
+obvious cold (the README calls it "i3 (i3bar's buttons and colours)"). (d) The Keys tab's "On a key
+conflict, kwin-i3's key wins:" names kwin-i3 in a control, against `style-settings-page.md`. (c)
+and (d) are the page's and widget's look, judged live. Next: (a) and (b) as one widget change.

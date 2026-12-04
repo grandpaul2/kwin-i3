@@ -324,8 +324,9 @@ var Settings = (function () {
 // i3 would have closed (decision 9 keeps desktops).
 // Differences from i3, on purpose:
 //   - Workspaces are KWin's desktops and are never closed when empty.
-//   - No dock areas, and no shares on outputs, contents or workspaces, reason (a): docks are
-//     Plasma's panels, outside the area KWin gives kwin-i3, and KWin lays out the outputs.
+//   - No dock areas, reason (d): docks are Plasma's panels, outside the area KWin gives kwin-i3.
+//     (No shares above a workspace either, as in i3: render.c lays outputs and contents out by
+//     rect, percent only in render_con_split.)
 //   - The visible workspace is `output.shows`, the workspace KWin shows there, not i3's CF_OUTPUT
 //     flag on the workspace, reason (a): KWin shows one desktop on several outputs (per-output
 //     desktops off) and, for a turn, a workspace on an output it doesn't live on (an outside
@@ -7852,8 +7853,8 @@ var KI3 = (function () {
 
     // i3's next focus for a focused window that is closing, recorded at its `closed` signal: KWin
     // then activates its own choice (activateNextWindow, before windowRemoved: workspace.cpp:957),
-    // the most recent window in its one-list focus chain (focuschain.cpp:252), and the tree
-    // follows that activation. i3 looks in the closed window's own container first
+    // the most recent window in its one-list focus chain (focuschain.cpp:252); where that differs
+    // from this record, forgetWindow puts i3's over it (C7). i3 looks in the closed window's own container first
     // (con_next_focused, con.c:1663): with focus following the mouse the two differ as soon as
     // the pointer has crossed another window (tests/live/79-close-focus.sh).
     // Recorded for every focused window with a parent (i3's con_next_focused for all of them).

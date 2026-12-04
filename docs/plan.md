@@ -376,7 +376,8 @@ the settings page (`kcm/`), the widget (`widget/`) and the i3bar style (`style/`
 
 ## Keys
 
-The keys are i3's default config (4.24's `etc/config.keycodes`, `$mod` as Meta), with kwin-i3's
+The keys are i3's default config (4.24's `etc/config.keycodes`, `$mod` as Meta; the scratchpad's
+two from its fallback `etc/config`, which the wizard doesn't write), with kwin-i3's
 own release key (the capture key is the user's own, bound to `tools/capture`); each one, with how it differs, is `docs/behaviour.md` §8.
 
 **Action names are fixed** (they persist in `kglobalshortcutsrc`, and renaming leaves dead

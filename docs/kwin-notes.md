@@ -532,7 +532,7 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - The window actions' stock defaults change: `[MouseBindings] CommandAll1` is `Activate, raise
   and move` and `CommandAll3` `Activate, raise and resize` (`kwin.kcfg:49,55`; the latter new,
   `options.cpp:843`), where 6.7.5 has `Move` and `Resize`: a floating window moved with Meta+left
-  takes the focus on 6.8, as i3's (`click.c:274`), and keeps the old focus on 6.7.
+  takes the focus on 6.8, as i3's (`click.c:277`), and keeps the old focus on 6.7.
 
 ## Plasma
 

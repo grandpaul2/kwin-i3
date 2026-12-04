@@ -4288,8 +4288,8 @@ var KI3 = (function () {
 
     // i3's next focus for a focused window that is closing, recorded at its `closed` signal: KWin
     // then activates its own choice (activateNextWindow, before windowRemoved: workspace.cpp:957),
-    // the most recent window in its one-list focus chain (focuschain.cpp:252), and the tree
-    // follows that activation. i3 looks in the closed window's own container first
+    // the most recent window in its one-list focus chain (focuschain.cpp:252); where that differs
+    // from this record, forgetWindow puts i3's over it (C7). i3 looks in the closed window's own container first
     // (con_next_focused, con.c:1663): with focus following the mouse the two differ as soon as
     // the pointer has crossed another window (tests/live/79-close-focus.sh).
     // Recorded for every focused window with a parent (i3's con_next_focused for all of them).
