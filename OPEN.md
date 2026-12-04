@@ -83,11 +83,17 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 `sizeLimit` apply them, X11 only).
 
 
-**134. The settings page, reviewed as a whole** (2026-12-04). Settings were added feature by
-feature (the i3bar look's Panels row on Frame, the widget's Style and names, the key override,
-the floating limits and more). Next: list every setting the code reads (`src/settings.js`, the
-helper's and the effect's kwinrc keys, the Plasma rows, the widget's own) against the page and
-§11's N rows, so each one a user would want has a control and none is missing or duplicated; then
-judge whether the six tabs' organisation still holds (the Frame tab's font row, item 135, placed provisionally) or needs a larger rework
-(`docs/style-settings-page.md`, "Adding to the page": a new tab or section is the maintainer's
-call), and bring that as one proposal.
+**134. The settings page and the settings paradigm, reviewed as a whole** (2026-12-04).
+Settings were added feature by feature, across new layers of integration: kwin-i3's page (the
+Frame tab's Panels row and Group title font, placed provisionally), the widget's own Configure
+page (Style; Font, i3bar's `bar { font }`, used by the i3 styles only), Plasma's settings changed
+from kwin-i3's page (the Plasma rows, the panels' height from the widget's font), and Plasma's
+own fonts (Window title, General) as the defaults. Open questions this review settles: which
+layer each setting belongs to and why (kwin-i3's page, the widget's, Plasma's); whether the
+widget's Font reaches its Text and Thumbnails styles (family and weight, their size fitted to the
+shape); how the fonts fit together (the tabs, the widget, the panel's height, Plasma's clock).
+Next: list every setting the code reads (`src/settings.js`, the helper's and the effect's kwinrc
+keys, the Plasma rows, the widget's, Plasma's fonts it follows) against the page, §11's N rows
+and `philosophy.md` "How it presents itself"; then bring one proposal: the paradigm (what goes
+where), the page's organisation, and any rework (`docs/style-settings-page.md`, "Adding to the
+page": a new tab or section is the maintainer's call).
