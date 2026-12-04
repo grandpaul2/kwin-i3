@@ -1120,7 +1120,10 @@ list). Only the options that place, focus or look; `bar`, `exec`, `font`, `ipc-s
 ### The workspace widget
 
 `widget/`: kwin-i3's own (`plan.md` rule 3), a Plasma applet in the bar's place (the bar is out,
-`plan.md`): where i3bar and Plasma's pager differ it follows the pager; what it copies of i3bar on
+`plan.md`): where i3bar and Plasma's pager differ it follows the pager, but for the windows a
+thumbnail draws: the pager draws every window of a desktop, the widget those on screen, as
+kwin-i3's tree shows them (a tabbed or stacked group's shown tab, not the tabs hidden behind it),
+since a workspace is what the widget shows; what it copies of i3bar on
 purpose (the states, the label, the i3 styles) is checked against i3 4.24's `i3bar/src/xcb.c` and
 `workspaces.c`.
 

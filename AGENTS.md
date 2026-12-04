@@ -41,7 +41,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   1. **Spec**: i3 first (its source, file:line), ending in the list of every way the change
      differs from that source, each with its reason or marked as one to close; kwin-i3's own
      things are held to i3 only where they copy it on purpose (the widget's states, label and i3
-     styles copy i3bar; otherwise the widget's reference is Plasma's pager). For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
+     styles copy i3bar; otherwise the widget's reference is Plasma's pager, but for the windows a
+     thumbnail draws: those on screen, as kwin-i3's tree shows them). For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
      source). Then what changes, the `behaviour.md` rows
      and any foundation it touches, the blast radius (every path the change runs through: other
      modifiers, the helper's filters, floating containers, other outputs, every animation and
