@@ -84,15 +84,13 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 
 
 **131. The model's smaller departures found by the sweep** (2026-12-03), each a spec of its own or
-a row saying why: (c) a Meta press on
-a tiling window with nowhere to drop is swallowed without focusing it, where i3 focuses
-(`click.c:251-254`, `:277`; G4, as G3 already activates); (d) the helper reads `tilingDrag` by
+a row saying why: (d) the helper reads `tilingDrag` by
 substring, so a hand-edited bad value turns both drags off, not the default (§13,
 `tilingdrag.cpp` `loadConfig`); (e) during a mouse move of a floating window or container, focus
 follows mouse still moves the focus as the pointer crosses outputs (`pointerMoved` guards only
 the tiling drag), where i3's drag grabs the pointer (`drag_pointer`) and no crossing reaches
 `check_crossing_screen_boundary`; a dropped container keeps its own focus all the same (F1a).
-Next: (c)'s spec.
+Next: (d)'s spec.
 
 **132. The widget's words and an old setting** (2026-12-03, foundation sweep). (a) The widget
 still reads the old "Numbers only" (`numbersOnly`: `main.xml`, `main.qml`, `configGeneral.qml`,
