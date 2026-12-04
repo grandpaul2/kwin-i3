@@ -178,6 +178,9 @@ public Q_SLOTS:
     // An empty `json` forgets it. Not kept across a login, as i3's tree isn't.
     void SetMemo(const QString &desktop, const QString &json);
 
+private Q_SLOTS:
+    void fontsRefreshed(); // Plasma's fonts page applied (refreshFonts)
+
 private:
     // One held window. A snapshot (redirected into a texture, drawn at `frame`), or a closing
     // window kept by refWindow (KWin draws it as it was), or a new window that got a tile while

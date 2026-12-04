@@ -437,7 +437,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   (`main_wayland.cpp:320`), so `QGuiApplication::font()` is Plasma's General font as KWin last read it (a live update unconfirmed),
   and the Window title font (`kdeglobals [WM] activeFont`, what Breeze's title bars use through
   `QFontDatabase::systemFont(TitleFont)`, `decorations/settings.cpp:175`) is read from `kdeglobals`
-  by the effect itself, watched with `KConfigWatcher`. With `activeFont` unset, the fallback follows
+  by the effect itself, watched with `KConfigWatcher` and on D-Bus: Plasma's fonts page writes
+  `kdeglobals` without KConfig's notify and sends `org.kde.KDEPlatformTheme.refreshFonts` on
+  `/KDEPlatformTheme` instead (plasma-workspace `kcms/fonts/fonts.cpp:132-136`). With `activeFont` unset, the fallback follows
   a General font change only once KWin's own copy has; a GL texture is freed only where GL is
   current (a bar's `width = -1`, drawn again at the next paint).
 - **Both plugins are version-locked to the exact KWin release** (6.8.3 `src/plugin.h`: the IID is

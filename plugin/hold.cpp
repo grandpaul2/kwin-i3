@@ -106,6 +106,14 @@ Hold::Hold()
             m_fontSettle.start();
         }
     });
+    // Plasma's fonts page writes kdeglobals without KConfig's notify and announces the change on
+    // D-Bus instead (plasma-workspace kcms/fonts/fonts.cpp:132-136, refreshFonts).
+    QDBusConnection::sessionBus().connect(QString(),
+                                          QStringLiteral("/KDEPlatformTheme"),
+                                          QStringLiteral("org.kde.KDEPlatformTheme"),
+                                          QStringLiteral("refreshFonts"),
+                                          this,
+                                          SLOT(fontsRefreshed()));
     loadTitleFont();
     // A new instance holds nothing kwin-i3 told the last one (the saved trees, the floating set,
     // the bars): a reconfigure makes kwin-i3 ask Stats and tell it all again (kwin.js checkFrame),
@@ -1817,6 +1825,11 @@ void Hold::note(const QString &what)
 QStringList Hold::Events() const
 {
     return m_events;
+}
+
+void Hold::fontsRefreshed()
+{
+    m_fontSettle.start();
 }
 
 // Plasma's Window title font (kdeglobals [WM] activeFont, KDecoration's title font), else Qt's
