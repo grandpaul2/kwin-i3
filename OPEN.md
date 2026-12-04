@@ -92,11 +92,6 @@ judge whether the six tabs' organisation still holds (the Frame tab's font row, 
 (`docs/style-settings-page.md`, "Adding to the page": a new tab or section is the maintainer's
 call), and bring that as one proposal.
 
-**135. i3's `font` for the tab and stacked headers** (2026-12-04). A Frame-tab setting
-`titleFont` (empty = Plasma's Window title font) the effect reads first; §N stops ruling `font`
-out. Spec and its review: the maintainer's records. Next: the build (the row's place a
-placeholder until item 134).
-
 **136. i3bar's `bar { font }`: the widget's own font, and the Panels row's height from it**
 (2026-12-04, split from 135). A widget Font setting (empty = the General font), greyed in the
 styles without a label; the Panels row reading each panel's kwin-i3 widget font through
