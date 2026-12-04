@@ -2428,8 +2428,17 @@ var KI3 = (function () {
         );
     }
     function floatedMovedTo(placed) {
+        // Each container once, gathered before any moves: one dropped onto a workspace visited
+        // later would otherwise be read again there and moved by the same delta twice.
+        var seen = [];
         shownWorkspaces().forEach(function (v) {
-            v.ws.floating.slice().forEach(function (fc) {
+            v.ws.floating.forEach(function (fc) {
+                seen.push({ v: v, fc: fc });
+            });
+        });
+        seen.forEach(function (e) {
+            var v = e.v;
+            [e.fc].forEach(function (fc) {
                 if (!fc.rect || !fc.laid || !floatedOf(fc)) return;
                 var mine =
                     placed && "c" + model.leaves(fc)[0].win === placed.key;
@@ -2480,7 +2489,14 @@ var KI3 = (function () {
                 );
                 var to = s && s !== outputOf(v.ws) ? shownWs(s) : null;
                 if (to) {
+                    // The drop's own container: its press focused it (G1) and, in i3, the drag's
+                    // pointer grab kept the focus there; here focus follows mouse may have moved it
+                    // as the pointer crossed outputs, so the container's focus is the one kept.
+                    var needs = mine
+                        ? model.descendFocused(fc.nodes[0])
+                        : refocusAfterMove(fc.nodes[0]);
                     model.moveToWorkspace(fc.nodes[0], to);
+                    if (needs) model.activate(needs);
                     schedule(to);
                     wantFocus();
                 }
@@ -5290,6 +5306,16 @@ var KI3 = (function () {
         });
         return best;
     }
+    // i3's floating_maybe_reassign_ws for a container floated whole (floating.c:513-520): the
+    // window to focus again after the move, the container's focused one, only where the focus is
+    // on it or inside it (con_inside_focused); null otherwise.
+    function refocusAfterMove(con) {
+        var needs = model.descendFocused(con);
+        return needs &&
+            (needs === model.focused || Tree.hasParent(needs, model.focused))
+            ? needs
+            : null;
+    }
     // Dropped (a drag) or moved by key onto another monitor: it joins the workspace shown there
     // and keeps the focus (i3's floating_maybe_reassign_ws).
     function joinShownWorkspace(con, w, output) {
@@ -5339,7 +5365,9 @@ var KI3 = (function () {
             var to = s && s !== outputOf(ws) ? shownWs(s) : null; // floating_maybe_reassign_ws
             if (to) {
                 fc.rect.out = outGeometry(s);
+                var needs = refocusAfterMove(c);
                 model.moveToWorkspace(c, to);
+                if (needs) model.activate(needs);
                 wantFocus();
                 schedule(to);
             }
@@ -7386,6 +7414,21 @@ var KI3 = (function () {
             forgetRings();
         } catch (e) {
             log("ERROR in release (rings): " + e);
+        }
+        // A hidden scratchpad window (sendOne: minimized, on all desktops) shown again: released,
+        // kwin-i3 never shows it (P5). Off all desktops, KWin puts it on its output's current
+        // desktop; each flag alone, as KWin brings a parent's hidden dialogs back with it. The
+        // handlers are off (released), so nothing of kwin-i3's reacts.
+        try {
+            Object.keys(wins).forEach(function (key) {
+                var w = wins[key],
+                    c = model.byWin[key];
+                if (!c || !model.inScratch(c)) return;
+                if (w.onAllDesktops) w.onAllDesktops = false;
+                if (w.minimized) w.minimized = false;
+            });
+        } catch (e) {
+            log("ERROR in release (scratchpad): " + e);
         }
         Object.keys(wins).forEach(function (key) {
             var w = wins[key];
