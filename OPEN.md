@@ -89,3 +89,12 @@ bar: + 6, `i3bar/src/xcb.c:1457`, `:1471`), so a tab row and the bar are within 
 a fixed 24 px (`BAR_ROW`, `src/kwin.js`; `behaviour.md` §6's group bar), with no reason. Next: a
 spec (the row from the height of the font the effect draws tab titles in, the script and the
 effect agreeing on it; the group-bar paragraph and its rows), the look judged live.
+
+**134. The settings page, reviewed as a whole** (2026-12-04). Settings were added feature by
+feature (the i3bar look's Panels row on Frame, the widget's Style and names, the key override,
+the floating limits and more). Next: list every setting the code reads (`src/settings.js`, the
+helper's and the effect's kwinrc keys, the Plasma rows, the widget's own) against the page and
+§11's N rows, so each one a user would want has a control and none is missing or duplicated; then
+judge whether the six tabs' organisation still holds or needs a larger rework
+(`docs/style-settings-page.md`, "Adding to the page": a new tab or section is the maintainer's
+call), and bring that as one proposal.
