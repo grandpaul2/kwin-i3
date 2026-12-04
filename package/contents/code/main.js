@@ -5970,26 +5970,29 @@ var KI3 = (function () {
             });
         return best || shownWindow(c);
     }
+    // A floated container's mouse move under way (the helper's "Floated Moving", from its first
+    // motion, to "Floated Moved"): pointerMoved moves no focus, as i3's drag_pointer grabs the
+    // pointer (drag.c:176-197). Cleared once the container is placed (and at a release); a drag
+    // that begins while the last drop's placing is still asked keeps its own (the count).
+    var floatDragging = false,
+        floatDrags = 0;
+    function floatedMoving() {
+        floatDragging = true;
+        floatDrags++;
+    }
+    function endFloatDrag(n) {
+        if (n === floatDrags) floatDragging = false;
+    }
     // With the effect drawing, the drag was an outline and the helper placed the windows once at
     // the release (§9 F1b): their places are asked from it, since a client may not have committed
     // a resize yet; the outline is cleared once the pass has laid them out.
-    // A floated container's mouse move under way (the helper's "Floated Moving", from its first
-    // motion, to "Floated Moved"): pointerMoved moves no focus, as i3's drag_pointer grabs the
-    // pointer (drag.c:176-197). Cleared once the container is placed, and in any case a second
-    // after the drop, should the helper's answer never come.
-    var floatDragging = false;
-    function floatedMoving() {
-        floatDragging = true;
-    }
     function floatedMoved() {
-        later(1000, function () {
-            floatDragging = false;
-        });
+        var n = floatDrags;
         if (!frameOn) {
             try {
                 floatedMovedTo(null);
             } finally {
-                floatDragging = false;
+                endFloatDrag(n);
             }
             return;
         }
@@ -6013,7 +6016,7 @@ var KI3 = (function () {
                             : null
                     );
                 } finally {
-                    floatDragging = false;
+                    endFloatDrag(n);
                 }
                 later(150, function () {
                     callDBus(
@@ -6093,8 +6096,8 @@ var KI3 = (function () {
                 var to = s && s !== outputOf(v.ws) ? shownWs(s) : null;
                 if (to) {
                     // The drop's own container: its press focused it (G1) and, in i3, the drag's
-                    // pointer grab kept the focus there; here focus follows mouse may have moved it
-                    // as the pointer crossed outputs, so the container's focus is the one kept.
+                    // pointer grab kept the focus there. pointerMoved holds off from "Floated
+                    // Moving" on; this keeps the container's focus for a motion that came first.
                     var needs = mine
                         ? model.descendFocused(fc.nodes[0])
                         : refocusAfterMove(fc.nodes[0]);
@@ -9999,9 +10002,15 @@ var KI3 = (function () {
             )
                 return;
         }
+        var under = windowUnder(p.x, p.y);
+        if (under && wins[id(under)]) return; // KWin's focus follows mouse takes it (B1)
+        var ws = shownWs(s);
+        if (!ws) return;
+        var target = focusOf(ws);
+        if (model.focused === target) return;
         // A floating window or container being moved or resized by the mouse (or from the
         // keyboard, Alt+F3): no focus from the pointer until it ends, as i3's drag_pointer grabs
-        // the pointer (drag.c:176-197). Asked here, right before a focus change, not per motion.
+        // the pointer (drag.c:176-197). Asked here, right before the focus change.
         if (
             floatDragging ||
             workspace.windowList().some(function (x) {
@@ -10009,12 +10018,6 @@ var KI3 = (function () {
             })
         )
             return;
-        var under = windowUnder(p.x, p.y);
-        if (under && wins[id(under)]) return; // KWin's focus follows mouse takes it (B1)
-        var ws = shownWs(s);
-        if (!ws) return;
-        var target = focusOf(ws);
-        if (model.focused === target) return;
         model.activate(target);
         log(
             "POINTER onto " +
