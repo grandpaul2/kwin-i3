@@ -42,5 +42,5 @@ Parts of it are derived from other projects:
   copyright the KDE community.
 
 - style/colors is Breeze Dark's colour scheme from KDE's Plasma Style (libplasma's
-  desktoptheme/breeze-dark), unchanged; it is LGPL-2.0-or-later, copyright the KDE Visual Design
+  desktoptheme/breeze-dark), its highlight and focus colours set to i3's; it is LGPL-2.0-or-later, copyright the KDE Visual Design
   Group.
