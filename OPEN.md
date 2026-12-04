@@ -83,13 +83,6 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 `sizeLimit` apply them, X11 only).
 
 
-**133. The tab row's height as i3's** (2026-12-04). i3's `render_deco_height` (`render.c:27-33`):
-the font's height + 4, + 1 when the height is odd, from the one `font` setting its bar shares (the
-bar: + 6, `i3bar/src/xcb.c:1457`, `:1471`), so a tab row and the bar are within 2 px. kwin-i3's is
-a fixed 24 px (`BAR_ROW`, `src/kwin.js`; `behaviour.md` §6's group bar), with no reason. Next: a
-spec (the row from the height of the font the effect draws tab titles in, the script and the
-effect agreeing on it; the group-bar paragraph and its rows), the look judged live.
-
 **134. The settings page, reviewed as a whole** (2026-12-04). Settings were added feature by
 feature (the i3bar look's Panels row on Frame, the widget's Style and names, the key override,
 the floating limits and more). Next: list every setting the code reads (`src/settings.js`, the
