@@ -258,7 +258,11 @@ function holdingFullscreen(twoOutputs, layout) {
     m.setFullscreen("c", true);
     return m;
 }
-const flags = (m, n) => m.leaves(m.ws(n)).filter((l) => l.fullscreen).map((l) => l.win);
+const flags = (m, n) =>
+    m
+        .leaves(m.ws(n))
+        .filter((l) => l.fullscreen)
+        .map((l) => l.win);
 
 test("move to workspace: a split holding a fullscreen window clears the target's", () => {
     const m = holdingFullscreen(false);
