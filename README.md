@@ -57,7 +57,8 @@ workspace back and forth**; **workspace next / prev** (among those in use, wrapp
 **on output** forms; and for each direction, **focus output**, **move to output** (the window to
 that output's visible workspace; the focus stays) and **move workspace to output** (the whole
 workspace; the output it leaves shows the one it showed before), each also as **next** and
-**primary** output; and **workspace N** and **move to workspace N** with no back and forth. The setting
+**primary** output; and **workspace N** and **move to workspace N** with no back and forth; and **focus child**
+(Focus Parent's way back down). The setting
 `workspaceAutoBackAndForth` makes Meta+N for the workspace you are on go back, as i3's
 `workspace_auto_back_and_forth`. And **move to workspace next / prev** (and on output): the
 focused window to that workspace; the focus stays.
@@ -134,8 +135,9 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    `git clone -b stable https://github.com/grandpaul2/kwin-i3 ~/kwin-i3 && cd ~/kwin-i3`.
    `stable` is the tested version; `main` is where the work lands first, a few days ahead.
 2. **Install**: `make install`. It links the script into KWin and turns it on, builds and
-   installs the plugins (they draw the frame and run the mouse: the table below) and the settings
-   page, and changes nothing else. The first time it may say KWin didn't load the plugins yet:
+   installs the plugins (they draw the frame and run the mouse: the table below), the settings
+   page and the i3bar look's Plasma Style (unused until you pick it), and changes none of Plasma's
+   settings (`make uninstall` lists and removes everything it wrote). The first time it may say KWin didn't load the plugins yet:
    they load at the next login.
 3. **Log out and in.** KWin reads a newly linked script, and the plugins' and settings page's
    paths, only at login. kwin-i3 is running when your windows tile; its settings are in System
@@ -149,7 +151,8 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    (the **Keys** tab's "On a key conflict, kwin-i3's key wins", which needs the plugins; the
    Overview stays on the screen's top-left corner and Grid View on Meta+G). Plasma's own values
    are back when kwin-i3 is released or removed. Two things kwin-i3 can't decide this way are
-   rows on the settings page (System Settings > Window Management > kwin-i3): each screen
+   rows on the settings page (a third, optional, gives the panels i3bar's look: "Optional: the i3bar
+   look", below) (System Settings > Window Management > kwin-i3): each screen
    switching workspaces alone, on the **Workspaces** tab (with it off, a workspace switch changes
    every monitor; the page says so in a banner, with **Review…**); and, optional, window
    animations set to None, on the **Window Rules** tab (opening and closing, maximizing,
@@ -318,8 +321,8 @@ reaches the plugins directly.
 | `[Script-kwin-i3] roundedCorners` | `true` | tiling windows' corners rounded 5 px, as Breeze's, the frame following them, in `frame` and `bare` (plugins: without them tiling windows keep their title bars, and with them their theme's corners). Floating windows keep their theme's corners either way |
 | `[Script-kwin-i3] frameOnFloating` | `false` | floating windows lose their title bar too and get the frame in the same colours (plugins; not a window that draws its own title bar). How kwin-i3 remembers a floating window across a reload: with the plugins, the effect keeps the set; without them, KWin's keep-above flag, which kwin-i3 sets on every floating window and treats as its own (a window you keep above yourself, in no tile when kwin-i3 loads, is adopted as floating) |
 
-**An app that floats at its old tiled size**: a floated window comes back at the size it opened
-with, as in i3, but an app that saves its own size (most KDE apps) and last closed tiled opens
+**An app that floats at its old tiling size**: a floated window comes back at the size it opened
+with, as in i3, but an app that saves its own size (most KDE apps) and last closed tiling opens
 asking for that tiled size. i3's answer is a `for_window … resize set` line; here it is a Plasma
 window rule, which KWin applies before the window shows: System Settings > Window Management >
 Window Rules > Add New…, *Window class* the app's (Detect Window Properties finds it), then Add
@@ -347,7 +350,7 @@ popups and Plasma's system windows are never in it (i3's dock, root and override
 handled yet (`LATER.md` item 5).
 
 On Wayland a dialog carries no type, so one that names no parent window, isn't modal and can be
-resized opens tiled (some of KDE's warnings do). Meta+Shift+Space floats it.
+resized opens tiling (some of KDE's warnings do). Meta+Shift+Space floats it.
 
 Plasma's panels: the common setups work as they are (any edge, floating or not, any visibility,
 a panel on each output); windows tile in the space a panel leaves. If something looks off after

@@ -115,9 +115,11 @@ against i3 and the code every so often, to catch what slipped.
 - **Defaults means "back to the default", as on every Plasma page**, for the tab shown and only
   it: what is Plasma's goes back to Plasma (each Plasma setting to what it was before kwin-i3
   changed it); what is kwin-i3's own goes to kwin-i3's default, i3's where
-  i3 has one. Never kwin-i3's changes to Plasma's settings, and never the reader's data on another
+  i3 has one. Defaults never leaves kwin-i3's change on a Plasma setting, and never touches the reader's data on another
   tab (their window rules, their workspaces' screens).
 - **One place for its settings: the settings page.** Plasma's KWin Scripts page opens it too.
+  A Plasma widget's own look is the exception, set in the widget's configuration as every Plasma
+  widget's is (the workspace widget's Style).
   `kwinrc` holds the same settings, in i3's syntax where i3 has one, for a user who writes it by
   hand. Keys are set on the Keys tab and kept by kglobalaccel, so Plasma's Shortcuts page shows
   the same keys.

@@ -29,10 +29,11 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   only. Rebase on main before asking for review. `package/contents/code/main.js` is generated:
   after a rebase run `make build` and commit the result, never hand-merge a conflict in it. The
   maintainer merges; **the merge is the go**.
-- **The maintainer's go decides what goes in**: behaviour, scope, a new test, anything that changes
-  a foundation doc. Most calls are already decided by the docs (below).
-- **Spec before work, the spec reviewed before building.** Every change to `src/`, `plugin/` or
-  `tools/capture`, bug fixes included, starts as a spec, and an outside review of the spec comes
+- **The maintainer's go lets work in**: a spec built, a scope change, a new test, anything that
+  changes a foundation doc. What the work does is decided by the docs (below); the maintainer
+  decides only what `docs/philosophy.md` step 5 leaves to them.
+- **Spec before work, the spec reviewed before building.** Every change to `src/`, `plugin/`, `kcm/`'s C++,
+  `widget/`, `style/` or `tools/capture`, bug fixes included, starts as a spec, and an outside review of the spec comes
   before any code: it is where a wrong tree is caught, while turning back is cheap. Two workflows,
   by the change's size; the only changes outside both are docs alone and the settings page's look,
   judged live.
@@ -130,8 +131,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   timeout letting a slow app flash on close) isn't chased: check the docs' decisions first.
 - **Decide from the docs; a gap is a hole, not a choice.** A question, and each step of a plan,
   is settled by `docs/philosophy.md` "How a decision is made" steps 1-4 (the foundations,
-  precedent, i3's source, a hole). The maintainer decides only the foundations themselves: a
-  conflict between two, or a hole's repair (steps 4-5). So a plan is one plan, i3's way, each step
+  precedent, i3's source, a hole). The maintainer decides only what its step 5 names (a
+  conflict between two foundations, the product's direction) and a hole's repair. So a plan is one plan, i3's way, each step
   citing what settled it, never options. Where the docs contradict each other or say nothing, the
   holes that would finish the plan are named, and each is worked (the premise that let it open,
   i3's source, what Plasma and KWin allow, the precedents, the philosophy) into a repair to its

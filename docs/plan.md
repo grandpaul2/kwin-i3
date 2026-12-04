@@ -187,7 +187,7 @@ has a row for each case. Where the line runs between kwin-i3 and Plasma:
   left drag's action kwin-i3's while it runs). The differences are `behaviour.md` F1's.
 - **A split or a group floated whole is kwin-i3's** (i3's floating container holding more than
   one window, `floating.c:291`; `docs/definitions.md`): its windows are KWin floating windows
-  whose frames kwin-i3 lays out as a tiled tree inside the container's rect, in the tiling look
+  whose frames kwin-i3 lays out as a tiling tree inside the container's rect, in the tiling look
   (`behaviour.md` L10a: i3's windows inside keep their tiling border). A press anywhere in
   it focuses and raises the whole container (step 3, `con_raise`); Meta+left moves it whole
   (step 5); a left press on a title bar or tab inside it first resizes against the neighbour
@@ -331,7 +331,7 @@ follows it:
    focus-after-close (`tree_close_internal`), in `src/tree.js`. Flatten removes only the redundant
    shape (`docs/definitions.md`, "flatten"); a split holding one window stays, as in i3. KWin
    collapses those itself; the projection must tolerate that.
-   No tidying beyond i3's: a one-child split holding a split stays, as in i3. With `focus parent`
+   No tidying beyond i3's: a one-child split that isn't flatten's redundant shape stays, as in i3. With `focus parent`
    such a level is one i3 users select and act on (a layout key, a split, a move), and the focus
    can rest on it, so removing it behind the user's back would act on a container they chose.
    **Atomic layout changes**: a KWin effect, `kwini3hold` (plugin/hold.cpp),
@@ -345,8 +345,9 @@ follows it:
    (`docs/behaviour.md` §4). **≠ i3** (named, unbounded workspaces, an empty one closed when left,
    `workspace.c:526-535`), reason (a): Plasma's pager, Overview and the workspace widget show
    KWin's desktops, which are numbered, and removing one renumbers every desktop after it. The cap
-   at 10 is not KWin's (it allows 25) but the keys' reach, i3's default config binding ten: past
-   10 is out of scope, reason (d). A workspace may carry a display name, KWin's desktop name, set
+   at 10 is not KWin's (it allows 25): past ten, i3 reaches a workspace only by a command with an
+   argument (`workspace 11`, bound in a config or sent by `i3-msg`), and a key's action here takes
+   none (the Out list's command language), so past 10 is out of scope, reason (d). A workspace may carry a display name, KWin's desktop name, set
    from the widget's menu or the settings page's Workspaces tab: shown in place of the number wherever
    Plasma shows desktops (the number typed in, if the user wants it), never its identity (no refusal of a duplicate, no renumbering).
 10. **Outputs come and go as in i3's `randr.c`** (no remembered output is kept for one that isn't

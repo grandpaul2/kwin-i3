@@ -15,8 +15,8 @@ This page is the short version.
 3. `make unit`, then one scenario to see the harness work: `make tools`, then
    `tests/live/run.sh 10-tiling.sh` (each scenario runs in its own headless KWin,
    `tools/testkwin.sh`; nothing touches your desktop). Its log is `$TMPDIR/tmp.*/10-tiling.sh.log`.
-   The whole suite (`make test`, several minutes) runs at most once a session, when the work needs
-   it: `docs/testing.md` is deliberately lean.
+   Which runs a change needs, and the whole suite's (`make test`) place among them: `docs/testing.md`,
+   deliberately lean.
 4. `gh` installed and logged in (`gh auth login`): `docs/session-start.md` lists open pull requests with it.
 
 If you run kwin-i3 yourself, the checkout your `~/.local/share/kwin/scripts/kwin-i3` links to is what
