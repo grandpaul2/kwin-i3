@@ -88,15 +88,17 @@ feature (the i3bar look's Panels row on Frame, the widget's Style and names, the
 the floating limits and more). Next: list every setting the code reads (`src/settings.js`, the
 helper's and the effect's kwinrc keys, the Plasma rows, the widget's own) against the page and
 §11's N rows, so each one a user would want has a control and none is missing or duplicated; then
-judge whether the six tabs' organisation still holds or needs a larger rework
+judge whether the six tabs' organisation still holds (the Frame tab's font row, item 135, placed provisionally) or needs a larger rework
 (`docs/style-settings-page.md`, "Adding to the page": a new tab or section is the maintainer's
 call), and bring that as one proposal.
 
-**135. i3's two font settings: `font` for the tab headers, `bar { font }` for the widget**
-(2026-12-04). i3 sets window titles' font (`font`, `etc/config:14`) and i3bar's (`bar { font }`,
-falling back to `font`); §N rules `font` out as Plasma's (`behaviour.md` §11, N's list), no longer
-true since the tab and stacked headers are kwin-i3's own (`plan.md` "In": their bar; each i3
-directive in scope gets a setting). Next: a spec (a Frame-tab font row, empty = Plasma's Window
-title font, read by the effect over Plasma's; a widget Font setting, empty = the General font;
-the Panels row's height from the widget's font; §N's list), the row's place and shape for the
-maintainer's look first.
+**135. i3's `font` for the tab and stacked headers** (2026-12-04). A Frame-tab setting
+`titleFont` (empty = Plasma's Window title font) the effect reads first; §N stops ruling `font`
+out. Spec and its review: the maintainer's records. Next: the build (the row's place a
+placeholder until item 134).
+
+**136. i3bar's `bar { font }`: the widget's own font, and the Panels row's height from it**
+(2026-12-04, split from 135). A widget Font setting (empty = the General font), greyed in the
+styles without a label; the Panels row reading each panel's kwin-i3 widget font through
+plasmashell's scripting (`currentConfigGroup ["Configuration","General"]`; several widgets: the
+tallest), the height still set once at Apply (H3). Next: a spec.
