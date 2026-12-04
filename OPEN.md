@@ -97,3 +97,16 @@ keys, the Plasma rows, the widget's, Plasma's fonts it follows) against the page
 and `philosophy.md` "How it presents itself"; then bring one proposal: the paradigm (what goes
 where), the page's organisation, and any rework (`docs/style-settings-page.md`, "Adding to the
 page": a new tab or section is the maintainer's call).
+
+**137. Defaults from the maintainer's own setup, and a choice of presets at install**
+(2026-12-04). The look in use on the maintainer's desktop reads as "a slightly cleaner, modern,
+slightly Plasma-fied i3": the i3bar Plasma Style with the Panels row applied (the panel at the
+top, 24 px, not floating), the workspace widget in the i3 style (i3bar's colours) with its Font
+2 pt over the General font (Noto Sans 12), the group title font at its default (a 22 px row),
+`gapsInner` 0, `roundedCorners` off; everything else at its default. Next, after a day or two of
+use: (a) weigh making these the defaults (each a change to a default and its row, and the
+install's Plasma rows for the style and panel); (b) presets offered at install (`plan.md`
+"Install and first run"), e.g. a modern one (Plasma's panel and style, the Thumbnails widget,
+rounded corners, gaps) and an i3 purist one (the i3bar look, no gaps, square corners), each
+named, asked and given back as the install's Plasma rows are. Ties in with item 134 (which layer
+each setting belongs to).
