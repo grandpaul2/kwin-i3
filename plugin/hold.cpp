@@ -20,6 +20,7 @@
 #include <KSharedConfig>
 
 #include <QDBusConnection>
+#include <QFontDatabase>
 #include <QFontMetrics>
 #include <QGuiApplication>
 #include <QImage>
@@ -95,6 +96,17 @@ Hold::Hold()
     // itself: only a --notify write reaches one (effecthandler.cpp). So this hears it directly.
     connect(workspace(), &Workspace::configChanged, this, &Hold::loadConfig);
     loadConfig();
+    // The fonts page writes several kdeglobals keys at once: read the title font once they settle.
+    m_fontSettle.setSingleShot(true);
+    m_fontSettle.setInterval(200);
+    connect(&m_fontSettle, &QTimer::timeout, this, &Hold::loadTitleFont);
+    m_globalsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
+    connect(m_globalsWatcher.get(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() == QLatin1String("WM") || group.name() == QLatin1String("General")) {
+            m_fontSettle.start();
+        }
+    });
+    loadTitleFont();
     // A new instance holds nothing kwin-i3 told the last one (the saved trees, the floating set,
     // the bars): a reconfigure makes kwin-i3 ask Stats and tell it all again (kwin.js checkFrame),
     // however this one was loaded (an install, KWin's own reload). The helper asks one too.
@@ -1177,7 +1189,7 @@ void Hold::paintBar(const RenderTarget &renderTarget,
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing);
         p.fillRect(QRectF(0, 0, width, bar.height), pal.color(QPalette::Window));
-        QFont font = QGuiApplication::font();
+        QFont font = m_titleFont;
         p.setFont(font);
         const QFontMetrics fm(font);
         // A tab's rect: equal widths (a stacked bar's rows equal heights), the last taking what
@@ -1807,9 +1819,37 @@ QStringList Hold::Events() const
     return m_events;
 }
 
+// Plasma's Window title font (kdeglobals [WM] activeFont, KDecoration's title font), else Qt's
+// title font; a tab row from it by i3's render_deco_height (render.c:27-33): the font's height + 4,
+// + 1 when odd. A changed row reaches kwin-i3 through a reconfigure (it asks Stats on each).
+void Hold::loadTitleFont()
+{
+    auto config = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    config->reparseConfiguration();
+    const QString spec = config->group(QStringLiteral("WM")).readEntry("activeFont", QString());
+    QFont font;
+    if (spec.isEmpty() || !font.fromString(spec)) {
+        font = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+    }
+    const int h = QFontMetrics(font).height();
+    const int row = h > 0 ? h + 4 + (h & 1) : 24;
+    const bool changed = row != m_barRow || font != m_titleFont;
+    m_titleFont = font;
+    if (!changed) {
+        return;
+    }
+    m_barRow = row;
+    for (auto &[key, bar] : m_bars) {
+        bar.texture.reset(); // drawn again in the new font
+    }
+    effects->addRepaintFull();
+    QMetaObject::invokeMethod(workspace(), &Workspace::reconfigure, Qt::QueuedConnection);
+}
+
 QVariantMap Hold::Stats() const
 {
     QVariantMap m;
+    m[QStringLiteral("barRow")] = m_barRow;
     m[QStringLiteral("enabled")] = m_enabled;
     m[QStringLiteral("supported")] = supported();
     m[QStringLiteral("open")] = m_open;

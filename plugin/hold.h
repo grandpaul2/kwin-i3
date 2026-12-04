@@ -17,6 +17,7 @@
 #include <KConfigWatcher>
 
 #include <QElapsedTimer>
+#include <QFont>
 #include <QHash>
 #include <QPointer>
 #include <QSet>
@@ -198,6 +199,7 @@ private:
     };
 
     void loadConfig();
+    void loadTitleFont();
     void note(const QString &what);
     void watchWindow(KWin::EffectWindow *w);
     void onAdded(KWin::EffectWindow *w);
@@ -277,6 +279,12 @@ private:
     void releaseAll();
 
     KConfigWatcher::Ptr m_watcher;
+    // The tab titles' font: Plasma's Window title font, and a bar's row from it (i3's
+    // render_deco_height): `barRow` in Stats.
+    KConfigWatcher::Ptr m_globalsWatcher;
+    QTimer m_fontSettle;
+    QFont m_titleFont;
+    int m_barRow = 24;
     bool m_enabled = true;
     int m_timeoutMs = 200;
     int m_frameWidth = 1;

@@ -4094,7 +4094,22 @@ var KI3 = (function () {
     // i3 in its pixel look, only for more than one child; a group of one is its child alone.
     // { bar, rows, members } is the bar's kid: its px come out of the `members` kids after it,
     // which keeps them right when the pair merges into a vertical parent (setSizes).
-    var BAR_ROW = 24;
+    // The effect's (Stats `barRow`): Plasma's Window title font's height + 4, + 1 when odd, i3's
+    // render_deco_height (render.c:27-33). 24 until it answers, and without it. A change waits out
+    // a drag, whose drop geometry reads it live (rowWaiting), then every workspace is laid again.
+    var BAR_ROW = 24,
+        rowWaiting = null;
+    function takeBarRow(row) {
+        if (!(row > 0) || row === BAR_ROW) return;
+        if (drag) {
+            rowWaiting = row;
+            return;
+        }
+        log("BAR row " + BAR_ROW + " -> " + row + " (the window title font)");
+        BAR_ROW = row;
+        rowWaiting = null;
+        scheduleAll();
+    }
     // A con right under a group's bar: climbing, every split's first shown child in a vertical
     // one, any in a horizontal one, up to a group showing more than one child (a group of one
     // has no bar: its child alone).
@@ -9513,6 +9528,7 @@ var KI3 = (function () {
         dragCursor(false);
         drag.timer.stop();
         drag = null;
+        if (rowWaiting) takeBarRow(rowWaiting);
         log(tag + why);
     }
     function pollDrag() {
@@ -11976,6 +11992,7 @@ var KI3 = (function () {
                 answered = true;
                 if (n === effectAsk) {
                     frameMisses = 0;
+                    if (m) takeBarRow(Number(m.barRow)); // before the frame and the load's rebuild
                     effectSeen = !!m;
                     if (!m || m.focused !== focusTold) focusTold = null; // a reloaded effect: tell it again
                     // The frame first, so the windows adopted below see it.

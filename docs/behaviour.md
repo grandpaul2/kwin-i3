@@ -483,7 +483,14 @@ can hold:
 - one-child splits collapse; a split inside one of the same direction merges into it, shares
   multiplied through;
 - a **tabbed or stacked** container is a vertical pair: an empty bar tile, then the tiles of the
-  child it shows (its focused one). The bar is 24 px for tabbed and 24 px a child for stacked,
+  child it shows (its focused one). The bar is one row for tabbed and one row a child for stacked,
+  a row being i3's `render_deco_height` (`render.c:27-33`) of Plasma's **Window title** font
+  (`kdeglobals [WM] activeFont`, else Qt's title font): its height + 4, + 1 when odd, the tab
+  titles drawn in it (≠ i3's one `font` for titles and bar: Plasma's title font, the look, reason
+  (b); the height Qt's `QFontMetrics`, where i3 measures an empty pango layout,
+  `libi3/font.c:60-69`, a pixel apart at most, reason (a); a font change re-lays every group at
+  once, after a drag under way, where i3 reads `font` at a reload, Plasma's settings applying at
+  once; told by the effect in `Stats`, 24 px until it answers and without it),
   taken out of the group's own share, so the pair stays right when it merges into a vertical
   parent. It is drawn that tall whatever the gaps, flush on the shown child's ring and in line
   with its neighbours' rings: KWin pads the bar tile as any tile, and the bar is drawn across
@@ -946,6 +953,9 @@ One that should change becomes an `OPEN.md` or `LATER.md` item.
 - **Keep Above is kwin-i3's on its windows**: a user's own Keep Above is cleared when the window is
   tiled, and unticking it on a floating window doesn't stick (won't-fix, i3 has no such flag;
   `LATER.md` item 27).
+- **A title font changed while kwin-i3 wasn't loaded**: a reload that rebuilds a workspace from
+  KWin's tiles (P3: its windows changed meanwhile) counts a stacked group's rows by the row in
+  force now, so it can come back tabbed; a wrong layout, never a lost window.
 - **Release after a failed load**: a hidden scratchpad window the model never held stays hidden
   (the model is the only record of what kwin-i3 hid); the task manager restores it.
 - **Release leaves the effect's floating marks**: after a release and a reload, the windows that
