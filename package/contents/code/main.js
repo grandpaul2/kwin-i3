@@ -5973,9 +5973,24 @@ var KI3 = (function () {
     // With the effect drawing, the drag was an outline and the helper placed the windows once at
     // the release (§9 F1b): their places are asked from it, since a client may not have committed
     // a resize yet; the outline is cleared once the pass has laid them out.
+    // A floated container's mouse move under way (the helper's "Floated Moving", from its first
+    // motion, to "Floated Moved"): pointerMoved moves no focus, as i3's drag_pointer grabs the
+    // pointer (drag.c:176-197). Cleared once the container is placed, and in any case a second
+    // after the drop, should the helper's answer never come.
+    var floatDragging = false;
+    function floatedMoving() {
+        floatDragging = true;
+    }
     function floatedMoved() {
+        later(1000, function () {
+            floatDragging = false;
+        });
         if (!frameOn) {
-            floatedMovedTo(null);
+            try {
+                floatedMovedTo(null);
+            } finally {
+                floatDragging = false;
+            }
             return;
         }
         callDBus(
@@ -5985,17 +6000,21 @@ var KI3 = (function () {
             "GroupPlaced",
             guard("floated moved", function (s) {
                 var f = String(s || "").split(" ");
-                floatedMovedTo(
-                    f.length >= 5
-                        ? {
-                              x: Number(f[0]),
-                              y: Number(f[1]),
-                              width: Number(f[2]),
-                              height: Number(f[3]),
-                              key: f[4],
-                          }
-                        : null
-                );
+                try {
+                    floatedMovedTo(
+                        f.length >= 5
+                            ? {
+                                  x: Number(f[0]),
+                                  y: Number(f[1]),
+                                  width: Number(f[2]),
+                                  height: Number(f[3]),
+                                  key: f[4],
+                              }
+                            : null
+                    );
+                } finally {
+                    floatDragging = false;
+                }
                 later(150, function () {
                     callDBus(
                         "org.kde.KWin",
@@ -9980,6 +9999,16 @@ var KI3 = (function () {
             )
                 return;
         }
+        // A floating window or container being moved or resized by the mouse (or from the
+        // keyboard, Alt+F3): no focus from the pointer until it ends, as i3's drag_pointer grabs
+        // the pointer (drag.c:176-197). Asked here, right before a focus change, not per motion.
+        if (
+            floatDragging ||
+            workspace.windowList().some(function (x) {
+                return x.move || x.resize;
+            })
+        )
+            return;
         var under = windowUnder(p.x, p.y);
         if (under && wins[id(under)]) return; // KWin's focus follows mouse takes it (B1)
         var ws = shownWs(s);
@@ -10970,6 +10999,7 @@ var KI3 = (function () {
     function release() {
         if (released) return;
         released = true;
+        floatDragging = false;
         try {
             tellDrag(false);
         } catch (e) {
@@ -11821,6 +11851,12 @@ var KI3 = (function () {
             "kwin-i3: tiling resize (run by the mouse, no key)",
             "",
             guard("Tiling Resize", startResize)
+        );
+        registerShortcut(
+            "kwin-i3 Floated Moving",
+            "kwin-i3: a floated container is being moved (run by the mouse, no key)",
+            "",
+            guard("Floated Moving", floatedMoving)
         );
         registerShortcut(
             "kwin-i3 Floated Moved",

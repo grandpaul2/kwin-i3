@@ -637,6 +637,7 @@ bool TilingDrag::pressGroup(Window *window, PointerButtonEvent *event, bool resi
     m_groupLeft = event->position.x() < all.center().x();
     m_groupTop = event->position.y() < all.center().y();
     m_groupActive = true;
+    m_groupMovingTold = false;
     tellGroupCursor(true);
     m_taken |= event->button;
     m_button = event->button;
@@ -671,6 +672,18 @@ void TilingDrag::tellGroupCursor(bool on)
 // into the resized whole (kwin-i3 lays the tree out exactly at the release).
 void TilingDrag::groupMotion(const QPointF &pos)
 {
+    // The script holds the pointer's focus off from the first motion to the drop ("Floated
+    // Moved"), as i3's drag_pointer grabs the pointer (drag.c:176-197). A press that never moves
+    // sends nothing.
+    if (!m_groupMovingTold) {
+        m_groupMovingTold = true;
+        auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"),
+                                                  QStringLiteral("/component/kwin"),
+                                                  QStringLiteral("org.kde.kglobalaccel.Component"),
+                                                  QStringLiteral("invokeShortcut"));
+        msg << QStringLiteral("kwin-i3 Floated Moving");
+        QDBusConnection::sessionBus().asyncCall(msg);
+    }
     tellGroupCursor(true);
     const QPointF d = pos - m_groupPress;
     QRectF to = m_groupUnion;

@@ -305,6 +305,7 @@ private:
     QSet<QString> m_floating; // kwin-i3's floating windows, by internal id (SetFloating)
     QHash<QString, QString> m_floated; // SetFloated: internal id -> "group" or "group top"
     bool m_groupActive = false;
+    bool m_groupMovingTold = false; // "Floated Moving" sent for this group move
     bool m_groupResize = false;
     bool m_groupLeft = false, m_groupTop = false; // the corner a resize moves
     QList<QPointer<KWin::Window>> m_group;
