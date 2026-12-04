@@ -83,13 +83,6 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 `sizeLimit` apply them, X11 only).
 
 
-**131. The model's smaller departures found by the sweep** (2026-12-03), each a spec of its own or
-a row saying why: (e) during a mouse move of a floating window or container, focus
-follows mouse still moves the focus as the pointer crosses outputs (`pointerMoved` guards only
-the tiling drag), where i3's drag grabs the pointer (`drag_pointer`) and no crossing reaches
-`check_crossing_screen_boundary`; a dropped container keeps its own focus all the same (F1a).
-Next: (e)'s spec.
-
 **132. The widget's words and an old setting** (2026-12-03, foundation sweep). (a) The widget
 still reads the old "Numbers only" (`numbersOnly`: `main.xml`, `main.qml`, `configGeneral.qml`,
 the note after Q12), against `plan.md`'s "no migration": drop all four. (b) Its tooltips and
