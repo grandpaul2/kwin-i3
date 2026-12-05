@@ -57,7 +57,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
      conclusions, asked what is wrong, what breaks, the smallest version, and where the change
      differs from the i3 source it cites without a reason. Its report in a file.
   3. **The maintainer's go**: they hear the review's verdict and the adjusted plan; their go on
-     the spec is the go to build. **An answer is not a go**: answering a question builds nothing.
+     the spec is the go to build all it lists (its foundation edits, probes and tests); a fresh
+     go only for what it doesn't list or a review changed after. **An answer is not a go**: answering a question builds nothing.
   4. **Build** to the spec in a worktree; **test** as `docs/testing.md` says; **live** with the go
      ("Safety").
 

@@ -28,7 +28,7 @@ change; the reload of a desktop is its owner's go.
 5. **No new test without the go, and only with a strong case**: the suite grows by decision, not
    because a test can be written. A new test is any new scenario, check, unit test, fault, probe or test tool. Before writing
    one, say in a few lines what catastrophic breakage of a live desktop it guards against that its
-   user wouldn't see, and what it costs to run; write it only after the go. "It would be good to cover", "the procedure has a gap" or "a
+   user wouldn't see, and what it costs to run; write it only after the go (a go on a spec that lists it counts). "It would be good to cover", "the procedure has a gap" or "a
    change should have a test" are not reasons. Updating an existing check that a decided change
    makes wrong is not a new test.
 
