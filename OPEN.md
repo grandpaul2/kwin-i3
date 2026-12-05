@@ -41,7 +41,11 @@ by step, from `git clone` to the banner's Review…; and with the plugins not bu
 banners and the Keys tab's greyed override then say. With it, one wording to settle:
 `tools/install.sh`'s closing lines say the page's banner "names any Plasma setting kwin-i3
 needs", where the README's Install step 4 has the banner for per-screen workspaces only and the
-animations row optional; the two to say the same.
+animations row optional; the two to say the same. And the workspace widget placed by the install
+instead of by hand (README): Plasma's scripting adds it at a panel's end (`panel.addWidget`, as
+`tools/video/stage.sh`); its place, i3bar's (workspace buttons first, at the left), by the
+panel's applet order, the `AppletOrder` key read in the installed Plasma's source first; asked
+and given back as the install's Plasma rows are.
 
 **91. The first training video** (2026-11-05). Built: `tools/video/` (`README.md` there), which
 records a script inside the test KWin with Plasma, real apps and real input, and composes the mp4
