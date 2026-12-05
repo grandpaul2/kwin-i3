@@ -110,8 +110,3 @@ install's Plasma rows for the style and panel); (b) presets offered at install (
 rounded corners, gaps) and an i3 purist one (the i3bar look, no gaps, square corners), each
 named, asked and given back as the install's Plasma rows are. Ties in with item 134 (which layer
 each setting belongs to).
-
-**138. A capture: "window opened in tabbed view"** (2026-12-04, kept:
-`~/.local/state/kwin-i3/captures/2026-12-04_003304.971/`). Taken during the session's tab-row and
-font work; not yet read. Next: `tools/capture-read` on it, then the diagnosis (i3 first: where a
-new window opens in a tabbed container, `manage.c`, `tree_open_con`).
