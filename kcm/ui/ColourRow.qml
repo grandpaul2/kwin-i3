@@ -5,7 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.kquickcontrols as KQC
 
-// A frame colour's row: a bar, then a Default button, together as wide as Appearance's dropdowns.
+// A colour's row (the frame's, the bar's): a bar, then a Default button, together as wide as Appearance's dropdowns.
 // The button greys out at the default (disabled, not hidden: docs/style-settings-page.md, "Layout").
 RowLayout {
     property string settingName
@@ -13,7 +13,8 @@ RowLayout {
     property string name                  // the bar's accessible name
     property color shown: kcm.settings[settingName]
     readonly property string defaultValue: kcm.settings["default" + settingName[0].toUpperCase() + settingName.slice(1) + "Value"]
-    readonly property bool applies: kcm.frameAvailable && (kcm.settings.tiledLook === "frame" || kcm.settings.frameOnFloating)
+    // The frame's colours by default; another row says its own.
+    property bool applies: kcm.frameAvailable && (kcm.settings.tiledLook === "frame" || kcm.settings.frameOnFloating)
     Kirigami.FormData.buddyFor: bar
     spacing: Kirigami.Units.smallSpacing
     KQC.ColorButton {

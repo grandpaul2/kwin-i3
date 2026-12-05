@@ -15,6 +15,7 @@
 #include <KQuickManagedConfigModule>
 #include <KService>
 #include <KSharedConfig>
+#include <QColor>
 #include <QFont>
 #include <QFontDatabase>
 #include <QFontDialog>
@@ -31,6 +32,8 @@
 #include <QRegularExpression>
 #include <QTimer>
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 // The tabs, in main.qml's order. Defaults resets the tab shown: what is Plasma's back to Plasma,
@@ -87,7 +90,9 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("hideEdgeBorders"),
                 QStringLiteral("roundedCorners"),
                 QStringLiteral("frameOnFloating"),
-                QStringLiteral("titleFont")};
+                QStringLiteral("titleFont"),
+                QStringLiteral("barColour"),
+                QStringLiteral("barCustomColour")};
     case KeysTab:
         return {QStringLiteral("endSession"), QStringLiteral("keysOverride")};
     }
@@ -243,6 +248,9 @@ public:
         const bool settings = m_settings->isSaveNeeded();
         m_settings->save();
         m_keys->save();
+        // Only while the i3bar look is wanted: one being turned off needs no redraw.
+        if (m_setup->wants(QStringLiteral("panel")))
+            m_setup->drawBar(m_settings->barColour(), m_settings->barCustomColour());
         m_setup->save();
         m_setup->load();
         m_names->save();
@@ -285,6 +293,26 @@ public:
         // KWin answers reconfigure at once but starts scripts on its next event loop turn and
         // says nothing when it has; the page shows the state again a moment later.
         QTimer::singleShot(1000, this, &KWinI3Kcm::refresh);
+    }
+
+    // Whether the colour scheme's text reads on a bar colour (#rrggbb): WCAG's contrast ratio of
+    // 4.5:1 or more. Plasma's panels draw their text in the Window set's (kdeglobals; the
+    // kwin-i3 style's own colours leave it to the scheme), so the bar's colour must suit it.
+    Q_INVOKABLE bool readsOnBar(const QString &bar) const
+    {
+        const QStringList rgb = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))
+                                    ->group(QStringLiteral("Colors:Window"))
+                                    .readEntry("ForegroundNormal", QStringLiteral("35,38,41")) // KColorScheme's own default
+                                    .split(QLatin1Char(','));
+        const QColor text = rgb.size() == 3 ? QColor(rgb[0].toInt(), rgb[1].toInt(), rgb[2].toInt()) : QColor(35, 38, 41);
+        const auto luminance = [](const QColor &c) {
+            const auto lin = [](double v) {
+                return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF());
+        };
+        const double a = luminance(text), b = luminance(QColor(bar));
+        return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05) >= 4.5;
     }
 
     // The group titles' font (titleFont): a Qt font string, its font and its name for the page;

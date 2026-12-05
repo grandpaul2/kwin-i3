@@ -4,6 +4,9 @@
 # where it wasn't set) only where Plasma still has what kwin-i3 wrote; one changed since keeps the
 # change, its old value printed. Then KWin re-reads its settings.
 #   restore
+# And make install's redraw of the bar (docs/behaviour.md H1a): `kpackagetool6 -u` puts back the
+# shipped black panel SVG, so the bar colour the settings page drew is written again.
+#   bar
 # The save: $XDG_STATE_HOME/kwin-i3/plasma-settings.json (~/.local/state). A record whose file is
 # "plasmashell" is a panel's setting (group "Panel <id>", key height or floating) or a kwin-i3
 # widget's on a panel (group "Panel <id> Applet <id>", key style), read and written through
@@ -174,5 +177,127 @@ def restore():
     )
 
 
+def read(file, group, key, default=""):
+    out = subprocess.run(
+        [
+            "kreadconfig6",
+            "--file",
+            file,
+            "--group",
+            group,
+            "--key",
+            key,
+            "--default",
+            default,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    return out.rstrip("\n")
+
+
+# The page's text exactly (kcm/setup.cpp barSvg), so a page that finds the same file does nothing.
+BAR_HEAD = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<!-- i3bar's bar (i3 4.24 i3bar/src/xcb.c:458, :2130): one fill, no borders, margins, mask or shadow,"
+    " so square and flush. The settings page's Bar colour rewrites the installed copy. -->\n"
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">\n'
+)
+BAR_SCHEME = (
+    '  <style type="text/css" id="current-color-scheme">.ColorScheme-Background{color:#232629;}</style>\n'
+    '  <rect id="center" x="0" y="0" width="16" height="16" class="ColorScheme-Background" style="fill:currentColor"/>\n'
+)
+
+
+def bar_svg(choice, custom):
+    if choice == "scheme":
+        body = BAR_SCHEME
+    else:
+        colour = (
+            custom.lower()
+            if choice == "custom" and re.fullmatch(r"#[0-9A-Fa-f]{6}", custom)
+            else "#000000"
+        )
+        body = f'  <rect id="center" x="0" y="0" width="16" height="16" fill="{colour}"/>\n'
+    return BAR_HEAD + body + "</svg>\n"
+
+
+def reads_on_black():
+    """The colour scheme's Window text against #000000, WCAG's 4.5:1 (as the page's readsOnBar)."""
+    rgb = read("kdeglobals", "Colors:Window", "ForegroundNormal", "35,38,41").split(",")
+    try:
+        r, g, b = (int(v) / 255 for v in rgb)
+    except ValueError:
+        r, g, b = 35 / 255, 38 / 255, 41 / 255
+    lin = lambda v: v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    return (lum + 0.05) / 0.05 >= 4.5
+
+
+def bar():
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    path = Path(data, "plasma/desktoptheme/kwin-i3/widgets/panel-background.svg")
+    if not path.is_file():
+        return
+    group = "Script-kwin-i3"
+    choice = read("kwinrc", group, "barColour")
+    in_use = read("plasmarc", "Theme", "name") == "kwin-i3"
+    # Once, for a user who had the i3bar look before the bar had a colour of its own: their shell
+    # was Breeze Dark, now their colour scheme; a light one's text wouldn't read on black.
+    if not choice and in_use and not reads_on_black():
+        subprocess.run(
+            [
+                "kwriteconfig6",
+                "--file",
+                "kwinrc",
+                "--group",
+                group,
+                "--key",
+                "barColour",
+                "scheme",
+            ],
+            check=True,
+        )
+        choice = "scheme"
+        print(
+            "install: the panels' colour set to the colour scheme's: its text wouldn't read on i3bar's black (settings page, Appearance, Bar colour)"
+        )
+    want = bar_svg(choice or "i3", read("kwinrc", group, "barCustomColour", "#000000"))
+    if path.read_text() == want:
+        return
+    path.write_text(want)
+    # A style in use isn't reloaded for a changed file: to Breeze and back, as the page does, a
+    # call answered on plasmashell's main thread between the two, so it handles the first first.
+    if in_use:
+        theme = [
+            "kwriteconfig6",
+            "--file",
+            "plasmarc",
+            "--group",
+            "Theme",
+            "--key",
+            "name",
+            "--notify",
+        ]
+        subprocess.run(theme + ["default"], check=False)
+        subprocess.run(
+            [
+                "busctl",
+                "--user",
+                "call",
+                "org.kde.plasmashell",
+                "/PlasmaShell",
+                "org.kde.PlasmaShell",
+                "evaluateScript",
+                "s",
+                "",
+            ],
+            capture_output=True,
+            check=False,
+        )
+        subprocess.run(theme + ["kwin-i3"], check=False)
+
+
 if __name__ == "__main__":
-    {"restore": restore}[sys.argv[1] if len(sys.argv) > 1 else ""]()
+    {"restore": restore, "bar": bar}[sys.argv[1] if len(sys.argv) > 1 else ""]()

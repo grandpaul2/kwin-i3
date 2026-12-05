@@ -175,6 +175,16 @@ var Settings = (function () {
         // its keys (the helper's key filter, plugin/keyoverride.h); off, Plasma's, as kglobalaccel
         // decides alone.
         keysOverride: { type: "bool", def: "true" },
+        // i3bar's bar { colors { background } } for Plasma's panels: read by the settings page
+        // only, which draws it into the Plasma Style "Panels look like i3bar" sets (behaviour.md
+        // H1a); here as every key of the group is. i3: i3bar's default #000000; scheme: the colour
+        // scheme's; custom: barCustomColour.
+        barColour: {
+            type: "choice",
+            def: "i3",
+            choices: ["i3", "scheme", "custom"],
+        },
+        barCustomColour: { type: "colour", def: "#000000" },
     };
     var values = {};
 

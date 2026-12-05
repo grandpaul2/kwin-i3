@@ -1,140 +1,34 @@
-[ColorEffects:Disabled]
-Color=56,56,56
-ColorAmount=0
-ColorEffect=0
-ContrastAmount=0.65
-ContrastEffect=1
-IntensityAmount=0.1
-IntensityEffect=2
-
-[ColorEffects:Inactive]
-ChangeSelectionColor=true
-Color=112,111,110
-ColorAmount=0.025
-ColorEffect=2
-ContrastAmount=0.1
-ContrastEffect=2
-Enable=false
-IntensityAmount=0
-IntensityEffect=0
+# i3's focused colours over the colour scheme (docs/behaviour.md H7a): a selection's fill
+# #285577 and the focus decoration #4c7899 (i3bar/src/xcb.c:470-471). Only these keys: libplasma
+# opens this file with kdeglobals blended in (KConfig::FullConfig), so every other key is the
+# user's colour scheme, followed live. No [Group][Inactive] subgroup: KColorScheme reads one
+# alone, with built-in defaults for the rest (kcolorscheme.cpp:344-356).
 
 [Colors:Button]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=30,87,116
-BackgroundNormal=41,44,48
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:Complementary]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=30,87,116
-BackgroundNormal=32,35,38
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:Header]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=32,35,38
-BackgroundNormal=41,44,48
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
-
-[Colors:Header][Inactive]
-DecorationFocus=76,120,153
-DecorationHover=76,120,153
-BackgroundAlternate=41,44,48
-BackgroundNormal=32,35,38
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:Selection]
 BackgroundNormal=40,85,119
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=30,87,116
-ForegroundActive=252,252,252
-ForegroundInactive=161,169,177
-ForegroundLink=253,188,75
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:Tooltip]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=32,35,38
-BackgroundNormal=41,44,48
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:View]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=29,31,34
-BackgroundNormal=20,22,24
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
 
 [Colors:Window]
 DecorationFocus=76,120,153
 DecorationHover=76,120,153
-BackgroundAlternate=41,44,48
-BackgroundNormal=32,35,38
-ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
-ForegroundNegative=218,68,83
-ForegroundNeutral=246,116,0
-ForegroundNormal=252,252,252
-ForegroundPositive=39,174,96
-ForegroundVisited=155,89,182
-
-[General]
-ColorScheme=Breeze Dark
-Name=Breeze Dark
-shadeSortColumn=true
-
-[KDE]
-contrast=4
-
-[WM]
-activeBackground=39,44,49
-activeBlend=252,252,252
-activeForeground=252,252,252
-inactiveBackground=32,36,40
-inactiveBlend=161,169,177
-inactiveForeground=161,169,177

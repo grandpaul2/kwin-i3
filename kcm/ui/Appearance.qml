@@ -1,7 +1,8 @@
 // The Appearance tab: how tiling windows look (tiledLook), the frame's width and colours, hiding it at
 // the edges (hideEdgeBorders), rounded corners, and the frame on floating windows, all drawn by
 // kwini3hold and greyed without it; then i3bar's look for Plasma's panels (kcm/setup.cpp), which
-// is Plasma's own and needs no plugin; the group title font (i3's font) before it.
+// is Plasma's own and needs no plugin, with the bar's colour; the group title font (i3's font)
+// before it.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -227,6 +228,44 @@ KCM.SimpleKCM {
                 id: panelBox
                 row: "panel"
             }
+        }
+        // i3bar's bar { colors { background } } for the panels the row above styles (§11 H1a):
+        // i3's black, the colour scheme's, or a colour of the user's; greyed while the row is off.
+        RowLayout {
+            Kirigami.FormData.label: i18nc("@label:listbox", "Bar colour:")
+            Kirigami.FormData.buddyFor: barColourBox
+            spacing: Kirigami.Units.smallSpacing
+            ChoiceBox {
+                id: barColourBox
+                columnWidth: root.frameColumn
+                settingName: "barColour"
+                applies: kcm.setup.wanted.panel === true
+                model: [
+                    {
+                        text: i18nc("@item:inlistbox the bar's colour", "i3 (black)"),
+                        value: "i3"
+                    },
+                    {
+                        text: i18nc("@item:inlistbox the bar's colour", "Colour scheme's"),
+                        value: "scheme"
+                    },
+                    {
+                        text: i18nc("@item:inlistbox the bar's colour", "Custom colour"),
+                        value: "custom"
+                    },
+                ]
+            }
+            Help {
+                topic: i18nc("@item help topic", "the bar's colour")
+                toolTipText: i18nc("@info:tooltip", "The colour of the panels while they look like i3bar. Their text and icons stay the colour scheme's, as Plasma has no text colour for a panel alone. i3: bar { colors { background } }")
+            }
+        }
+        ColourRow {
+            columnWidth: root.frameColumn
+            Kirigami.FormData.label: i18nc("@label", "Custom colour:")
+            settingName: "barCustomColour"
+            name: i18nc("@action:button", "Custom bar colour")
+            applies: kcm.setup.wanted.panel === true && root.settings.barColour === "custom"
         }
     }
 }

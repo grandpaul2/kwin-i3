@@ -39,6 +39,14 @@ public:
     // (Apply gives back what Plasma had before); as it is otherwise.
     void givePlasmaBack(const QString &only);
     bool isPlasmaBack(const QString &only) const;
+    // The bar's colour into the installed style's panel SVG, before save(), so a tick that turns
+    // the style on loads it drawn; a style already in use is reloaded. A failure is the page's
+    // error, with save()'s.
+    void drawBar(const QString &choice, const QString &custom);
+    bool wants(const QString &id) const
+    {
+        return m_wanted.value(id).toBool();
+    }
     bool isSaveNeeded() const
     {
         return m_wanted != m_initial;
@@ -73,11 +81,13 @@ private:
     void giveBackRow(const Row &r);
     void reconfigure() const;
     void setPanels();
+    QString barWrite(const QString &choice, const QString &custom);
 
     QList<Row> m_defs;
     QVariantList m_rows;
     bool m_needed = false;
     QVariantMap m_wanted, m_initial;
     QString m_error;
+    QString m_barFailed;
     int m_panelRow = -1; // the Panel row's index in m_defs
 };

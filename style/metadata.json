@@ -3,7 +3,7 @@
     "KPlugin": {
         "Id": "kwin-i3",
         "Name": "kwin-i3 (i3bar)",
-        "Description": "Breeze Dark with i3bar's panel (flat black, square, no shadow) and i3's focused colours",
+        "Description": "i3bar's panel (flat, square, no shadow) and i3's focused colours, over the colour scheme",
         "Category": "",
         "EnabledByDefault": true,
         "License": "GPL-2.0-or-later",

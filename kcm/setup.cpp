@@ -287,7 +287,8 @@ SetupModel::SetupModel(QObject *parent)
     // bar `position` is the user's; a vertical one is left as it is (i3bar has none).
     Row panel{QStringLiteral("panel"),
               i18nc("@option:check", "Panels look like i3bar"),
-              i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": Breeze Dark with a flat black panel, square and without a shadow. Each horizontal panel is "
+              i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": a flat panel in the bar colour below, square and without a shadow, over the colour scheme. Each "
+                   "horizontal panel is "
                    "set to 24 px and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels grow with the panel's "
                    "height, set in its Edit Mode, not with Plasma's font size, unless the widget has a custom font. Plasma's settings: "
                    "Colors & Themes, Plasma Style; a "
@@ -497,6 +498,8 @@ void SetupModel::save()
     // The panels as they are at Apply, not at load: one added or removed since is followed.
     setPanels();
     QStringList failed;
+    if (!m_barFailed.isEmpty())
+        failed << m_barFailed;
     for (const Row &r : m_defs) {
         if (!m_wanted.contains(r.id) || m_wanted.value(r.id) == m_initial.value(r.id))
             continue;
@@ -535,6 +538,84 @@ void SetupModel::reconfigure() const
 {
     QDBusConnection::sessionBus().call(
         QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reconfigure")));
+}
+
+// The bar's colour (barColour, barCustomColour; docs/behaviour.md H1, H1a), drawn into the
+// installed Plasma Style's panel SVG: i3bar's bar { colors { background } } (i3bar/src/xcb.c:458,
+// :2130). tools/install.sh writes the same text after `kpackagetool6 -u` puts back the shipped one.
+// "scheme": the colour scheme's Window background, which KSvg fills in only inside a <style
+// id="current-color-scheme"> element (ksvg svg.cpp:108-130).
+static QString barSvg(const QString &choice, const QString &custom)
+{
+    static const QRegularExpression hex(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
+    const QString head = QStringLiteral(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        "<!-- i3bar's bar (i3 4.24 i3bar/src/xcb.c:458, :2130): one fill, no borders, margins, mask or shadow, so square and flush. The settings page's Bar "
+        "colour rewrites the installed copy. -->\n"
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n");
+    QString body;
+    if (choice == QLatin1String("scheme"))
+        body = QStringLiteral(
+            "  <style type=\"text/css\" id=\"current-color-scheme\">.ColorScheme-Background{color:#232629;}</style>\n"
+            "  <rect id=\"center\" x=\"0\" y=\"0\" width=\"16\" height=\"16\" class=\"ColorScheme-Background\" style=\"fill:currentColor\"/>\n");
+    else
+        body = QStringLiteral("  <rect id=\"center\" x=\"0\" y=\"0\" width=\"16\" height=\"16\" fill=\"%1\"/>\n")
+                   .arg(choice == QLatin1String("custom") && hex.match(custom).hasMatch() ? custom.toLower() : QStringLiteral("#000000"));
+    return head + body + QStringLiteral("</svg>\n");
+}
+
+// The user's own copy of the style (kpackagetool6 installs there): a system-wide one isn't ours to
+// write. Empty where there is none.
+static QString barSvgPath()
+{
+    const QString path =
+        QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("plasma/desktoptheme/kwin-i3/widgets/panel-background.svg"));
+    return path.startsWith(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/')) ? path : QString();
+}
+
+static bool styleInUse()
+{
+    auto config = KSharedConfig::openConfig(QStringLiteral("plasmarc"));
+    config->reparseConfiguration();
+    return config->group(QStringLiteral("Theme")).readEntry("name", QString()) == QLatin1String("kwin-i3");
+}
+
+void SetupModel::drawBar(const QString &choice, const QString &custom)
+{
+    // Each Apply says what failed anew; save() adds its rows' to this.
+    m_barFailed = barWrite(choice, custom);
+    m_error = m_barFailed.isEmpty() ? QString() : i18n("These could not be changed: %1.", m_barFailed);
+    Q_EMIT changed();
+}
+
+// Returns what failed, else empty.
+QString SetupModel::barWrite(const QString &choice, const QString &custom)
+{
+    const QString path = barSvgPath();
+    if (path.isEmpty())
+        return QString();
+    const QByteArray want = barSvg(choice, custom).toUtf8();
+    QFile now(path);
+    if (now.open(QIODevice::ReadOnly) && now.readAll() == want)
+        return QString();
+    now.close();
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly) || out.write(want) != want.size() || !out.commit())
+        return i18nc("@info the reason a change failed", "the bar's colour (%1 couldn't be written)", path);
+    // A style in use isn't reloaded for a changed file (libplasma watches plasmarc only:
+    // theme_p.cpp:120-123), and setting the name it has does nothing (:362-364): so the name
+    // goes to Breeze and back. Each write is its own notification, handled on plasmashell's main
+    // thread in the order it came; a call answered there (a script, as the panel rows use) returns
+    // only after the first, so plasmashell never reads kwin-i3 twice.
+    if (styleInUse()) {
+        KConfigGroup theme(KSharedConfig::openConfig(QStringLiteral("plasmarc")), QStringLiteral("Theme"));
+        theme.writeEntry("name", QStringLiteral("default"), KConfig::Notify);
+        theme.sync();
+        panelScript(QString());
+        theme.writeEntry("name", QStringLiteral("kwin-i3"), KConfig::Notify);
+        theme.sync();
+    }
+    return QString();
 }
 
 // kwin-i3's value for one row; returns what failed.

@@ -61,6 +61,16 @@ KCM.AbstractKCM {
                 onTriggered: tabs.currentIndex = 2   // Workspaces
             }
         }
+        // The i3bar look in a colour the colour scheme's text won't read on (§11 H6): Plasma's
+        // panels take their text from the scheme, so a black bar under a light one is dark on
+        // dark. Said while it is pending too, before Apply makes it.
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            position: Kirigami.InlineMessage.Position.Header
+            type: Kirigami.MessageType.Warning
+            visible: kcm.setup.wanted.panel === true && root.settings.barColour !== "scheme" && !kcm.readsOnBar(root.settings.barColour === "custom" ? root.settings.barCustomColour : "#000000")
+            text: i18nc("@info", "The colour scheme's text won't read on this bar colour: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.")
+        }
         // A Plasma setting that couldn't be changed on Apply.
         Kirigami.InlineMessage {
             Layout.fillWidth: true
