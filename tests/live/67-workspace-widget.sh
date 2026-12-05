@@ -22,6 +22,7 @@ check "b | c on 3 (Virtual-0), d on 4 (Virtual-1), a on 1" eval 'wait_tree 3 "H[
 # The widget's window tiled alone on workspace 5, on Virtual-1: a fixed place (1281,1 1278x718).
 key "Focus Right"
 key "Workspace 5"
+w0=$(mark)
 QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="qml.debug=true" plasmawindowed net.local.kwini3.workspaces >"$KI3_TMP/pw.log" 2>&1 &
 check "the widget tiles on workspace 5" poll eval '[[ "$(tree 5)" == "H[kwin-i3_Workspaces"* ]]'
 check "the widget reports" poll eval '[ -n "$(spaces)" ]'
@@ -34,10 +35,12 @@ frame() { grep -o 'kwin-i3 workspaces frame: .*' "$KI3_TMP/pw.log" | tail -1 | c
 check "the theme's task frame has side margins; no lead off a panel" poll eval 'read -r l r t b lead <<<"$(frame)"; (( l + r > 0 )) && [[ $lead == 0 ]]' || echo "    $(frame)"
 # A click on 1's thumbnail, the first: Meta+1.
 wg() { kjs 'workspace.windowList().forEach(function (w) { if (w.resourceClass.indexOf("plasmawindowed") >= 0) { var c = w.clientGeometry; log(Math.round(c.x) + " " + Math.round(c.y) + " " + Math.round(c.height)); } });'; }
-# Read only once it is back in its tile on Virtual-1: on KWin 6.8 the window resizes itself to its
-# whole row of thumbnails once, just after it tiles, until kwin-i3 puts it back (82's refit).
-# The read that found it in its tile is the one the click aims by: a second read could catch the
-# window mid-resize again.
+# Read only once it is back in its tile on Virtual-1: the window resizes itself to its whole row
+# of thumbnails once, just after it tiles (KWin 6.7 and 6.8 alike), until kwin-i3 puts it back
+# (82's refit). So the refit is waited for first: a read before the resize finds it in its tile
+# too, and the click then lands on the wide window. The read that found it in its tile is the one
+# the click aims by: a second read could catch the window mid-resize again.
+wait_log '^.{9}REFIT kwin-i3 Workspaces: resized itself' "$w0"
 intile() {
     read -r cx cy ch <<<"$(wg)"
     ((cx >= 1280))
