@@ -53,7 +53,7 @@ if [[ -f $watched ]]; then
     fi
 fi
 "$here/tools/kcm-install.sh"
-# The i3bar look's Plasma Style (style/): installed unused; the settings page's Frame tab picks it.
+# The i3bar look's Plasma Style (style/): installed unused; the settings page's Appearance tab picks it.
 if kpackagetool6 -t Plasma/Theme -u "$here/style" >/dev/null 2>&1 || kpackagetool6 -t Plasma/Theme -i "$here/style" >/dev/null 2>&1; then
     echo "install: the Plasma Style kwin-i3 (i3bar), for the settings page's Panel row"
 else

@@ -1,4 +1,4 @@
-// The Frame tab: how tiling windows look (tiledLook), the frame's width and colours, hiding it at
+// The Appearance tab: how tiling windows look (tiledLook), the frame's width and colours, hiding it at
 // the edges (hideEdgeBorders), rounded corners, and the frame on floating windows, all drawn by
 // kwini3hold and greyed without it; then i3bar's look for Plasma's panels (kcm/setup.cpp), which
 // is Plasma's own and needs no plugin; the group title font (i3's font) before it.
@@ -10,7 +10,7 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     id: root
-    title: i18nc("@title", "Frame")
+    title: i18nc("@title", "Appearance")
     readonly property var settings: kcm.settings
     readonly property real frameColumn: Math.max(tiledLook.implicitWidth, hideEdgesBox.implicitWidth)
     // The frame's width and colours apply wherever a frame is drawn.

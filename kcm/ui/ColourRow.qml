@@ -5,7 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.kquickcontrols as KQC
 
-// A frame colour's row: a bar, then a Default button, together as wide as Frame's dropdowns.
+// A frame colour's row: a bar, then a Default button, together as wide as Appearance's dropdowns.
 // The button greys out at the default (disabled, not hidden: docs/style-settings-page.md, "Layout").
 RowLayout {
     property string settingName

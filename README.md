@@ -156,7 +156,7 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    every monitor; the page says so in a banner, with **Review…**); and, optional, window
    animations set to None, on the **Window Rules** tab (opening and closing, maximizing,
    minimizing, full screen and desktop switching; i3 has none; the animation speed stays as it
-   is); and, optional, the panels' i3bar look, on the **Frame** tab ("Optional: the i3bar look",
+   is); and, optional, the panels' i3bar look, on the **Appearance** tab ("Optional: the i3bar look",
    below). These are **Plasma's settings, not kwin-i3's**: tick each one you want, then **Apply**,
    the same as changing them in System Settings. kwin-i3 keeps
    what each was: untick it and Apply to put it back (one you changed since stays as you set it).
@@ -229,7 +229,7 @@ window once.
 
 kwin-i3's own page in System Settings > Window Management: every setting a user would change
 (internal values stay in kwinrc), in tabs as Plasma's Window Behavior page: Tiling, Gaps, Workspaces (with Plasma's per-screen
-workspace switching), Window Rules (with Plasma's window animations), Frame
+workspace switching), Window Rules (with Plasma's window animations), Appearance
 and **Keys** (kwin-i3's keys rebound in one list instead of KWin's). A key another shortcut also holds
 is set all the same: which of the two runs is the key override's (the Keys tab, "On a key
 conflict, these keys win", on by default). Apply takes effect at once, with or without the plugins.
@@ -264,7 +264,7 @@ click does nothing (use Plasma's pager there).
 ### Optional: the i3bar look
 
 i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
-kwin-i3's settings, Frame, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
+kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
 (i3bar)* (Breeze Dark with a flat black, square panel without a shadow) and each horizontal panel
 as high as i3bar's for the font of its workspace widget in an i3 style, else the general font (24 px at
 Plasma's default), and not floating. Panels keep their place, and what is on them. The Plasma Style is

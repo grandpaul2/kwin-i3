@@ -1,5 +1,5 @@
 // kwin-i3's page: the script's settings as Plasma's own pages lay theirs out, in tabs (as Window
-// Behavior's): Tiling, Gaps, Workspaces, Window Rules, Frame and Keys, each a page
+// Behavior's): Tiling, Gaps, Workspaces, Window Rules, Appearance and Keys, each a page
 // of its own file, loaded by name ("Keys" is also QtQuick's attached Keys). The banners say the
 // state above every tab. Defaults resets the tab shown (kcm.currentTab, kcm.cpp). Every control
 // says what it is to a screen reader (tools/a11y.py audit; docs/style-settings-page.md,
@@ -82,7 +82,7 @@ KCM.AbstractKCM {
             id: tabs
             property int currentIndex: 0
             readonly property int count: tabNames.length
-            readonly property var tabNames: [i18nc("@title:tab", "Tiling"), i18nc("@title:tab", "Gaps"), i18nc("@title:tab", "Workspaces"), i18nc("@title:tab", "Window Rules"), i18nc("@title:tab", "Frame"), i18nc("@title:tab", "Keys")]
+            readonly property var tabNames: [i18nc("@title:tab", "Tiling"), i18nc("@title:tab", "Gaps"), i18nc("@title:tab", "Workspaces"), i18nc("@title:tab", "Window Rules"), i18nc("@title:tab", "Appearance"), i18nc("@title:tab", "Keys")]
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             implicitHeight: 34
@@ -171,7 +171,7 @@ KCM.AbstractKCM {
         anchors.fill: parent
         currentIndex: tabs.currentIndex
         Repeater {
-            model: ["Tiling.qml", "Gaps.qml", "Workspaces.qml", "WindowRules.qml", "Frame.qml", "Keys.qml"]
+            model: ["Tiling.qml", "Gaps.qml", "Workspaces.qml", "WindowRules.qml", "Appearance.qml", "Keys.qml"]
             Loader {
                 required property string modelData
                 source: modelData

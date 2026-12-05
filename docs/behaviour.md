@@ -27,7 +27,7 @@ Contents: 1 the pieces · 2 the tree · 3 window kinds · 4 workspaces and outpu
 | `kwini3helper` | a KWin plugin: frame focus, the tiling drag and resize, the resize mode and terminal key, the key override, the position keys, popup grace, the gap strips, and a pointer probe for the tools | `plugin/main.cpp`, `helper.cpp`, `framefocus.cpp`, `tilingdrag.cpp`, `resizemode.cpp`, `keyoverride.cpp`, `layoutkeys.cpp`, `popupgrace.cpp`, `gapstrips.cpp`, `pointerprobe.cpp`, `metadata.json` | `make plugin-install` (with `make install`) |
 | the settings page | a System Settings module (`kcm_kwin_i3`, Wayland only, under Window Management) | `kcm/` | `make kcm-install` (with `make install`) |
 | the workspace widget | a Plasma applet, an alternative to the pager | `widget/` | `make widget-install` |
-| the i3bar style | a Plasma Style (Plasma/Theme package `kwin-i3`): i3bar's look for Plasma's panels | `style/` | `make style-install` (with `make install`); picked by the settings page's Frame tab |
+| the i3bar style | a Plasma Style (Plasma/Theme package `kwin-i3`): i3bar's look for Plasma's panels | `style/` | `make style-install` (with `make install`); picked by the settings page's Appearance tab |
 
 **The product is the script and its two plugins** (`docs/philosophy.md`, "Defaults"); the script
 runs alone too. What each plugin piece adds, and what happens without it:
@@ -1060,7 +1060,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
 | N20 | `resize … 10 px or 10 ppt` (in a binding) | `resizeStep`, `floatingStep` | = | a setting, as a key takes no arguments |
 | N21 | (no i3 option) `roundedCorners`, `holdEnabled`, `holdTimeoutMs`, `debugLog` | kwin-i3's own (§7) | + | `holdTimeoutMs` and `debugLog` are internal values: kwinrc only (`plan.md`, Settings), not on the page |
 | N22 | `bindsym $mod+Shift+e exec i3-nagbar … exit` (in i3, rebinding the key) | `endSession` (`logout`, `sleep`, `shutdown`, `ask`), on the Keys page in End session's row | = | how Exit leaves, §8 K17 |
-| N23 | `font` | `titleFont`, the Frame tab's "Group title font" | ≠ | i3's `font` draws every window title; here the tab and stacked headers only, as window title bars are Plasma's decoration (L1); a Qt font from a dialog, not a pango string (a `pango:` one reads as a family name), KWin drawing with Qt: reason (a). Empty, Plasma's window title font: the look, reason (b) |
+| N23 | `font` | `titleFont`, the Appearance tab's "Group title font" | ≠ | i3's `font` draws every window title; here the tab and stacked headers only, as window title bars are Plasma's decoration (L1); a Qt font from a dialog, not a pango string (a `pango:` one reads as a family name), KWin drawing with Qt: reason (a). Empty, Plasma's window title font: the look, reason (b) |
 | N24 | `bar { font }` | the workspace widget's Font (its Configure page), for its i3 styles | + | a Plasma widget's own setting (`philosophy.md`'s exception), not a `bar {}` block; unset, Plasma's General font, as the panel's other text, where i3bar falls back to `font` (`titleFont` doesn't reach it): the look, reason (b). Family, size and weight kept, as Plasma's clock keeps its font; italic and the style name not |
 
 ### The settings page
@@ -1078,7 +1078,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   gaps; then the outer gap per screen edge, `smartGaps`, and each workspace's own inner and outer
   gap), **Workspaces** (how new workspaces open
   (`workspaceLayout`), their split direction, auto back-and-forth; then each workspace's screens
-  and new windows), **Window Rules**, **Frame** (`tiledLook`, width; the two colour classes (§7
+  and new windows), **Window Rules**, **Appearance** (`tiledLook`, width; the two colour classes (§7
   L3), a row each with the frame's colour and the next-window side's, the latter "same as the
   frame" when empty; `hideEdgeBorders`; corners; frame on floating windows; greyed without the
   effect; then "Panels look like i3bar", Plasma's, never greyed, §H), **Keys**. **A help button** beside each setting with an i3 counterpart
@@ -1111,7 +1111,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   it is already the setting). Not visible while kwin-i3 isn't running.
 - **Plasma's own settings** (the first-run step, `plan.md` "Install and first run";
   `kcm/setup.cpp`), the two kwin-i3 can't win at runtime (`plan.md` reason (e)) and the i3bar look
-  (Frame, "Panels look like i3bar (optional)": the Plasma Style and each horizontal panel's height
+  (Appearance, "Panels look like i3bar (optional)": the Plasma Style and each horizontal panel's height
   and floating, read and written through plasmashell's scripting, §H), each a row on the
   tab it belongs with: **Workspaces** "Screens switch workspaces separately: (recommended)" (per-output desktops) and **Window Rules** "Window animations: Set window
   animations to none (optional)" (Plasma's Animations page: every effect of the open/close,
@@ -1171,7 +1171,7 @@ The style is the widget's setting "Style", Thumbnails by default.
 
 ### The i3bar look
 
-`style/` and the settings page's Frame row "Panels look like i3bar" (`kcm/setup.cpp`, as the
+`style/` and the settings page's Appearance row "Panels look like i3bar" (`kcm/setup.cpp`, as the
 Plasma rows of §11 Settings: saved first, given back on untick, Defaults and `make uninstall`):
 i3bar's look for Plasma's panels (`plan.md`, "In"); the panels, their place and what is on them
 stay Plasma's. Checked against i3 4.24's `i3bar/src/xcb.c`.

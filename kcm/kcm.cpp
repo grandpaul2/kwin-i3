@@ -40,7 +40,7 @@ enum Tab {
     GapsTab,
     WorkspacesTab,
     RulesTab,
-    FrameTab,
+    AppearanceTab,
     KeysTab
 };
 
@@ -77,7 +77,7 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("popupDuringFullscreen"),
                 QStringLiteral("floatingMinimumSize"),
                 QStringLiteral("floatingMaximumSize")};
-    case FrameTab:
+    case AppearanceTab:
         return {QStringLiteral("tiledLook"),
                 QStringLiteral("frameWidth"),
                 QStringLiteral("frameActive"),
@@ -99,7 +99,7 @@ static QString plasmaRow(int tab)
 {
     return tab == WorkspacesTab ? QStringLiteral("perOutput")
         : tab == RulesTab       ? QStringLiteral("animations")
-        : tab == FrameTab       ? QStringLiteral("panel")
+        : tab == AppearanceTab  ? QStringLiteral("panel")
                                 : QString();
 }
 
@@ -267,7 +267,7 @@ public:
             if (m_settings->forWindow() != target)
                 m_settings->setForWindow(target);
             m_setup->givePlasmaBack(plasmaRow(m_tab));
-        } else if (m_tab == FrameTab) {
+        } else if (m_tab == AppearanceTab) {
             m_setup->givePlasmaBack(plasmaRow(m_tab));
         } else if (m_tab == KeysTab) {
             m_keys->defaults();
@@ -441,7 +441,7 @@ private:
         }
         if (m_tab == WorkspacesTab || m_tab == RulesTab)
             return m_settings->forWindow() == forWindowTarget() && m_setup->isPlasmaBack(plasmaRow(m_tab));
-        if (m_tab == FrameTab)
+        if (m_tab == AppearanceTab)
             return m_setup->isPlasmaBack(plasmaRow(m_tab));
         if (m_tab == KeysTab)
             return m_keys->isDefaults();
