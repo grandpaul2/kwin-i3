@@ -9,7 +9,7 @@ item goes, its facts kept in their homes, and a capture or a red brings it back 
 
 Last reconciled: **2026-12-04** (the `stable` branch started at v1.1.0 on 2026-10-31; each move
 after `docs/testing.md` P6's gate: green on the host and on Arch and PikaOS). `stable` is at
-`v1.7.0` (2026-11-25, 88fdb83).
+`v1.7.1` (2026-12-04, 72826cc).
 
 ## Stage
 
