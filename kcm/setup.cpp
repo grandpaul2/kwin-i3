@@ -303,7 +303,8 @@ SetupModel::SetupModel(QObject *parent)
     // a vertical one is left as it is (i3bar has none).
     Row panel{QStringLiteral("panel"),
               i18nc("@option:check", "Panels look like i3bar"),
-              i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": a flat panel in the bar colour below, square and without a shadow, over the colour scheme. Each "
+              i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": a flat panel in the bar colour below (a custom one may be see-through), square and without a "
+                   "shadow, over the colour scheme. Each "
                    "horizontal panel is "
                    "set to 24 px, the screen's full width and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels "
                    "follow the panel's "
@@ -571,9 +572,11 @@ void SetupModel::reconfigure() const
 // :2130). tools/install.sh writes the same text after `kpackagetool6 -u` puts back the shipped one.
 // "scheme": the colour scheme's Window background, which KSvg fills in only inside a <style
 // id="current-color-scheme"> element (ksvg svg.cpp:108-130).
+// A custom colour's alpha (i3's #rrggbbaa) goes in fill-opacity: QtSvg, SVG Tiny 1.2, draws an
+// 8-digit fill opaque. Opaque (no alpha, or ff) writes no attribute, so its file is the same text.
 static QString barSvg(const QString &choice, const QString &custom)
 {
-    static const QRegularExpression hex(QRegularExpression::anchoredPattern(QStringLiteral("#[0-9A-Fa-f]{6}")));
+    static const QRegularExpression hex(QRegularExpression::anchoredPattern(QStringLiteral("#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?")));
     const QString head = QStringLiteral(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         "<!-- i3bar's bar (i3 4.24 i3bar/src/xcb.c:458, :2130): one fill, no borders, margins, mask or shadow, so square and flush. The settings page's Bar "
@@ -584,9 +587,14 @@ static QString barSvg(const QString &choice, const QString &custom)
         body = QStringLiteral(
             "  <style type=\"text/css\" id=\"current-color-scheme\">.ColorScheme-Background{color:#232629;}</style>\n"
             "  <rect id=\"center\" x=\"0\" y=\"0\" width=\"16\" height=\"16\" class=\"ColorScheme-Background\" style=\"fill:currentColor\"/>\n");
-    else
-        body = QStringLiteral("  <rect id=\"center\" x=\"0\" y=\"0\" width=\"16\" height=\"16\" fill=\"%1\"/>\n")
-                   .arg(choice == QLatin1String("custom") && hex.match(custom).hasMatch() ? custom.toLower() : QStringLiteral("#000000"));
+    else {
+        const auto m = hex.match(custom);
+        const bool ours = choice == QLatin1String("custom") && m.hasMatch();
+        const int alpha = ours && m.hasCaptured(2) ? m.captured(2).toInt(nullptr, 16) : 255;
+        const QString opacity = alpha < 255 ? QStringLiteral(" fill-opacity=\"%1\"").arg(QString::number(alpha / 255.0, 'f', 3)) : QString();
+        body = QStringLiteral("  <rect id=\"center\" x=\"0\" y=\"0\" width=\"16\" height=\"16\" fill=\"%1\"%2/>\n")
+                   .arg(ours ? QLatin1Char('#') + m.captured(1).toLower() : QStringLiteral("#000000"), opacity);
+    }
     return head + body + QStringLiteral("</svg>\n");
 }
 

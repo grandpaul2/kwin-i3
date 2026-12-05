@@ -69,7 +69,7 @@ KCM.AbstractKCM {
             position: Kirigami.InlineMessage.Position.Header
             type: Kirigami.MessageType.Warning
             visible: kcm.setup.wanted.panel === true && root.settings.barColour !== "scheme" && !kcm.readsOnBar(root.settings.barColour === "custom" ? root.settings.barCustomColour : "#000000")
-            text: i18nc("@info", "The colour scheme's text won't read on this bar colour: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.")
+            text: root.settings.barColour === "custom" && /^#[0-9a-fA-F]{6}[0-9a-fA-F]{2}$/.test(root.settings.barCustomColour) ? i18nc("@info", "The colour scheme's text may not read on this bar colour over what is behind the panels: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.") : i18nc("@info", "The colour scheme's text won't read on this bar colour: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.")
         }
         // A Plasma setting that couldn't be changed on Apply.
         Kirigami.InlineMessage {

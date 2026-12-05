@@ -147,6 +147,7 @@
     <entry name="barColour" type="String">
       <default>i3</default>
     </entry>
+    <!-- barColour custom's colour: i3's #rrggbb, or #rrggbbaa with alpha (i3bar -t) -->
     <entry name="barCustomColour" type="String">
       <default>#000000</default>
     </entry>

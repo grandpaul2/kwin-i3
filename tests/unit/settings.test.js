@@ -41,6 +41,7 @@ const KCFG_TYPE = {
     choice: "String",
     outputs: "String",
     colour: "String",
+    colourAlpha: "String",
     wsgaps: "String",
 };
 

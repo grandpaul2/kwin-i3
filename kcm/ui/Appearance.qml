@@ -276,13 +276,14 @@ KCM.SimpleKCM {
             }
             Help {
                 topic: i18nc("@item help topic", "the bar's colour")
-                toolTipText: i18nc("@info:tooltip", "The colour of the panels while they look like i3bar. Their text and icons stay the colour scheme's, as Plasma has no text colour for a panel alone. i3: bar { colors { background } }")
+                toolTipText: i18nc("@info:tooltip", "The colour of the panels while they look like i3bar. Their text and icons stay the colour scheme's, as Plasma has no text colour for a panel alone. A custom colour's transparency shows what is behind the panels, blurred while Desktop Effects' Blur is on. i3: bar { colors { background } }, its alpha as i3bar -t")
             }
         }
         ColourRow {
             columnWidth: root.frameColumn
             Kirigami.FormData.label: i18nc("@label", "Custom colour:")
             settingName: "barCustomColour"
+            alpha: true
             name: i18nc("@action:button", "Custom bar colour")
             applies: kcm.setup.wanted.panel === true && root.settings.barColour === "custom"
         }

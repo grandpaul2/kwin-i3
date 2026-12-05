@@ -270,7 +270,8 @@ kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the
 (i3bar)* (a flat, square panel without a shadow, over your colour scheme) and each horizontal panel
 24 px high, the screen's full width and not floating, with its workspace widget in the *i3* style, i3bar's
 buttons. Panels keep their edge and screen, and what is on them. *Bar colour* below it picks the panels'
-colour: i3's black, the colour scheme's, or your own. The panels' text stays the colour
+colour: i3's black, the colour scheme's, or your own, which may be see-through (blurred while
+Desktop Effects' Blur is on). The panels' text stays the colour
 scheme's, so on a light scheme black doesn't read (the page says so) and the colour scheme's
 does. Popups and tooltips keep your colour scheme, with i3's blue for a selection. Unticked and applied, the earlier style, panel settings and
 widget style come back; `make uninstall` gives them back too.
@@ -315,7 +316,7 @@ reaches the plugins directly.
 | `[Script-kwin-i3] workspaceOutputs` | empty | i3's `workspace N output A B …`: `1=DP-4 HDMI-A-1, 2=DP-6` (connector names, `kscreen-doctor -o`; a list per workspace, the first connected output wins). At login each output shows the lowest workspace free and not set to another output; an empty workspace with a workspace output opens on its output; an output that appears takes the workspaces set to it and shows its lowest, else a free one. An output that goes away leaves its workspaces on the first output for good: only a workspace output brings one back, as in i3. A reload moves no workspace that exists |
 | `[Script-kwin-i3] workspaceAutoBackAndForth` | false | i3's `workspace_auto_back_and_forth`: Meta+N for the focused workspace shows the one focused before; Meta+Shift+N for it sends the window there |
 | `[Script-kwin-i3] keysOverride` | `true` | a key kwin-i3 shares with a Plasma shortcut runs kwin-i3's command, as i3 grabs its own keys, and Meta+T is held from KWin's tile editor (plugins); `false`, the Plasma shortcut runs |
-| `[Script-kwin-i3] barColour`, `barCustomColour` | `i3`, `#000000` | the panels' colour while the settings page's "Panels look like i3bar" is on (i3's `bar { colors { background } }`): `i3` (black), `scheme` (the colour scheme's), `custom` (`barCustomColour`, `#rrggbb`); the page draws it at Apply, and `make install` again |
+| `[Script-kwin-i3] barColour`, `barCustomColour` | `i3`, `#000000` | the panels' colour while the settings page's "Panels look like i3bar" is on (i3's `bar { colors { background } }`): `i3` (black), `scheme` (the colour scheme's), `custom` (`barCustomColour`, `#rrggbb`, or `#rrggbbaa` to see through it, as i3bar's `-t`); the page draws it at Apply, and `make install` again |
 | `[Script-kwin-i3] debugLog` | `false` | also send every log line over D-Bus to `tools/logsink.py` as it happens (the test KWin's log; nothing listens on a desktop). Either way the last 2000 lines are kept in memory for `Dump State` and `tools/capture` (`docs/debugging.md`) |
 | `[Script-kwin-i3] holdEnabled` | `true` | the atomic-layout effect's kill switch (plugins) |
 | `[Script-kwin-i3] holdTimeoutMs` | `200` | how long the old layout may be held for a slow window, 10-2000 ms (Sway's too) |

@@ -295,9 +295,11 @@ public:
         QTimer::singleShot(1000, this, &KWinI3Kcm::refresh);
     }
 
-    // Whether the colour scheme's text reads on a bar colour (#rrggbb): WCAG's contrast ratio of
-    // 4.5:1 or more. Plasma's panels draw their text in the Window set's (kdeglobals; the
-    // kwin-i3 style's own colours leave it to the scheme), so the bar's colour must suit it.
+    // Whether the colour scheme's text reads on a bar colour (#rrggbb, or i3's #rrggbbaa): WCAG's
+    // contrast ratio of 4.5:1 or more. With alpha, over anything behind: the bar blended (in sRGB,
+    // as the compositor) over black and over white bounds its luminance over any background, so
+    // text whose luminance lies between them meets about 1:1 somewhere; else the nearer bound. Plasma's panels draw their text in the Window set's (kdeglobals;
+    // the kwin-i3 style's own colours leave it to the scheme), so the bar's colour must suit it.
     Q_INVOKABLE bool readsOnBar(const QString &bar) const
     {
         // Read anew: the colour scheme may have changed while the page is open.
@@ -311,8 +313,22 @@ public:
             };
             return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF());
         };
-        const double a = luminance(text), b = luminance(QColor(bar));
-        return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05) >= 4.5;
+        const auto ratio = [](double a, double b) {
+            return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+        };
+        const double t = luminance(text);
+        // QColor reads 8 digits as #aarrggbb: the alpha is taken off first.
+        const QColor c(bar.left(7));
+        const double alpha = bar.size() == 9 ? bar.mid(7, 2).toInt(nullptr, 16) / 255.0 : 1.0;
+        if (alpha >= 1.0)
+            return ratio(t, luminance(c)) >= 4.5;
+        const auto over = [&](double bg) {
+            return QColor::fromRgbF(alpha * c.redF() + (1 - alpha) * bg, alpha * c.greenF() + (1 - alpha) * bg, alpha * c.blueF() + (1 - alpha) * bg);
+        };
+        const double dark = luminance(over(0)), light = luminance(over(1));
+        if (t >= dark && t <= light)
+            return false;
+        return ratio(t, t < dark ? dark : light) >= 4.5;
     }
 
     // The group titles' font (titleFont): a Qt font string, its font and its name for the page;

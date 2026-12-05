@@ -11,7 +11,22 @@ RowLayout {
     property string settingName
     property real columnWidth: Kirigami.Units.gridUnit * 14   // its section's dropdowns
     property string name                  // the bar's accessible name
-    property color shown: kcm.settings[settingName]
+    // With alpha, the value is i3's #rrggbbaa (alpha last; #rrggbb when opaque), where Qt's color
+    // reads and writes #aarrggbb: converted both ways here, never through Qt's string.
+    property bool alpha: false
+    property color shown: alpha ? fromI3(kcm.settings[settingName]) : kcm.settings[settingName]
+    function fromI3(v) {
+        const m = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(v);
+        if (!m)
+            return v;
+        const n = parseInt(m[1], 16);
+        return Qt.rgba((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, m[2] ? parseInt(m[2], 16) / 255 : 1);
+    }
+    function toI3(c) {
+        const hex = x => Math.round(x * 255).toString(16).padStart(2, "0");
+        const a = Math.round(c.a * 255);
+        return "#" + hex(c.r) + hex(c.g) + hex(c.b) + (a < 255 ? hex(c.a) : "");
+    }
     readonly property string defaultValue: kcm.settings["default" + settingName[0].toUpperCase() + settingName.slice(1) + "Value"]
     // The frame's colours by default; another row says its own.
     property bool applies: kcm.frameAvailable && (kcm.settings.tiledLook === "frame" || kcm.settings.frameOnFloating)
@@ -20,9 +35,9 @@ RowLayout {
     KQC.ColorButton {
         id: bar
         Layout.preferredWidth: columnWidth - defaultButton.implicitWidth - parent.spacing
-        showAlphaChannel: false
+        showAlphaChannel: parent.alpha
         color: parent.shown
-        onAccepted: c => kcm.settings[parent.settingName] = c.toString()
+        onAccepted: c => kcm.settings[parent.settingName] = parent.alpha ? parent.toI3(c) : c.toString()
         Accessible.name: parent.name
         KCM.SettingStateBinding {
             configObject: kcm.settings

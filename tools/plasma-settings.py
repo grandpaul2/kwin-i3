@@ -219,12 +219,14 @@ def bar_svg(choice, custom):
     if choice == "scheme":
         body = BAR_SCHEME
     else:
-        colour = (
-            custom.lower()
-            if choice == "custom" and re.fullmatch(r"#[0-9A-Fa-f]{6}", custom)
-            else "#000000"
-        )
-        body = f'  <rect id="center" x="0" y="0" width="16" height="16" fill="{colour}"/>\n'
+        # i3's #rrggbbaa: the alpha in fill-opacity (QtSvg draws an 8-digit fill opaque), none
+        # when opaque, so the text is the page's (kcm/setup.cpp barSvg) to the byte.
+        m = re.fullmatch(r"#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?", custom)
+        ours = choice == "custom" and m
+        colour = "#" + m.group(1).lower() if ours else "#000000"
+        alpha = int(m.group(2), 16) if ours and m.group(2) else 255
+        opacity = f' fill-opacity="{alpha / 255:.3f}"' if alpha < 255 else ""
+        body = f'  <rect id="center" x="0" y="0" width="16" height="16" fill="{colour}"{opacity}/>\n'
     return BAR_HEAD + body + "</svg>\n"
 
 

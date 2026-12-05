@@ -178,13 +178,13 @@ var Settings = (function () {
         // i3bar's bar { colors { background } } for Plasma's panels: read by the settings page
         // only, which draws it into the Plasma Style "Panels look like i3bar" sets (behaviour.md
         // H1a); here as every key of the group is. i3: i3bar's default #000000; scheme: the colour
-        // scheme's; custom: barCustomColour.
+        // scheme's; custom: barCustomColour, i3's #rrggbb or #rrggbbaa (alpha as i3bar -t).
         barColour: {
             type: "choice",
             def: "i3",
             choices: ["i3", "scheme", "custom"],
         },
-        barCustomColour: { type: "colour", def: "#000000" },
+        barCustomColour: { type: "colourAlpha", def: "#000000" },
     };
     var values = {};
 
@@ -213,6 +213,13 @@ var Settings = (function () {
                 : null;
         }
         if (type === "text") return text; // the rules, parsed by Rules
+        // i3's #rrggbbaa; ff is opaque, given back as #rrggbb.
+        if (type === "colourAlpha") {
+            var ca = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(text);
+            if (!ca) return null;
+            var aa = (ca[2] || "ff").toLowerCase();
+            return "#" + ca[1].toLowerCase() + (aa === "ff" ? "" : aa);
+        }
         if (type === "colour")
             return text === ""
                 ? ""
