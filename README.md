@@ -255,7 +255,9 @@ the pager is on a new panel. One added from *Add Widgets* lands at the panel's r
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
 Its setting, *Style*: Thumbnails (the default), Text, i3
 (i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its labels are
-Plasma's general font, sized by the panel: a taller panel, larger labels. A workspace's
+Plasma's general font, sized by the panel: a taller panel, larger labels. *Use a custom font*
+(i3bar's `bar { font }`, for icons or other scripts in workspace names) sets a font and size of
+your own instead. A workspace's
 name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
 right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
 (or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a

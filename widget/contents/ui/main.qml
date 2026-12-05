@@ -4,6 +4,7 @@
 // in workspaces.js.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
@@ -34,19 +35,27 @@ PlasmoidItem {
     // Every label: Plasma's general font's family and weight, the panel's other text, sized by the
     // panel: ⅔ of its thickness (12 pt in a 24 px panel, the look closest to i3bar's), so the
     // panel's height is the one control. Off a panel, where nothing sets a thickness, the general
-    // font's own size, as the pager's. Set member by member where a label adds its own (bold).
-    readonly property string labelFamily: Kirigami.Theme.defaultFont.family
-    readonly property int labelWeight: Kirigami.Theme.defaultFont.weight
+    // font's own size, as the pager's. Or the user's custom font (i3bar's bar { font }) at its own
+    // size. Set member by member where a label adds its own (bold).
+    readonly property bool custom: Plasmoid.configuration.customFont && Plasmoid.configuration.fontFamily !== "" && Plasmoid.configuration.fontSize > 0
+    readonly property string labelFamily: custom ? Plasmoid.configuration.fontFamily : Kirigami.Theme.defaultFont.family
+    readonly property int labelWeight: custom && Plasmoid.configuration.fontWeight > 0 ? Plasmoid.configuration.fontWeight : Kirigami.Theme.defaultFont.weight
     // The panel's thickness, as the grid's (row.thickness, out of scope here).
     readonly property real thickness: vertical ? width : height
-    readonly property real basePx: onPanel ? Math.max(8, Math.round(thickness * 2 / 3)) : Kirigami.Theme.defaultFont.pixelSize
+    // Points to logical pixels as QFont converts them (pt / 72 × the logical DPI): a font set in
+    // points reports pixelSize -1, Plasma's general font included.
+    function pointsToPx(pt) {
+        return pt * Screen.logicalPixelDensity * 25.4 / 72;
+    }
+    readonly property real basePx: custom ? pointsToPx(Plasmoid.configuration.fontSize) : onPanel ? Math.max(8, Math.round(thickness * 2 / 3)) : pointsToPx(Kirigami.Theme.defaultFont.pointSize)
     // On a vertical panel the widest label must fit across its button: one size for all, so no
     // label is smaller than another (the button's padding: i3bar's 4 px and 1 px border a side).
     readonly property real labelPx: {
         if (!vertical || widest.advanceWidth <= 0)
             return basePx;
         const room = thickness - (i3Shape ? 2 * 4 + 2 : 4);
-        return Math.max(8, Math.min(basePx, Math.floor(basePx * room / widest.advanceWidth)));
+        const fit = Math.min(basePx, Math.floor(basePx * room / widest.advanceWidth));
+        return custom ? Math.min(basePx, Math.max(1, fit)) : Math.max(8, fit);
     }
     readonly property font labelFont: Qt.font({
         family: labelFamily,

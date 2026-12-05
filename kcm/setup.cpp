@@ -289,7 +289,7 @@ SetupModel::SetupModel(QObject *parent)
               i18nc("@option:check", "Panels look like i3bar"),
               i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": Breeze Dark with a flat black panel, square and without a shadow. Each horizontal panel is "
                    "set to 24 px and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels grow with the panel's "
-                   "height, set in its Edit Mode, not with Plasma's font size. Plasma's settings: "
+                   "height, set in its Edit Mode, not with Plasma's font size, unless the widget has a custom font. Plasma's settings: "
                    "Colors & Themes, Plasma Style; a "
                    "panel's Edit Mode. i3: bar "
                    "{ colors { background }; height }"),
@@ -335,7 +335,7 @@ SetupModel::SetupModel(QObject *parent)
 
 // i3bar's bar { height 24 } (i3bar/src/xcb.c:1461-1467: the bar's height set, its font as it
 // is): the look, with the workspace widget's label at 2/3 of it (widget/contents/ui/main.qml
-// labelPx). At least Plasma's 20 (PanelConfiguration.qml).
+// labelPx) unless the widget has a custom font. At least Plasma's 20 (PanelConfiguration.qml).
 static constexpr int panelHeight = 24;
 
 // The Panel row's changes: the Plasma Style, then each horizontal panel's height and floating, then
