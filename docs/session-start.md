@@ -23,8 +23,8 @@ and `LATER.md`'s headings); where those aren't installed, do them first: `git fe
    them, so all of these are new, except those an `OPEN.md` item names as kept.
 4. **A promotion due** (the maintainer's sessions only): `git log -1 --format=%cs origin/stable`
    and `git log --oneline origin/stable..origin/main -- src plugin kcm widget package tools/capture | wc -l`.
-   A week or more since `stable` last moved, with code changed on main since: a promotion is due,
-   `docs/testing.md` P6.
+   A week or more since `stable` last moved, with code changed on main since: one line in the
+   status, said once; the session doesn't raise it again (`docs/testing.md` P6 has no schedule).
 
 The status adds: open pull requests and a promotion due; kwin-i3 loaded, with any errors since
 login; captures waiting (count, newest).

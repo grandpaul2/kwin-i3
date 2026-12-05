@@ -122,9 +122,9 @@ that passes on the unfixed code tested something else.
 ## P6. A promotion to `stable`
 
 Users run the `stable` branch; the work lands on main, which the maintainer's desktop runs first,
-so every change is used daily before anyone else gets it (`CONTRIBUTING.md`). A promotion, when
-main is ready rather than on a schedule, and at least once a week while main has code changes
-`stable` lacks (session start says when one is due), moves `stable` to main once all of these
+so every change is used daily before anyone else gets it (`CONTRIBUTING.md`). A promotion, now
+and then when main is ready, on no schedule (session start mentions it once, when `stable` is a
+week or more behind main's code; nothing else raises it), moves `stable` to main once all of these
 hold:
 
 1. **The maintainer's use**: main's script and plugins run on the maintainer's desktop, and the
