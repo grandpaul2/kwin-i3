@@ -474,7 +474,10 @@ PlasmoidItem {
                         font.family: root.labelFamily
                         font.weight: root.style === "thumbnails" && space.focused ? Font.Bold : root.labelWeight
                         font.pixelSize: root.labelPx
-                        fontSizeMode: Text.Fit          // a name shrinks to fit a small thumbnail
+                        // A name shrinks to fit a small thumbnail's width; never for its line box's
+                        // height, which is a third taller than the font, so every style's label is one
+                        // size (labelPx). A vertical panel's short tiles fit both ways.
+                        fontSizeMode: root.vertical ? Text.Fit : Text.HorizontalFit
                         minimumPixelSize: 8
                         elide: Text.ElideRight
                     }
