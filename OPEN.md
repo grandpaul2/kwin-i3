@@ -91,8 +91,8 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 **137. Defaults from the maintainer's own setup, and a choice of presets at install**
 (2026-12-04). The look in use on the maintainer's desktop reads as "a slightly cleaner, modern,
 slightly Plasma-fied i3": the i3bar Plasma Style with the Panels row applied (the panel at the
-top, 24 px, not floating), the workspace widget in the i3 style (i3bar's colours) with its Font
-2 pt over the General font (Noto Sans 12), the group title font at its default (a 22 px row),
+top, 24 px, not floating), the workspace widget in the i3 style (i3bar's colours) with its label
+at 12 pt in that 24 px bar (item 142), the group title font at its default (a 22 px row),
 `gapsInner` 0, `roundedCorners` off; everything else at its default. Next, after a day or two of
 use: (a) weigh making these the defaults (each a change to a default and its row, and the
 install's Plasma rows for the style and panel); (b) presets offered at install (`plan.md`
@@ -109,3 +109,16 @@ rest of the shell the user's colour scheme. Next: map what Plasma allows (a Plas
 `colors` follows the colour scheme; the panel SVG's own colours against the theme's
 `ColorScope`; the widget's text on a black panel under a light scheme), then bring the
 maintainer the strategy, a discussion before a spec.
+
+**142. The workspace widget's label sized by the panel** (2026-12-04). Today the label's size
+comes from three rules: the i3 styles draw the widget's own Font (N24, Q5), Text and Thumbnails
+take half the panel's thickness (`widget/contents/ui/main.qml:415`, `:456`), and the Panels row
+sets the panel's height from that Font once (H3), so the two controls feed each other. Decided
+direction: the Font setting goes; every style's label is Plasma's General font family at a size
+from the panel's thickness, ⅔ of it (12 pt in a 24 px panel, the look closest to i3bar's); the
+Panels row sets each horizontal panel to 24 px. A difference from i3 (`bar { font }` sets the
+bar's height, `xcb.c:1457`) and, for Text and Thumbnails, from the pager (the General font
+shrunk only to fit, `applets/pager/qml/main.qml:198`), reason the look: Noto's line height can't
+give i3bar's look by i3bar's sum, and one control (the panel's height) sets the text. The row's
+help to say the label grows with the panel, not with Plasma's font size. Next: the spec (N24, Q5,
+Q6, H3, the widget's Configure, `kcm/setup.cpp`'s font height removed), one review.
