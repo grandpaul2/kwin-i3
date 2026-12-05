@@ -115,10 +115,3 @@ each setting belongs to).
 `~/.local/state/kwin-i3/captures/2026-12-04_003304.971/`). Taken during the session's tab-row and
 font work; not yet read. Next: `tools/capture-read` on it, then the diagnosis (i3 first: where a
 new window opens in a tabbed container, `manage.c`, `tree_open_con`).
-
-**140. Scenario 67 red once in `make test`: the widget's window grew mid-check** (2026-12-04, KWin
-6.8.4; green alone; red log `tests/live/out/20261204-130013-67-workspace-widget.*`). After the
-thumbnail was measured, the widget's window resized itself to 4936x720, was refit, then asked a
-2560 px minimum and floated; the click landed on workspace 3's thumbnail. The widget, not KWin, set
-those sizes. Next: find what in `widget/contents/ui/main.qml` sets the window's implicit or minimum
-width that wide (the i3 button's label measuring, 376501d, first), from the red log's timeline.
