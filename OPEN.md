@@ -88,21 +88,6 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 `sizeLimit` apply them, X11 only).
 
 
-**134. The settings page and the settings paradigm, reviewed as a whole** (2026-12-04).
-Settings were added feature by feature, across new layers of integration: kwin-i3's page (the
-Frame tab's Panels row and Group title font, placed provisionally), the widget's own Configure
-page (Style; Font, i3bar's `bar { font }`, used by the i3 styles only), Plasma's settings changed
-from kwin-i3's page (the Plasma rows, the panels' height from the widget's font), and Plasma's
-own fonts (Window title, General) as the defaults. Open questions this review settles: which
-layer each setting belongs to and why (kwin-i3's page, the widget's, Plasma's); whether the
-widget's Font reaches its Text and Thumbnails styles (family and weight, their size fitted to the
-shape); how the fonts fit together (the tabs, the widget, the panel's height, Plasma's clock).
-Next: list every setting the code reads (`src/settings.js`, the helper's and the effect's kwinrc
-keys, the Plasma rows, the widget's, Plasma's fonts it follows) against the page, §11's N rows
-and `philosophy.md` "How it presents itself"; then bring one proposal: the paradigm (what goes
-where), the page's organisation, and any rework (`docs/style-settings-page.md`, "Adding to the
-page": a new tab or section is the maintainer's call).
-
 **137. Defaults from the maintainer's own setup, and a choice of presets at install**
 (2026-12-04). The look in use on the maintainer's desktop reads as "a slightly cleaner, modern,
 slightly Plasma-fied i3": the i3bar Plasma Style with the Panels row applied (the panel at the
@@ -113,8 +98,8 @@ use: (a) weigh making these the defaults (each a change to a default and its row
 install's Plasma rows for the style and panel); (b) presets offered at install (`plan.md`
 "Install and first run"), e.g. a modern one (Plasma's panel and style, the Thumbnails widget,
 rounded corners, gaps) and an i3 purist one (the i3bar look, no gaps, square corners), each
-named, asked and given back as the install's Plasma rows are. Ties in with item 134 (which layer
-each setting belongs to).
+named, asked and given back as the install's Plasma rows are. The layers are
+`philosophy.md` "How it presents itself".
 
 **141. The i3bar look on any colours** (2026-12-04). The Plasma Style (`style/`) ships its own
 `colors` (Breeze Dark's, with i3's highlight, `behaviour.md` H6, H7, H7a), and a Plasma Style
