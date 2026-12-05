@@ -56,7 +56,8 @@ by `kwin-i3-plugins.path` when KWin's version file changes and by the script at 
 lacks either plugin (§12). It does nothing while the installed plugins are for the installed KWin;
 otherwise it waits up to 2 min for KWin and its development files to agree (a package transaction
 lands them apart), builds (`make plugin`; the KWin version is a compile definition, so a new KWin
-recompiles every object even though a package keeps its headers' old timestamps) and installs.
+recompiles every object even though a package keeps its headers' old timestamps, and a new KWin
+removes moc's timestamps, so moc runs again) and installs.
 A plugin loaded mid-session sends one notification ("kwin-i3's plugins are back"); a staged one,
 nothing. It refuses a checkout whose `plugin/` has changes of its own.
 
