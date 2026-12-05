@@ -41,7 +41,7 @@ static bool writeSave(const QJsonObject &save)
 }
 
 // A panel's setting (the Panel row): file "plasmashell", group "Panel <id>", key the scripting
-// property (height, floating); or a kwin-i3 widget's on it, group "Panel <id> Applet <id>", key
+// property (height, floating, lengthMode); or a kwin-i3 widget's on it, group "Panel <id> Applet <id>", key
 // its config key (style). Plasma keeps them in plasmashell's own config, which it rewrites from
 // memory, so they are read and written through plasmashell's scripting
 // (plasma-workspace shell/scripting/panel.h, applet.h), as Plasma's own scripts do.
@@ -53,6 +53,13 @@ static bool isPanel(const SetupModel::Change &c)
 static bool isWidget(const SetupModel::Change &c)
 {
     return isPanel(c) && c.group.contains(QLatin1String(" Applet "));
+}
+
+// A panel's length mode as plasmashell's scripting names it (plasma-workspace shell/scripting/panel.cpp
+// lengthMode, setLengthMode).
+static bool isLengthMode(const QString &mode)
+{
+    return mode == QLatin1String("fill") || mode == QLatin1String("fit") || mode == QLatin1String("custom");
 }
 
 // The workspace widget's i3bar button styles (widget/contents/ui/main.qml i3Shape).
@@ -93,7 +100,7 @@ static bool readPanels()
     // group). The scripting's readConfig doesn't fall back to the widget's own default
     // (applet.cpp readConfig), so it is given here (its main.xml).
     const auto out = panelScript(
-        QStringLiteral("print(JSON.stringify(panels().map(function (p) { return { id: p.id, height: p.height, floating: p.floating,"
+        QStringLiteral("print(JSON.stringify(panels().map(function (p) { return { id: p.id, height: p.height, floating: p.floating, lengthMode: p.lengthMode,"
                        " form: p.formFactor, screen: p.screen, widgets: p.widgets('net.local.kwini3.workspaces').map(function (w) {"
                        " w.currentConfigGroup = ['General']; return { id: w.id, style: String(w.readConfig('style', 'thumbnails')) }; }) }; })));"));
     if (!out)
@@ -106,6 +113,10 @@ static bool readPanels()
         const QString group = QStringLiteral("Panel ") + QString::number(p.value(QStringLiteral("id")).toInt());
         s_panelValues[group + QStringLiteral("|height")] = QString::number(p.value(QStringLiteral("height")).toInt());
         s_panelValues[group + QStringLiteral("|floating")] = p.value(QStringLiteral("floating")).toBool() ? QStringLiteral("true") : QStringLiteral("false");
+        // Only Plasma's three modes (scripting panel.cpp lengthMode): anything else reads as unset.
+        const QString length = p.value(QStringLiteral("lengthMode")).toString();
+        if (isLengthMode(length))
+            s_panelValues[group + QStringLiteral("|lengthMode")] = length;
         if (p.value(QStringLiteral("form")).toString() != QLatin1String("horizontal"))
             continue;
         s_panelGroups << group;
@@ -189,10 +200,15 @@ static bool write(const SetupModel::Change &c, const QJsonValue &v)
         return ok;
     }
     if (isPanel(c)) {
-        // A number or a boolean, as read: checked, as it becomes script text. A gone panel is skipped.
-        const QString s = v.toString();
+        // A number or a boolean, or a length mode quoted, as read: checked, as it becomes script
+        // text. A gone panel is skipped.
+        QString s = v.toString();
         static const QRegularExpression literal(QStringLiteral("^([0-9]+|true|false)$"));
-        if (!literal.match(s).hasMatch())
+        if (c.key == QLatin1String("lengthMode")) {
+            if (!isLengthMode(s))
+                return true;
+            s = QLatin1Char('\'') + s + QLatin1Char('\'');
+        } else if (!literal.match(s).hasMatch())
             return true;
         const bool ok = panelScript(QStringLiteral("var p = panelById(%1); if (p) p.%2 = %3;").arg(panelOf(c), c.key, s)).has_value();
         readPanels();
@@ -282,14 +298,15 @@ SetupModel::SetupModel(QObject *parent)
     m_defs << anim;
 
     // i3bar's look (docs/plan.md, "In"): the Plasma Style style/ installs, and each horizontal
-    // panel as i3bar's bar: 24 px (panelHeight) and not floating (flush to the edge), and its kwin-i3 widgets as i3bar's workspace buttons, the i3 style
-    // (i3bar draws both from one bar { colors }, xcb.c:452-471). A panel keeps its place, as i3's
-    // bar `position` is the user's; a vertical one is left as it is (i3bar has none).
+    // panel as i3bar's bar: 24 px (panelHeight), the screen's width and not floating (flush to the edges, xcb.c:1895-1896), and its kwin-i3 widgets as i3bar's
+    // workspace buttons, the i3 style (i3bar draws both from one bar { colors }, xcb.c:452-471). A panel keeps its place, as i3's bar `position` is the user's;
+    // a vertical one is left as it is (i3bar has none).
     Row panel{QStringLiteral("panel"),
               i18nc("@option:check", "Panels look like i3bar"),
               i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": a flat panel in the bar colour below, square and without a shadow, over the colour scheme. Each "
                    "horizontal panel is "
-                   "set to 24 px and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels follow the panel's "
+                   "set to 24 px, the screen's full width and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels "
+                   "follow the panel's "
                    "height up to 16 px, set in its Edit Mode, not Plasma's font size, unless the widget has a custom font. Plasma's settings: "
                    "Colors & Themes, Plasma Style; a "
                    "panel's Edit Mode. i3: bar "
@@ -302,7 +319,7 @@ SetupModel::SetupModel(QObject *parent)
     panel.plasma = [this, said](const Getter &g) {
         const QList<Change> &ch = m_defs[m_panelRow].changes;
         // The style by its name, as Plasma's Plasma Style page lists it; then each panel's height,
-        // and "floating" where it floats; then each workspace widget not in an i3 style, by the
+        // "floating" where it floats and its length where it doesn't fill; then each workspace widget not in an i3 style, by the
         // name its Configure page gives the style.
         const QString style = g(ch[0]);
         QFile f(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("plasma/desktoptheme/%1/metadata.json").arg(style)));
@@ -311,12 +328,18 @@ SetupModel::SetupModel(QObject *parent)
             : style;
         QStringList what{name};
         int i = 1;
-        for (; i + 1 < ch.size() && !isWidget(ch[i]); i += 2) {
+        for (; i + 2 < ch.size() && !isWidget(ch[i]); i += 3) {
             const QString h = g(ch[i]);
             if (h.isEmpty())
                 continue;
-            what << (g(ch[i + 1]) == QLatin1String("true") ? i18nc("@item a panel's height, in a list", "a floating panel %1 px", h)
-                                                           : i18nc("@item a panel's height, in a list", "a panel %1 px", h));
+            QString p = g(ch[i + 1]) == QLatin1String("true") ? i18nc("@item a panel's height, in a list", "a floating panel %1 px", h)
+                                                              : i18nc("@item a panel's height, in a list", "a panel %1 px", h);
+            const QString l = g(ch[i + 2]);
+            if (l == QLatin1String("fit"))
+                p = i18nc("@item a panel in a list, %1 its height and floating", "%1, fit to content", p);
+            else if (l == QLatin1String("custom"))
+                p = i18nc("@item a panel in a list, %1 its height and floating", "%1, custom width", p);
+            what << p;
         }
         for (; i < ch.size(); ++i) {
             const QString s = g(ch[i]);
@@ -339,7 +362,8 @@ SetupModel::SetupModel(QObject *parent)
 // labelPx) unless the widget has a custom font. At least Plasma's 20 (PanelConfiguration.qml).
 static constexpr int panelHeight = 24;
 
-// The Panel row's changes: the Plasma Style, then each horizontal panel's height and floating, then
+// The Panel row's changes: the Plasma Style, then each horizontal panel's height, floating and
+// length (the screen's width, as i3bar's bar, i3bar/src/xcb.c:1895-1896), then
 // each kwin-i3 widget's style on those panels, as plasmashell has them now. A widget already in an
 // i3 style keeps it: both are i3bar's buttons, and under this Plasma Style the theme's colours are
 // i3's focused ones (style/colors).
@@ -350,7 +374,8 @@ void SetupModel::setPanels()
     ch.erase(ch.begin() + 1, ch.end());
     for (const QString &group : std::as_const(s_panelGroups))
         ch << Change{QStringLiteral("plasmashell"), group, QStringLiteral("height"), QString::number(panelHeight)}
-           << Change{QStringLiteral("plasmashell"), group, QStringLiteral("floating"), QStringLiteral("false")};
+           << Change{QStringLiteral("plasmashell"), group, QStringLiteral("floating"), QStringLiteral("false")}
+           << Change{QStringLiteral("plasmashell"), group, QStringLiteral("lengthMode"), QStringLiteral("fill")};
     for (const QString &group : std::as_const(s_panelGroups))
         for (const QString &widget : s_panelWidgets.value(group)) {
             const QString now = s_panelValues.value(widget + QStringLiteral("|style"));

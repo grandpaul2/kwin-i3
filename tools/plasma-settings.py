@@ -8,7 +8,7 @@
 # shipped black panel SVG, so the bar colour the settings page drew is written again.
 #   bar
 # The save: $XDG_STATE_HOME/kwin-i3/plasma-settings.json (~/.local/state). A record whose file is
-# "plasmashell" is a panel's setting (group "Panel <id>", key height or floating) or a kwin-i3
+# "plasmashell" is a panel's setting (group "Panel <id>", key height, floating or lengthMode) or a kwin-i3
 # widget's on a panel (group "Panel <id> Applet <id>", key style), read and written through
 # plasmashell's scripting as the page does. Only kreadconfig6, kwriteconfig6, busctl and the
 # standard library.
@@ -27,7 +27,7 @@ STATE = os.path.join(
 
 
 # The panel settings the page changes, by their save key (kcm/setup.cpp).
-PANEL_KEYS = {"height": "height", "floating": "floating"}
+PANEL_KEYS = {"height": "height", "floating": "floating", "lengthMode": "lengthMode"}
 
 
 def panel_script(js):
@@ -114,8 +114,13 @@ def write(e, value):
             )
         return
     if e["file"] == "plasmashell":
-        # A number or a boolean, as the page saved it: checked, as it becomes script text.
-        if value is not None and re.fullmatch(r"[0-9]+|true|false", value):
+        # A number or a boolean, or a length mode quoted, as the page saved it: checked, as it
+        # becomes script text.
+        if e["key"] == "lengthMode":
+            value = f"'{value}'" if value in ("fill", "fit", "custom") else None
+        if value is not None and re.fullmatch(
+            r"[0-9]+|true|false|'(fill|fit|custom)'", value
+        ):
             panel_script(
                 f"var p = panelById({panel_id(e)}); if (p) p.{PANEL_KEYS[e['key']]} = {value};"
             )

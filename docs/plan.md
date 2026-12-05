@@ -44,8 +44,8 @@ and by mouse); workspaces that live on an output, with i3's workspace output and
 floating (a window, or a container floated whole), sticky floating and the focus mode toggle;
 the scratchpad (`move scratchpad`, `scratchpad show`);
 i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3bar's look for
-Plasma's panel, as a Plasma Style the user picks (the panel, its size and place and what is on it
-stay Plasma's); i3's mouse ("The
+Plasma's panel, as a Plasma Style the user picks (the panel's height and width set as i3bar's; its place and
+what is on it stay Plasma's); i3's mouse ("The
 mouse", below: the tiling drag, the resize, the floating move); i3's window kinds and its `for_window`
 floating rules (`docs/definitions.md`); i3's settings for all of these (below). With them, i3's
 commands that reach a state or a place no bound key reaches, left unbound as i3 leaves them
@@ -268,8 +268,8 @@ follows it:
   The install's last line points there.
 - **The list**: only what kwin-i3 can't win at runtime (reason (e)): the Plasma settings kwin-i3
   needs (per-output desktops, with more than one output); and the optional (window animations set to None, not the global speed; i3 has
-  none), and the optional i3bar look (the Plasma Style `kwin-i3`, each horizontal panel's height
-  and floating; `behaviour.md` §H).
+  none), and the optional i3bar look (the Plasma Style `kwin-i3`, each horizontal panel's height,
+  width and floating; `behaviour.md` §H).
 - **What kwin-i3 wins at runtime asks nothing**: focus follows mouse with no delay and the next
   focus under the pointer, a new window's focus, screen-edge tiling and maximizing off, the window
   actions' left drag activating and raising, kwin-i3's keys over the Plasma shortcuts that share them, Meta+T kept from the tile editor. Each is in

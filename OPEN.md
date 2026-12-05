@@ -91,7 +91,7 @@ and tell the script. Next: a spec (the helper reads them, the script's `checkSiz
 **137. Defaults from the maintainer's own setup, and a choice of presets at install**
 (2026-12-04). The look in use on the maintainer's desktop reads as "a slightly cleaner, modern,
 slightly Plasma-fied i3": the i3bar Plasma Style with the Panels row applied (the panel at the
-top, 24 px, not floating), the workspace widget in the i3 style (i3bar's colours) with its label
+top, 24 px, full width, not floating), the workspace widget in the i3 style (i3bar's colours) with its label
 at 12 pt in that 24 px bar (item 142), the group title font at its default (a 22 px row),
 `gapsInner` 0, `roundedCorners` off; everything else at its default. Next, after a day or two of
 use: (a) weigh making these the defaults (each a change to a default and its row, and the

@@ -268,8 +268,8 @@ click does nothing (use Plasma's pager there).
 i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
 kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
 (i3bar)* (a flat, square panel without a shadow, over your colour scheme) and each horizontal panel
-24 px high and not floating, with its workspace widget in the *i3* style, i3bar's
-buttons. Panels keep their place, and what is on them. *Bar colour* below it picks the panels'
+24 px high, the screen's full width and not floating, with its workspace widget in the *i3* style, i3bar's
+buttons. Panels keep their edge and screen, and what is on them. *Bar colour* below it picks the panels'
 colour: i3's black, the colour scheme's, or your own. The panels' text stays the colour
 scheme's, so on a light scheme black doesn't read (the page says so) and the colour scheme's
 does. Popups and tooltips keep your colour scheme, with i3's blue for a selection. Unticked and applied, the earlier style, panel settings and
