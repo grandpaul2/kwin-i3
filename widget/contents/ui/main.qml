@@ -33,10 +33,11 @@ PlasmoidItem {
     // with no shape of their own take a floor across, so the window can't shrink them away.
     readonly property real minAcross: onPanel ? 0 : style === "text" || style === "dots" || i3Shape ? Kirigami.Units.gridUnit * 1.5 : 0
     // Every label: Plasma's general font's family and weight, the panel's other text, sized by the
-    // panel: ⅔ of its thickness (12 pt in a 24 px panel, the look closest to i3bar's), so the
-    // panel's height is the one control. Off a panel, where nothing sets a thickness, the general
-    // font's own size, as the pager's. Or the user's custom font (i3bar's bar { font }) at its own
-    // size. Set member by member where a label adds its own (bold).
+    // panel: ⅔ of its thickness, 16 px at most (12 pt, from the install's 24 px panel up, the look
+    // closest to i3bar's): a taller panel pads round it, as i3bar's bar { height } round its font.
+    // Off a panel, where nothing sets a thickness, the general font's own size, as the pager's. Or
+    // the user's custom font (i3bar's bar { font }) at its own size. Set member by member where a
+    // label adds its own (bold).
     readonly property bool custom: Plasmoid.configuration.customFont && Plasmoid.configuration.fontFamily !== "" && Plasmoid.configuration.fontSize > 0
     readonly property string labelFamily: custom ? Plasmoid.configuration.fontFamily : Kirigami.Theme.defaultFont.family
     readonly property int labelWeight: custom && Plasmoid.configuration.fontWeight > 0 ? Plasmoid.configuration.fontWeight : Kirigami.Theme.defaultFont.weight
@@ -47,7 +48,7 @@ PlasmoidItem {
     function pointsToPx(pt) {
         return pt * Screen.logicalPixelDensity * 25.4 / 72;
     }
-    readonly property real basePx: custom ? pointsToPx(Plasmoid.configuration.fontSize) : onPanel ? Math.max(8, Math.round(thickness * 2 / 3)) : pointsToPx(Kirigami.Theme.defaultFont.pointSize)
+    readonly property real basePx: custom ? pointsToPx(Plasmoid.configuration.fontSize) : onPanel ? Math.max(8, Math.min(16, Math.round(thickness * 2 / 3))) : pointsToPx(Kirigami.Theme.defaultFont.pointSize)
     // On a vertical panel the widest label must fit across its button: one size for all, so no
     // label is smaller than another (the button's padding: i3bar's 4 px and 1 px border a side).
     readonly property real labelPx: {

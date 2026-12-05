@@ -86,7 +86,7 @@ KCM.SimpleKCM {
                 onClicked: page.pickFont()
             }
             Kirigami.ContextualHelpButton {
-                toolTipText: i18n("Workspace labels in this font, at this size, in every style; for icons or other scripts in workspace names. A label too wide for its thumbnail or button shrinks to fit, and on a vertical panel every label takes the size the widest fits. A font taller than a horizontal panel overflows it: make the panel taller in its Edit Mode. Italic isn't kept. Unticked, Plasma's general font, sized by the panel's height. i3: bar { font }")
+                toolTipText: i18n("Workspace labels in this font, at this size, in every style; for icons or other scripts in workspace names. A label too wide for its thumbnail or button shrinks to fit, and on a vertical panel every label takes the size the widest fits. A font taller than a horizontal panel overflows it: make the panel taller in its Edit Mode. Italic isn't kept. Unticked, Plasma's general font, sized by the panel's height, up to 16 px. i3: bar { font }")
             }
         }
     }
