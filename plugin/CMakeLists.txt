@@ -48,8 +48,20 @@ endif()
 # KWin loads a plugin only into the KWin version it was built for (the IID ends in it), and a
 # package keeps its headers' timestamps, so after a KWin update make sees nothing newer and would
 # relink the old objects. A definition carrying the version changes every object's flags, so a new
-# KWin recompiles (and re-mocs) all of them. The version and KWin's version file are recorded for
-# tools/plugin-rebuild.sh and the path unit tools/install.sh writes.
+# KWin recompiles all of them. It re-mocs none: AUTOMOC's rule runs only when a header moc read is
+# newer than its timestamp, so moc's output would keep the old KWin's IID. So a build for another
+# KWin removes the timestamps, and autogen, finding its settings changed, re-mocs everything. The
+# marker is its own: a build left with new objects and an old moc has none, and is mended once.
+set(ki3_mocced "")
+if(EXISTS ${CMAKE_BINARY_DIR}/autogen-kwin-version)
+    file(READ ${CMAKE_BINARY_DIR}/autogen-kwin-version ki3_mocced)
+endif()
+if(NOT ki3_mocced STREQUAL "${KWin_VERSION}\n")
+    file(REMOVE ${CMAKE_BINARY_DIR}/kwini3helper_autogen/timestamp ${CMAKE_BINARY_DIR}/kwini3hold_autogen/timestamp)
+endif()
+file(WRITE ${CMAKE_BINARY_DIR}/autogen-kwin-version "${KWin_VERSION}\n")
+# The version and KWin's version file are recorded for tools/plugin-rebuild.sh and the path unit
+# tools/install.sh writes.
 foreach(target kwini3helper kwini3hold)
     target_compile_definitions(${target} PRIVATE KI3_KWIN_VERSION="${KWin_VERSION}")
 endforeach()

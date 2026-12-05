@@ -116,15 +116,6 @@ each setting belongs to).
 font work; not yet read. Next: `tools/capture-read` on it, then the diagnosis (i3 first: where a
 new window opens in a tabbed container, `manage.c`, `tree_open_con`).
 
-**139. A KWin update leaves the plugins built for the old KWin** (2026-12-04, the 6.8.4 update on
-both machines). `plugin/CMakeLists.txt`'s version definition recompiles every object, but AUTOMOC
-re-mocs nothing (CMake 4.3): `main.moc` keeps the old IID (`PluginFactoryInterface6.8.3` after a
-fresh configure for 6.8.4), so `tools/plugin-rebuild.sh` fails "The build is for another KWin" and
-KWin refuses the plugins; a clean build dir fixes it. Every user's KWin update hits it, so the fix
-goes to `stable` as a `v1.N.M`. Next: the spec (smaller workflow): the cause pinned in CMake's
-AUTOMOC dependency rules, the fix (likely the rebuild clearing the `*_autogen` dirs when
-`kwin-version` changes), and the CMakeLists comment made true.
-
 **140. Scenario 67 red once in `make test`: the widget's window grew mid-check** (2026-12-04, KWin
 6.8.4; green alone; red log `tests/live/out/20261204-130013-67-workspace-widget.*`). After the
 thumbnail was measured, the widget's window resized itself to 4936x720, was refit, then asked a

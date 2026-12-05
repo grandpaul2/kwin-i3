@@ -451,7 +451,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - **A package keeps its headers' timestamps** (Fedora's `config-kwin.h` dated days before the
   update), so after a KWin update make sees nothing newer than the old objects and relinks them,
   still for the old version. `plugin/CMakeLists.txt` makes the version a compile definition: a
-  changed definition recompiles and re-mocs every object (probed).
+  changed definition recompiles every object, but re-mocs none (CMake's AUTOMOC rule, under make
+  and Ninja, runs only when a header moc read is newer than its timestamp), and moc's output
+  carries the IID: so a new version removes the autogen timestamps too.
 - A plugin reloaded (an install, KWin's own effect reload) starts with nothing the script told the
   last instance (the saved trees, the floating set, the bars): each asks a reconfigure at load,
   and the script compares Stats with what it told and tells it again (`checkFrame`). A script
