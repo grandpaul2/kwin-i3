@@ -44,7 +44,8 @@ needs", where the README's Install step 4 has the banner for per-screen workspac
 animations row optional; the two to say the same. And the workspace widget placed by the install
 instead of by hand (README): Plasma's scripting adds it at a panel's end (`panel.addWidget`, as
 `tools/video/stage.sh`); its place, i3bar's (workspace buttons first, at the left), by the
-panel's applet order, the `AppletOrder` key read in the installed Plasma's source first; asked
+panel's applet order, set by the scripting's `widget.index` (plasma-workspace 6.8.4
+`shell/scripting/widget.cpp:112-140`, which rewrites the panel's `AppletOrder`); asked
 and given back as the install's Plasma rows are.
 
 **91. The first training video** (2026-11-05). Built: `tools/video/` (`README.md` there), which
