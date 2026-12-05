@@ -37,13 +37,15 @@ PlasmoidItem {
     // font's own size, as the pager's. Set member by member where a label adds its own (bold).
     readonly property string labelFamily: Kirigami.Theme.defaultFont.family
     readonly property int labelWeight: Kirigami.Theme.defaultFont.weight
-    readonly property real basePx: onPanel ? Math.max(8, Math.round(row.thickness * 2 / 3)) : Kirigami.Theme.defaultFont.pixelSize
+    // The panel's thickness, as the grid's (row.thickness, out of scope here).
+    readonly property real thickness: vertical ? width : height
+    readonly property real basePx: onPanel ? Math.max(8, Math.round(thickness * 2 / 3)) : Kirigami.Theme.defaultFont.pixelSize
     // On a vertical panel the widest label must fit across its button: one size for all, so no
     // label is smaller than another (the button's padding: i3bar's 4 px and 1 px border a side).
     readonly property real labelPx: {
         if (!vertical || widest.advanceWidth <= 0)
             return basePx;
-        const room = row.thickness - (i3Shape ? 2 * 4 + 2 : 4);
+        const room = thickness - (i3Shape ? 2 * 4 + 2 : 4);
         return Math.max(8, Math.min(basePx, Math.floor(basePx * room / widest.advanceWidth)));
     }
     readonly property font labelFont: Qt.font({
