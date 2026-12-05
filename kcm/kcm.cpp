@@ -300,11 +300,11 @@ public:
     // kwin-i3 style's own colours leave it to the scheme), so the bar's colour must suit it.
     Q_INVOKABLE bool readsOnBar(const QString &bar) const
     {
-        const QStringList rgb = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))
-                                    ->group(QStringLiteral("Colors:Window"))
-                                    .readEntry("ForegroundNormal", QStringLiteral("35,38,41")) // KColorScheme's own default
-                                    .split(QLatin1Char(','));
-        const QColor text = rgb.size() == 3 ? QColor(rgb[0].toInt(), rgb[1].toInt(), rgb[2].toInt()) : QColor(35, 38, 41);
+        // Read anew: the colour scheme may have changed while the page is open.
+        auto globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+        globals->reparseConfiguration();
+        // KConfigGui's colour entry: "r,g,b[,a]" or a name; KColorScheme's own default without one.
+        const QColor text = globals->group(QStringLiteral("Colors:Window")).readEntry("ForegroundNormal", QColor(35, 38, 41));
         const auto luminance = [](const QColor &c) {
             const auto lin = [](double v) {
                 return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);

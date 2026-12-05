@@ -56,7 +56,7 @@ fi
 # The i3bar look's Plasma Style (style/): installed unused; the settings page's Appearance tab picks it.
 if kpackagetool6 -t Plasma/Theme -u "$here/style" >/dev/null 2>&1 || kpackagetool6 -t Plasma/Theme -i "$here/style" >/dev/null 2>&1; then
     echo "install: the Plasma Style kwin-i3 (i3bar), for the settings page's Panel row"
-    python3 -I "$here/tools/plasma-settings.py" bar
+    python3 -I "$here/tools/plasma-settings.py" bar || echo "install: the panels' bar colour wasn't drawn again: Apply on the settings page's Appearance tab draws it" >&2
 else
     echo "install: the Plasma Style kwin-i3 (i3bar) didn't install: the Panel row can't apply it" >&2
 fi

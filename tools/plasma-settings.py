@@ -244,8 +244,11 @@ def bar():
     choice = read("kwinrc", group, "barColour")
     in_use = read("plasmarc", "Theme", "name") == "kwin-i3"
     # Once, for a user who had the i3bar look before the bar had a colour of its own: their shell
-    # was Breeze Dark, now their colour scheme; a light one's text wouldn't read on black.
-    if not choice and in_use and not reads_on_black():
+    # was Breeze Dark, now their colour scheme; a light one's text wouldn't read on black. A
+    # marker, as the page stores "i3" (the default) as no key at all, so a later install can't
+    # tell a choice from none.
+    marker = Path(STATE).with_name("bar-colour-moved")
+    if not choice and in_use and not marker.exists() and not reads_on_black():
         subprocess.run(
             [
                 "kwriteconfig6",
@@ -260,15 +263,17 @@ def bar():
             check=True,
         )
         choice = "scheme"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
         print(
             "install: the panels' colour set to the colour scheme's: its text wouldn't read on i3bar's black (settings page, Appearance, Bar colour)"
         )
     want = bar_svg(choice or "i3", read("kwinrc", group, "barCustomColour", "#000000"))
-    if path.read_text() == want:
-        return
-    path.write_text(want)
-    # A style in use isn't reloaded for a changed file: to Breeze and back, as the page does, a
-    # call answered on plasmashell's main thread between the two, so it handles the first first.
+    if path.read_text() != want:
+        path.write_text(want)
+    # A style in use isn't reloaded for a changed file, its colours included, which the package
+    # update just replaced too: to Breeze and back, as the page does, a call answered on
+    # plasmashell's main thread between the two, so it handles the first first.
     if in_use:
         theme = [
             "kwriteconfig6",

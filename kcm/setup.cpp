@@ -500,6 +500,7 @@ void SetupModel::save()
     QStringList failed;
     if (!m_barFailed.isEmpty())
         failed << m_barFailed;
+    m_barFailed.clear(); // one Apply's: the next draws anew or, unticked, not at all
     for (const Row &r : m_defs) {
         if (!m_wanted.contains(r.id) || m_wanted.value(r.id) == m_initial.value(r.id))
             continue;
@@ -547,7 +548,7 @@ void SetupModel::reconfigure() const
 // id="current-color-scheme"> element (ksvg svg.cpp:108-130).
 static QString barSvg(const QString &choice, const QString &custom)
 {
-    static const QRegularExpression hex(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
+    static const QRegularExpression hex(QRegularExpression::anchoredPattern(QStringLiteral("#[0-9A-Fa-f]{6}")));
     const QString head = QStringLiteral(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         "<!-- i3bar's bar (i3 4.24 i3bar/src/xcb.c:458, :2130): one fill, no borders, margins, mask or shadow, so square and flush. The settings page's Bar "
@@ -592,8 +593,14 @@ void SetupModel::drawBar(const QString &choice, const QString &custom)
 QString SetupModel::barWrite(const QString &choice, const QString &custom)
 {
     const QString path = barSvgPath();
-    if (path.isEmpty())
-        return QString();
+    if (path.isEmpty()) {
+        // Only a system-wide copy (or none, which the row's own check reports): not ours to write.
+        const bool elsewhere =
+            !QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("plasma/desktoptheme/kwin-i3/metadata.json")).isEmpty();
+        return elsewhere && (choice != QLatin1String("i3"))
+            ? i18nc("@info the reason a change failed", "the bar's colour (the Plasma Style is installed system-wide: make install)")
+            : QString();
+    }
     const QByteArray want = barSvg(choice, custom).toUtf8();
     QFile now(path);
     if (now.open(QIODevice::ReadOnly) && now.readAll() == want)
