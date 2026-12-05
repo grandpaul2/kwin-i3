@@ -115,3 +115,12 @@ install's Plasma rows for the style and panel); (b) presets offered at install (
 rounded corners, gaps) and an i3 purist one (the i3bar look, no gaps, square corners), each
 named, asked and given back as the install's Plasma rows are. Ties in with item 134 (which layer
 each setting belongs to).
+
+**141. The i3bar look on any colours** (2026-12-04). The Plasma Style (`style/`) ships its own
+`colors` (Breeze Dark's, with i3's highlight, `behaviour.md` H6, H7, H7a), and a Plasma Style
+covers the whole shell (H7), so ticking "Panels look like i3bar" sets Breeze Dark on every popup,
+tooltip and OSD, whatever colours the user had. Wanted: the bar alone black and i3bar's, the
+rest of the shell the user's colour scheme. Next: map what Plasma allows (a Plasma Style without
+`colors` follows the colour scheme; the panel SVG's own colours against the theme's
+`ColorScope`; the widget's text on a black panel under a light scheme), then bring the
+maintainer the strategy, a discussion before a spec.
