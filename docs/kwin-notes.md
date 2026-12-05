@@ -613,6 +613,24 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   and Cancel, and **do it unasked after a 30 s countdown**; `promptAll` shows every action (Sleep
   and Hibernate only where the machine can, `spdMethods`), with no countdown, Shut Down focused.
   Escape or a click outside cancels. Read from the source.
+- **A Plasma Style's `colors` file is blended over `kdeglobals` key by key**: libplasma opens it
+  as `KSharedConfig::openConfig(file)`, `FullConfig`, which includes `IncludeGlobals` (libplasma
+  6.8.4 `theme_p.cpp:377-394`). A style that sets only a few keys therefore keeps the user's
+  colour scheme for the rest, live. The exception is a `[Colors:X][Inactive]` subgroup:
+  KColorScheme reads one alone, with its built-in defaults for missing keys
+  (`kcolorscheme.cpp:344-356`).
+- **The panel's text and its popups' text are one colour**: neither the panel containment nor the
+  shell sets a `Kirigami.Theme.colorSet`, so both use the Window set. No Plasma Style can give
+  a panel a text colour of its own.
+- **A changed file in the Plasma Style in use isn't picked up**: libplasma watches only
+  `plasmarc` and reloads only for a new name (`theme_p.cpp:120-123`, `:362-364`).
+  `plasma-apply-desktoptheme` with the current name does nothing. The working reload is the name
+  set to `default`, then back, each written with Notify, with a call answered on plasmashell's
+  main thread between the two (an `evaluateScript`). Without that gap, plasmashell can read the
+  final name twice and skip the reload.
+- **KSvg colours an SVG from the scheme only inside `<style id="current-color-scheme">`**
+  (ksvg 6.32 `svg.cpp:108-130`): `class="ColorScheme-Background"` with `fill:currentColor` alone
+  draws black.
 
 ## The test KWin (`tools/testkwin.sh`)
 
