@@ -289,8 +289,8 @@ SetupModel::SetupModel(QObject *parent)
               i18nc("@option:check", "Panels look like i3bar"),
               i18n("Sets the Plasma Style \"kwin-i3 (i3bar)\": a flat panel in the bar colour below, square and without a shadow, over the colour scheme. Each "
                    "horizontal panel is "
-                   "set to 24 px and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels grow with the panel's "
-                   "height, set in its Edit Mode, not with Plasma's font size, unless the widget has a custom font. Plasma's settings: "
+                   "set to 24 px and not floating, its workspace widget in the i3 style, and stays where it is. The widget's labels follow the panel's "
+                   "height up to 16 px, set in its Edit Mode, not Plasma's font size, unless the widget has a custom font. Plasma's settings: "
                    "Colors & Themes, Plasma Style; a "
                    "panel's Edit Mode. i3: bar "
                    "{ colors { background }; height }"),
