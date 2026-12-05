@@ -5,8 +5,9 @@
 # change, its old value printed. Then KWin re-reads its settings.
 #   restore
 # The save: $XDG_STATE_HOME/kwin-i3/plasma-settings.json (~/.local/state). A record whose file is
-# "plasmashell" is a panel's setting (group "Panel <id>", key height or floating), read and written
-# through plasmashell's scripting as the page does. Only kreadconfig6, kwriteconfig6, busctl and the
+# "plasmashell" is a panel's setting (group "Panel <id>", key height or floating) or a kwin-i3
+# widget's on a panel (group "Panel <id> Applet <id>", key style), read and written through
+# plasmashell's scripting as the page does. Only kreadconfig6, kwriteconfig6, busctl and the
 # standard library.
 import json
 import os
@@ -49,12 +50,33 @@ def panel_script(js):
 
 
 def panel_id(e):
-    return int(e["group"].removeprefix("Panel "))
+    return int(e["group"].split()[1])
+
+
+def applet_id(e):
+    """The widget's id, or None for a panel's own setting."""
+    parts = e["group"].split()
+    return int(parts[3]) if len(parts) == 4 and parts[2] == "Applet" else None
+
+
+def widget_js(e):
+    """Script text: `w`, the widget, or a false value where it or its panel is gone."""
+    return (
+        f"var p = panelById({panel_id(e)}); var w = p && p.widgetById({applet_id(e)});"
+        " if (w) w.currentConfigGroup = ['General'];"
+    )
 
 
 def raw(e):
     """The key as written, or None where it isn't set (kreadconfig6 can't tell "" from unset:
     --default with a value no setting has can); a panel's, None where the panel is gone."""
+    if e["file"] == "plasmashell" and applet_id(e) is not None:
+        # The widget's own default where the key isn't set (its main.xml), as the page reads it.
+        v = panel_script(
+            widget_js(e)
+            + f" print(w ? String(w.readConfig('{e['key']}', 'thumbnails')) : '')"
+        )
+        return v or None
     if e["file"] == "plasmashell":
         v = panel_script(
             f"var p = panelById({panel_id(e)}); print(p ? String(p.{PANEL_KEYS[e['key']]}) : '')"
@@ -81,6 +103,13 @@ def raw(e):
 
 
 def write(e, value):
+    if e["file"] == "plasmashell" and applet_id(e) is not None:
+        # A style's name, as the page saved it: checked, as it becomes script text.
+        if value is not None and re.fullmatch(r"[A-Za-z0-9]+", value):
+            panel_script(
+                widget_js(e) + f" if (w) w.writeConfig('{e['key']}', '{value}');"
+            )
+        return
     if e["file"] == "plasmashell":
         # A number or a boolean, as the page saved it: checked, as it becomes script text.
         if value is not None and re.fullmatch(r"[0-9]+|true|false", value):

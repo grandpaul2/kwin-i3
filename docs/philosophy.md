@@ -119,7 +119,8 @@ against i3 and the code every so often, to catch what slipped.
   tab (their window rules, their workspaces' screens).
 - **One place for its settings: the settings page.** Plasma's KWin Scripts page opens it too.
   A Plasma widget's own look is the exception, set in the widget's configuration as every Plasma
-  widget's is (the workspace widget's Style).
+  widget's is (the workspace widget's Style); the page's "Panels look like i3bar" sets that Style
+  once, with the panels, as i3bar's look includes its workspace buttons.
   `kwinrc` holds the same settings, in i3's syntax where i3 has one, for a user who writes it by
   hand. Keys are set on the Keys tab and kept by kglobalaccel, so Plasma's Shortcuts page shows
   the same keys.

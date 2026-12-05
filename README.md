@@ -266,11 +266,11 @@ click does nothing (use Plasma's pager there).
 i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
 kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
 (i3bar)* (Breeze Dark with a flat black, square panel without a shadow) and each horizontal panel
-as high as i3bar's for the font of its workspace widget in an i3 style, else the general font (24 px at
-Plasma's default), and not floating. Panels keep their place, and what is on them. The Plasma Style is
-desktop-wide, so popups and tooltips turn dark too. Unticked and applied, the earlier style and
-panel settings come back; `make uninstall` gives them back too. With the widget's *i3* style
-beside it, the panel reads as i3bar.
+as high as i3bar's for the font of its workspace widget, else the general font (24 px at
+Plasma's default), and not floating, with its workspace widget in the *i3* style, i3bar's
+buttons. Panels keep their place, and what is on them. The Plasma Style is desktop-wide, so
+popups and tooltips turn dark too. Unticked and applied, the earlier style, panel settings and
+widget style come back; `make uninstall` gives them back too.
 
 ## Configuration
 
