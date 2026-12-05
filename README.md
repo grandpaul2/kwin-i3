@@ -254,8 +254,8 @@ Workspaces* (or *Add Widgets*). It is meant to sit just right of the application
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
 Its setting, *Style*: Thumbnails (the default), Text, i3
-(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its *Font*, for the two i3
-styles (i3bar's `bar { font }`), is Plasma's general font unless set. A workspace's
+(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its labels are
+Plasma's general font, sized by the panel: a taller panel, larger labels. A workspace's
 name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
 right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
 (or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a
@@ -266,8 +266,7 @@ click does nothing (use Plasma's pager there).
 i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
 kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
 (i3bar)* (Breeze Dark with a flat black, square panel without a shadow) and each horizontal panel
-as high as i3bar's for the font of its workspace widget, else the general font (24 px at
-Plasma's default), and not floating, with its workspace widget in the *i3* style, i3bar's
+24 px high and not floating, with its workspace widget in the *i3* style, i3bar's
 buttons. Panels keep their place, and what is on them. The Plasma Style is desktop-wide, so
 popups and tooltips turn dark too. Unticked and applied, the earlier style, panel settings and
 widget style come back; `make uninstall` gives them back too.

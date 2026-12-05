@@ -30,18 +30,35 @@ PlasmoidItem {
     readonly property bool showWindows: style === "thumbnails"
     // Off a panel the widget's thickness is its own height, which follows its content: the styles
     // with no shape of their own take a floor across, so the window can't shrink them away.
-    readonly property real minAcross: onPanel ? 0 : i3Shape ? i3Font.height + 2 * 3 + 2 : style === "text" || style === "dots" ? Kirigami.Units.gridUnit * 1.5 : 0
-    // The i3 styles' font: the widget's own (i3bar's bar { font }), else Plasma's general font, the
-    // panel's other text. A missing family or size is the general font's, member by member.
-    readonly property font labelFont: {
-        const c = Plasmoid.configuration, d = Kirigami.Theme.defaultFont;
-        if (!c.fontFamily || !(c.fontSize > 0))
-            return d;
-        return Qt.font({
-            family: c.fontFamily,
-            pointSize: c.fontSize,
-            weight: c.fontWeight > 0 ? c.fontWeight : d.weight
-        });
+    readonly property real minAcross: onPanel ? 0 : style === "text" || style === "dots" || i3Shape ? Kirigami.Units.gridUnit * 1.5 : 0
+    // Every label: Plasma's general font's family and weight, the panel's other text, sized by the
+    // panel: ⅔ of its thickness (12 pt in a 24 px panel, the look closest to i3bar's), so the
+    // panel's height is the one control. Off a panel, where nothing sets a thickness, the general
+    // font's own size, as the pager's. Set member by member where a label adds its own (bold).
+    readonly property string labelFamily: Kirigami.Theme.defaultFont.family
+    readonly property int labelWeight: Kirigami.Theme.defaultFont.weight
+    readonly property real basePx: onPanel ? Math.max(8, Math.round(row.thickness * 2 / 3)) : Kirigami.Theme.defaultFont.pixelSize
+    // On a vertical panel the widest label must fit across its button: one size for all, so no
+    // label is smaller than another (the button's padding: i3bar's 4 px and 1 px border a side).
+    readonly property real labelPx: {
+        if (!vertical || widest.advanceWidth <= 0)
+            return basePx;
+        const room = row.thickness - (i3Shape ? 2 * 4 + 2 : 4);
+        return Math.max(8, Math.min(basePx, Math.floor(basePx * room / widest.advanceWidth)));
+    }
+    readonly property font labelFont: Qt.font({
+        family: labelFamily,
+        weight: labelWeight,
+        pixelSize: labelPx
+    })
+    TextMetrics {
+        id: widest
+        font: Qt.font({
+            family: root.labelFamily,
+            weight: root.labelWeight,
+            pixelSize: root.basePx
+        })
+        text: root.spaces.map(s => Logic.label(s.num, s.name, i18nd("kwin", "Desktop %1", s.num))).reduce((a, b) => b.length > a.length ? b : a, "")
     }
     FontMetrics {
         id: i3Font
@@ -412,7 +429,7 @@ PlasmoidItem {
 
                 TextMetrics {
                     id: metrics
-                    font.pixelSize: Math.max(8, row.thickness * 0.5)
+                    font: root.labelFont
                     text: space.label
                 }
                 TextMetrics {
@@ -452,8 +469,9 @@ PlasmoidItem {
                         text: space.label
                         color: Kirigami.Theme.textColor
                         // Bold marks the focused thumbnail; Text stays quiet, its tint enough.
-                        font.bold: root.style === "thumbnails" && space.focused
-                        font.pixelSize: Math.max(8, Math.min(space.height, space.width) * 0.5)
+                        font.family: root.labelFamily
+                        font.weight: root.style === "thumbnails" && space.focused ? Font.Bold : root.labelWeight
+                        font.pixelSize: root.labelPx
                         fontSizeMode: Text.Fit          // a name shrinks to fit a small thumbnail
                         minimumPixelSize: 8
                         elide: Text.ElideRight
@@ -478,7 +496,12 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                         text: space.label
                         color: parent.own ? (space.focused || space.shown ? "#FFFFFF" : "#888888") : space.focused || space.shown ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.textColor, 0.6)
-                        font: root.labelFont
+                        font.family: root.labelFamily
+                        font.weight: root.labelWeight
+                        font.pixelSize: root.labelPx
+                        // Never shrunk on a horizontal panel: its button's width is this size's.
+                        fontSizeMode: root.vertical ? Text.Fit : Text.FixedSize
+                        minimumPixelSize: 8
                         elide: Text.ElideRight
                     }
                 }
