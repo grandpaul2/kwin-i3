@@ -1019,7 +1019,7 @@ again.
 | `frameActive`, `frameInactive` | `#4c7899`, `#333333` | `#rrggbb` | the ring's colour classes, i3's `focused`, `unfocused` (§7 L3) | the effect at once |
 | `frameIndicatorActive`, `frameIndicatorInactive` | `#3daee9`, empty | `#rrggbb`, or empty for the class's frame colour | the indicator side's colour per class (§7 L4) | the effect at once |
 | `frameOnFloating` | off | | ring on floating windows, in the same classes (§7 L11) | next pass |
-| `titleFont` | empty | a Qt font (`QFont::toString`), picked in the page's font dialog; empty: Plasma's window title font | the tab and stacked headers' font, and so their row (§6, the group bar) | the effect at once |
+| `titleFont` | empty | a Qt font (`QFont::toString`), picked in the page's font dialog; empty: Plasma's window title font, followed (the row's Default button empties it) | the tab and stacked headers' font, and so their row (§6, the group bar) | the effect at once |
 | `barColour`, `barCustomColour` | `i3`, `#000000` | `i3`, `scheme`, `custom`; `#rrggbb` | the panels' colour under the i3bar look (§11 H1, H1a); read by the settings page, not the script | the page's Apply |
 | `roundedCorners` | on | | §7 | the effect at once |
 | `holdEnabled` | on | | §7 | the effect at once |

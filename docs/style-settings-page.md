@@ -76,7 +76,7 @@ appended:
 - **Disabled, not hidden.** A control that can't apply (no plugins, its checkbox off, already
   right) stays on the page, greyed. A page whose rows come and go can't be learned.
 - **A way back from a slip.** Every edit waits for Apply. Reset drops every edit; Defaults
-  resets the tab shown (`docs/philosophy.md`, "How it presents itself"). A row where a slip is easy and hard to undo by hand (a colour) also gets a Default
+  resets the tab shown (`docs/philosophy.md`, "How it presents itself"). A row where a slip is easy and hard to undo by hand (a colour, a font) also gets a Default
   button of its own, greyed at the default.
 - **The page is tabs**, as Plasma's Window Behavior: Tiling, Gaps, Workspaces, Window Rules,
   Appearance, Keys, in Window Behavior's tab bar (flat, as wide as the page, drawn

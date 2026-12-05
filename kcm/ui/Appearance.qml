@@ -13,7 +13,9 @@ KCM.SimpleKCM {
     id: root
     title: i18nc("@title", "Appearance")
     readonly property var settings: kcm.settings
-    readonly property real frameColumn: Math.max(tiledLook.implicitWidth, hideEdgesBox.implicitWidth)
+    // The section's width: its widest dropdown, or the font row's unset label beside its Default
+    // button, whichever is wider (a picked font's name elides instead of moving the column).
+    readonly property real frameColumn: Math.max(tiledLook.implicitWidth, hideEdgesBox.implicitWidth, fontSizer.implicitWidth + titleFontDefault.implicitWidth + Kirigami.Units.smallSpacing)
     // The frame's width and colours apply wherever a frame is drawn.
     readonly property bool frameDrawn: settings.tiledLook === "frame" || settings.frameOnFloating
 
@@ -202,9 +204,17 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18nc("@label", "Group title font:")
             Kirigami.FormData.buddyFor: titleFontButton
             spacing: Kirigami.Units.smallSpacing
+            // Measures the unset label, never shown (a layout skips an invisible item).
+            QQC2.Button {
+                id: fontSizer
+                visible: false
+                text: i18nc("@action:button the default font", "Plasma's window title font")
+                icon.name: "preferences-desktop-font"
+            }
             QQC2.Button {
                 id: titleFontButton
-                Layout.preferredWidth: root.frameColumn
+                // With its Default button as wide as the section's dropdowns, as a colour row's bar.
+                Layout.preferredWidth: root.frameColumn - titleFontDefault.implicitWidth - parent.spacing
                 text: root.settings.titleFont ? kcm.fontName(root.settings.titleFont) : i18nc("@action:button the default font", "Plasma's window title font")
                 icon.name: "preferences-desktop-font"
                 Accessible.name: i18nc("@action:button %1 the font", "Group title font: %1", text)
@@ -214,6 +224,15 @@ KCM.SimpleKCM {
                     settingName: "titleFont"
                     extraEnabledConditions: kcm.frameAvailable
                 }
+            }
+            // Back to Plasma's window title font, followed again: picking it in the dialog stores
+            // it by name (docs/style-settings-page.md, "A way back from a slip").
+            QQC2.Button {
+                id: titleFontDefault
+                text: i18nc("@action:button a font back to its default", "Default")
+                enabled: kcm.frameAvailable && root.settings.titleFont !== ""
+                onClicked: root.settings.titleFont = ""
+                Accessible.name: i18nc("@action:button", "Group title font: default")
             }
             Help {
                 topic: i18nc("@item help topic", "the group title font")
