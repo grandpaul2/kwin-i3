@@ -3,6 +3,13 @@
 What changed between the versions that ran on a desktop. Newest first; the git log has the
 detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
+## v1.7.1 (2026-12-04)
+
+- **The plugins' rebuild after a Plasma update works again.** It rebuilt them, but the build kept
+  the old KWin's version in one generated file, so KWin refused them and the notification said
+  "The build is for another KWin". A new KWin now regenerates that file too; a build already
+  stuck this way mends itself on the next rebuild.
+
 ## v1.7.0 (2026-11-25)
 
 - **The plugins rebuild themselves after a Plasma update.** KWin loads a plugin only into the
