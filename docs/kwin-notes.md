@@ -631,6 +631,18 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - **KSvg colours an SVG from the scheme only inside `<style id="current-color-scheme">`**
   (ksvg 6.32 `svg.cpp:108-130`): `class="ColorScheme-Background"` with `fill:currentColor` alone
   draws black.
+- **QtSvg draws an 8-digit hex `fill` opaque** (SVG Tiny 1.2 has no `#rrggbbaa`): a colour's alpha
+  goes in `fill-opacity`, which QtSvg 6.11 renders about one step in 255 low on half the values.
+- **A Plasma Style's `[BlurBehindEffect] enabled` (its `plasmarc`) is one flag for the panel and
+  every Plasma Dialog and window** (libplasma 6.8.4 `theme_p.cpp:344-351`; read in plasma-workspace
+  `panelview.cpp:1387`, libplasma `dialog.cpp:239`, `plasmawindow.cpp:157`): no switch for the
+  panel alone, and the panel's mask is also its input region (`panelview.cpp:1395-1413`).
+- **A panel's length by script**: `panel.lengthMode`, `"fill"`, `"fit"` or `"custom"`, a quoted
+  string (plasma-workspace 6.8.4 `shell/scripting/panel.cpp:172-206`; anything else is fill);
+  custom's lengths, offset and alignment stay in the panel's config under fill.
+- **plasmashell keeps an applet's QML from its start**: `kpackagetool6 -u` installs the new one,
+  but a running plasmashell shows the old until it restarts
+  (`systemctl --user restart plasma-plasmashell`).
 
 ## The test KWin (`tools/testkwin.sh`)
 
