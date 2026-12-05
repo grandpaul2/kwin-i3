@@ -568,6 +568,11 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   `QT_MESSAGE_PATTERN="%{time process} %{message}"` and `console.warn` in the QML it times a page's
   build, from a worktree's build put first in `QT_PLUGIN_PATH`.
 
+- **plasmashell's scripting and a widget's config** (plasma-workspace 6.8.4
+  `shell/scripting/applet.cpp`): `readConfig(key, def)` ignores the widget's own `main.xml`
+  default, so pass it (an unset key otherwise reads as the given `def`); `writeConfig` saves
+  through the widget's config scheme and the widget redraws at once, no restart (checked live).
+  `widget.index` sets its place on a panel (`widget.cpp:112-140`, the panel's `AppletOrder`).
 - plasmashell's panel configuration view is a layer-shell surface in scope `dock`; the desktop view
   `desktop`; the edit-mode toolbar is QML inside the desktop view. "Show Panel Configuration" is
   libplasma's `configure` action.
