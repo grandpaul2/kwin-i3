@@ -109,3 +109,10 @@ rest of the shell the user's colour scheme. Next: map what Plasma allows (a Plas
 `colors` follows the colour scheme; the panel SVG's own colours against the theme's
 `ColorScope`; the widget's text on a black panel under a light scheme), then bring the
 maintainer the strategy, a discussion before a spec.
+
+**143. The workspace widget's optional custom font** (2026-12-04). The labels follow the panel
+(Plasma's General font, ⅔ of its thickness, `behaviour.md` Q5); a user with icon glyphs or other
+scripts in workspace names needs a font of their own, as i3's `bar { font }`. Decided: on the
+widget's Configure page, "Use a custom font" (unticked) and a picker, for every style with a
+label; ticked, the font as chosen (its size fixed), shrunk only to fit; the Panels row unchanged
+(24 px, no font read). Next: the spec, one review.
