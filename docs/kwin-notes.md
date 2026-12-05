@@ -573,6 +573,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   default, so pass it (an unset key otherwise reads as the given `def`); `writeConfig` saves
   through the widget's config scheme and the widget redraws at once, no restart (checked live).
   `widget.index` sets its place on a panel (`widget.cpp:112-140`, the panel's `AppletOrder`).
+- **A font set in points reports `pixelSize` -1** in QML and C++ alike, Plasma's General font
+  (`Kirigami.Theme.defaultFont`) included; a size needed in pixels is `pt / 72 × the logical DPI`
+  (`Screen.logicalPixelDensity * 25.4`), as QFont converts it. `Qt.font({pointSize})` doesn't help.
 - plasmashell's panel configuration view is a layer-shell surface in scope `dock`; the desktop view
   `desktop`; the edit-mode toolbar is QML inside the desktop view. "Show Panel Configuration" is
   libplasma's `configure` action.
