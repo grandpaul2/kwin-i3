@@ -86,6 +86,30 @@ check "Focus Up from c (the top) wraps to a, skipping the minimized b at the bot
 on b 'w.minimized = false;'
 check "b back in its place" wait_tree 1 "V[c a* b] ~f"
 
+# A shown scratchpad window minimized from outside goes back to the scratchpad (§10 V7, T29),
+# so Scratchpad Show still reaches it; restored from outside, it is shown here (§5 C10).
+client --title s
+check "s open, focused" poll active_is s
+key "Move to Scratchpad"
+key "Scratchpad Show"
+check "s shown" poll active_is s
+m=$(mark)
+on s 'w.minimized = true;'
+check "s minimized, focused: back in the scratchpad" wait_log '^.{9}SCRATCHPAD s hidden from workspace 1$' "$m"
+key "Scratchpad Show"
+check "  Scratchpad Show brings it back" poll active_is s
+on a 'workspace.activeWindow = w;'
+check "a focused, s shown" poll active_is a
+m=$(mark)
+on s 'w.minimized = true;'
+check "s minimized, unfocused: back in the scratchpad" wait_log '^.{9}SCRATCHPAD s hidden from workspace 1$' "$m"
+check "  the focus stays on a" poll active_is a
+m=$(mark)
+on s 'workspace.activeWindow = w;'
+check "s restored from outside: shown here" wait_log '^.{9}SCRATCHPAD s restored outside kwin-i3: shown here$' "$m"
+check "  focused" poll active_is s
+kclose s
+
 # A window whose minimum can't fit beside the others floats instead of hanging off the screen
 # (the plan's rule).
 for c in a c b f; do kclose "$c"; done

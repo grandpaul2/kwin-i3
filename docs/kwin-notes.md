@@ -229,6 +229,10 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - `doMinimize` activates the next window **before** `minimizedChanged`. Only if the window is still the
   active one (`activateNextWindow`, `activation.cpp:435`): a script that activates another window
   first, then minimizes, keeps that window active, and KWin picks nothing (probed, 6.8.3).
+- **A minimize takes the window's non-modal transients first**: `setMinimized` sets the flag, then
+  `doMinimize` minimizes them (`xdgshellwindow.cpp:672-680`, `updateMinimizedOfTransients`), then
+  emits the window's own `minimizedChanged` (6.8.4 `window.cpp:840-856`): each dialog's signal comes
+  before its parent's, with the parent's flag already set.
 - **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
   `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
   A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).

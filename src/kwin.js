@@ -4507,6 +4507,34 @@ var KI3 = (function () {
                     }
                     return;
                 }
+                // A shown scratchpad window minimized from outside: i3's move scratchpad on it
+                // (§10 V7, T29), else no key could reach it again. KWin minimizes a window's
+                // non-modal transients inside its doMinimize, before the window's own
+                // minimizedChanged and with its flag already set (window.cpp:840-856): a dialog
+                // whose parent chain is a minimized shown scratchpad window is left to that
+                // parent's send, which takes it along after the parent, T29's order.
+                if (hid && w.minimized && model.isScratchpad(hid)) {
+                    for (
+                        var t = w.transientFor, n = 0;
+                        t && n < 20;
+                        t = t.transientFor, n++
+                    ) {
+                        var tc = model.byWin[id(t)];
+                        if (
+                            t.minimized &&
+                            tc &&
+                            model.isScratchpad(tc) &&
+                            !model.inScratch(tc)
+                        ) {
+                            // Marked meanwhile, so a refused parent send leaves it V7's.
+                            model.setMinimized(key, true);
+                            return;
+                        }
+                    }
+                    sendOne(hid);
+                    if (model.inScratch(hid)) return;
+                    // Refused (a modal dialog in the send): V7's minimize, below.
+                }
                 var focusedBefore = model.focused;
                 var con = model.setMinimized(key, w.minimized); // i3's scratchpad rule (§5 C9)
                 // The focused window minimized and KWin's own pick not a window of the tree (none, the

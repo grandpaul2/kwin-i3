@@ -66,7 +66,8 @@ side effect of one, and kwin-i3 follows it where i3 refuses. Open, each its own 
 carrying a window's transients to its desktop, and a modal dialog's parent with it (V13, `+`
 with no reason): followed, where i3 moves the one container; (c) a client's own minimize (xdg
 `set_minimized`, `WM_CHANGE_STATE`), which i3 rejects (`handlers.c:849-858`), where V7's reason
-has it as the user's; (d) a client's maximize of a floating window, kept (V8 and R14 cover
+has it as the user's (a shown scratchpad window's is V7's send back to the scratchpad, whoever
+asks; a refusal here would take that case too); (d) a client's maximize of a floating window, kept (V8 and R14 cover
 tiling only); a fullscreen *floating* window's own move to another output, followed, where i3
 ignores every request of a fullscreen container. Not yet traced: `_NET_WM_FULLSCREEN_MONITORS`
 (V3's reason doesn't hold on X11), Wayland `set_fullscreen` with an output, a client's
