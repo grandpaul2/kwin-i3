@@ -147,7 +147,7 @@ from main) instead of the plain push.
 ## P5. Another KWin (`tools/box.sh`)
 
 A question about another distribution's KWin (a bug reported there, a red seen only there):
-the scenarios P1 or P2 would run, in an Arch container with Arch's KWin 6.8.2 (an Arch-based
+the scenarios P1 or P2 would run, in an Arch container with Arch's KWin 6.8.4 (an Arch-based
 user's, CachyOS's) on the host (`tools/box.sh build` once, then
 `tools/box.sh run bash -c 'make tools plugin && tests/live/run.sh NN-name.sh'`, in the
 background; `KI3_BOX_OUT=<dir>` keeps a red's output). It copies the checkout and writes nothing
