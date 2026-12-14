@@ -72,6 +72,16 @@ var Settings = (function () {
             type: "choice",
             def: "modifier titlebar",
             choices: ["off", "modifier", "titlebar", "modifier titlebar"],
+            // i3's other spellings (parser-specs/config.spec TILING_DRAG, cfg_tiling_drag): the
+            // two words either way, and its off words. The helper reads it the same way.
+            aliases: {
+                "titlebar modifier": "modifier titlebar",
+                0: "off",
+                no: "off",
+                false: "off",
+                disable: "off",
+                inactive: "off",
+            },
         },
         workspaceOutputs: { type: "outputs", def: "" }, // "1=DP-4 HDMI-A-1, 2=DP-6": a list per number
         workspaceAutoBackAndForth: { type: "bool", def: "false" }, // i3's workspace_auto_back_and_forth
@@ -111,6 +121,9 @@ var Settings = (function () {
         frameInactive: { type: "colour", def: "#333333" },
         frameIndicatorActive: { type: "colour", def: "#3daee9" },
         frameIndicatorInactive: { type: "colour", def: "" },
+        // i3's font for the tab and stacked headers, drawn by kwini3hold (it parses it: a Qt font
+        // string, QFont::toString); empty, Plasma's window title font.
+        titleFont: { type: "text", def: "" },
         // The frame on floating windows too, in the same colour classes (L11).
         frameOnFloating: { type: "bool", def: "false" },
         // How tiled windows look: i3's frame, their own title bars, or
@@ -128,6 +141,16 @@ var Settings = (function () {
         // its keys (the helper's key filter, plugin/keyoverride.h); off, Plasma's, as kglobalaccel
         // decides alone.
         keysOverride: { type: "bool", def: "true" },
+        // i3bar's bar { colors { background } } for Plasma's panels: read by the settings page
+        // only, which draws it into the Plasma Style "Panels look like i3bar" sets (behaviour.md
+        // H1a); here as every key of the group is. i3: i3bar's default #000000; scheme: the colour
+        // scheme's; custom: barCustomColour, i3's #rrggbb or #rrggbbaa (alpha as i3bar -t).
+        barColour: {
+            type: "choice",
+            def: "i3",
+            choices: ["i3", "scheme", "custom"],
+        },
+        barCustomColour: { type: "colourAlpha", def: "#000000" },
     };
     var values = {};
 
@@ -140,8 +163,12 @@ var Settings = (function () {
             var n = parseInt(text, 10);
             return n >= t.min && n <= t.max ? n : null;
         }
-        if (type === "choice")
-            return t.choices.indexOf(text) >= 0 ? text : null;
+        if (type === "choice") {
+            var c = text.replace(/\s+/g, " ");
+            if (t.aliases && Object.prototype.hasOwnProperty.call(t.aliases, c))
+                c = t.aliases[c];
+            return t.choices.indexOf(c) >= 0 ? c : null;
+        }
         // "WxH", 0 and -1 allowed (Rules.parseSize); i3 writes "75 x 50": spaces are taken and
         // the value given back without them.
         // Below -1 is no size (Rules.parseSize): refused here, so it logs its WARN.
@@ -152,6 +179,13 @@ var Settings = (function () {
                 : null;
         }
         if (type === "text") return text; // the rules, parsed by Rules
+        // i3's #rrggbbaa; ff is opaque, given back as #rrggbb.
+        if (type === "colourAlpha") {
+            var ca = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(text);
+            if (!ca) return null;
+            var aa = (ca[2] || "ff").toLowerCase();
+            return "#" + ca[1].toLowerCase() + (aa === "ff" ? "" : aa);
+        }
         if (type === "colour")
             return text === ""
                 ? ""

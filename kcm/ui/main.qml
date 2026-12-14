@@ -1,5 +1,5 @@
 // kwin-i3's page: the script's settings as Plasma's own pages lay theirs out, in tabs (as Window
-// Behavior's): Tiling, Gaps, Workspaces, Window Rules, Frame and Keys, each a page
+// Behavior's): Tiling, Gaps, Workspaces, Window Rules, Appearance and Keys, each a page
 // of its own file, loaded by name ("Keys" is also QtQuick's attached Keys). The banners say the
 // state above every tab. Defaults resets the tab shown (kcm.currentTab, kcm.cpp). Every control
 // says what it is to a screen reader (tools/a11y.py audit; docs/style-settings-page.md,
@@ -61,6 +61,16 @@ KCM.AbstractKCM {
                 onTriggered: tabs.currentIndex = 2   // Workspaces
             }
         }
+        // The i3bar look in a colour the colour scheme's text won't read on (§11 H6): Plasma's
+        // panels take their text from the scheme, so a black bar under a light one is dark on
+        // dark. Said while it is pending too, before Apply makes it.
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            position: Kirigami.InlineMessage.Position.Header
+            type: Kirigami.MessageType.Warning
+            visible: kcm.setup.wanted.panel === true && root.settings.barColour !== "scheme" && !kcm.readsOnBar(root.settings.barColour === "custom" ? root.settings.barCustomColour : "#000000")
+            text: root.settings.barColour === "custom" && /^#[0-9a-fA-F]{6}[0-9a-fA-F]{2}$/.test(root.settings.barCustomColour) ? i18nc("@info", "The colour scheme's text may not read on this bar colour over what is behind the panels: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.") : i18nc("@info", "The colour scheme's text won't read on this bar colour: Plasma's panels take their text colour from the colour scheme. Bar colour \"Colour scheme's\" always reads.")
+        }
         // A Plasma setting that couldn't be changed on Apply.
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -82,7 +92,7 @@ KCM.AbstractKCM {
             id: tabs
             property int currentIndex: 0
             readonly property int count: tabNames.length
-            readonly property var tabNames: [i18nc("@title:tab", "Tiling"), i18nc("@title:tab", "Gaps"), i18nc("@title:tab", "Workspaces"), i18nc("@title:tab", "Window Rules"), i18nc("@title:tab", "Frame"), i18nc("@title:tab", "Keys")]
+            readonly property var tabNames: [i18nc("@title:tab", "Tiling"), i18nc("@title:tab", "Gaps"), i18nc("@title:tab", "Workspaces"), i18nc("@title:tab", "Window Rules"), i18nc("@title:tab", "Appearance"), i18nc("@title:tab", "Keys")]
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             implicitHeight: 34
@@ -171,7 +181,7 @@ KCM.AbstractKCM {
         anchors.fill: parent
         currentIndex: tabs.currentIndex
         Repeater {
-            model: ["Tiling.qml", "Gaps.qml", "Workspaces.qml", "WindowRules.qml", "Frame.qml", "Keys.qml"]
+            model: ["Tiling.qml", "Gaps.qml", "Workspaces.qml", "WindowRules.qml", "Appearance.qml", "Keys.qml"]
             Loader {
                 required property string modelData
                 source: modelData

@@ -8,14 +8,12 @@ them, with floating windows keeping your own decoration), the mouse (i3's tiling
 resize, focus on the frame), the resize mode, keys for your keyboard layout, and atomic layout
 changes. The script runs without them, and the settings page says at its top when they aren't loaded.
 
-**Status: in beta**: public but unannounced, used daily by a few people; report bugs with a
-capture (Install, step 6). Install the `stable` branch: each version there has been in daily
-use on `main` first and passed the tests on Plasma 6.7 and 6.8. Feature complete since v1.0.0.
-The core of i3 is here, tabbed and stacked layouts included; what is left out is deliberate
-(urgency, marks, the scratchpad). The goal is i3's feel inside Plasma,
-not all of i3: from here the work is making it configurable and reliable, not adding more of i3
-(the scope and its reasons are in `docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
-`OPEN.md` what is open.
+**Status: complete**, and public as is: no support is promised, and it is updated on the
+maintainer's own schedule. Install the `stable` branch: each version there has been in daily use
+on `main` first and passed the tests on Plasma 6.7 and 6.8. The core of i3 is here, tabbed and
+stacked layouts included; what is left out is deliberate (urgency, marks): the goal is i3's feel
+inside Plasma, not all of i3 (`docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
+`OPEN.md` what is open, `CONTRIBUTING.md` what to expect of a bug report or a pull request.
 
 Why one script rather than a tiling script plus a workspace script: i3's tree has to be the single
 truth, so that windows move *among each other* instead of being contents of fixed divisions.
@@ -38,6 +36,8 @@ The defaults are i3's with `$mod` = Meta, registered as KWin global shortcuts na
 | Meta+A | focus the parent container (i3's `focus parent`): a split or a group then moves, splits or turns tabbed as one |
 | Meta+Shift+Space | floating toggle |
 | Meta+Space | focus mode toggle (tiling / floating) |
+| Meta+Shift+minus | send the window to the **scratchpad** (with Meta+A, its container or the workspace's windows): it floats and hides, its dialogs with it (Plasma shows it minimized, on every desktop) |
+| Meta+minus | show the scratchpad: the hidden window sent longest ago comes to the workspace you are on, centred; press again to hide it, again for the next. Restoring one from the task manager or Alt+Tab brings it here too; Floating Toggle tiles it out of the scratchpad. On a layout where Shift+minus isn't `_`, rebind the first |
 | Meta+R, then J/K/L/; or the arrows | i3's **resize mode** (plugins): Meta+R enters, a banner on the focused window says so; J/Left shrink the width, ;/Right grow it, L/Up shrink the height, K/Down grow it, by 10 % (holding a key repeats); kwin-i3's other keys do nothing, Plasma's own shortcuts (volume, screenshot) still run; Return, Escape or Meta+R leave. The four resize actions have no flat key; bind one on the Keys page if you want |
 | Meta+Return, Meta+D | the default terminal (System Settings ▸ Default Applications; plugins), KRunner |
 | Meta+Shift+E | end session: log out (Plasma asks first), or sleep, shut down or Plasma's logout screen, as set on the Keys page |
@@ -55,7 +55,8 @@ workspace back and forth**; **workspace next / prev** (among those in use, wrapp
 **on output** forms; and for each direction, **focus output**, **move to output** (the window to
 that output's visible workspace; the focus stays) and **move workspace to output** (the whole
 workspace; the output it leaves shows the one it showed before), each also as **next** and
-**primary** output; and **workspace N** and **move to workspace N** with no back and forth. The setting
+**primary** output; and **workspace N** and **move to workspace N** with no back and forth; and **focus child**
+(Focus Parent's way back down). The setting
 `workspaceAutoBackAndForth` makes Meta+N for the workspace you are on go back, as i3's
 `workspace_auto_back_and_forth`. And **move to workspace next / prev** (and on output): the
 focused window to that workspace; the focus stays.
@@ -130,10 +131,11 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
 
 1. **Get it**, into `~/kwin-i3` (the steps below assume that path):
    `git clone -b stable https://github.com/grandpaul2/kwin-i3 ~/kwin-i3 && cd ~/kwin-i3`.
-   `stable` is the tested version; `main` is where the work lands first, a few days ahead.
+   `stable` is the tested version; `main` is where the work lands first.
 2. **Install**: `make install`. It links the script into KWin and turns it on, builds and
-   installs the plugins (they draw the frame and run the mouse: the table below) and the settings
-   page, and changes nothing else. The first time it may say KWin didn't load the plugins yet:
+   installs the plugins (they draw the frame and run the mouse: the table below), the settings
+   page and the i3bar look's Plasma Style (unused until you pick it), and changes none of Plasma's
+   settings (`make uninstall` lists and removes everything it wrote). The first time it may say KWin didn't load the plugins yet:
    they load at the next login.
 3. **Log out and in.** KWin reads a newly linked script, and the plugins' and settings page's
    paths, only at login. kwin-i3 is running when your windows tile; its settings are in System
@@ -144,15 +146,16 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    window it moves, and a key kwin-i3 shares with Plasma's shortcuts (Meta+arrows for quick
    tiling, Meta+D, Meta+V, Meta+R, Meta+E, Meta+L, Meta+W for the Overview, Meta+0,
    Meta+Shift+Left/Right) runs kwin-i3's command, with Meta+T kept from Plasma's tile editor
-   (the **Keys** tab's "On a key conflict, kwin-i3's key wins", which needs the plugins; the
+   (the **Keys** tab's "On a key conflict, these keys win", which needs the plugins; the
    Overview stays on the screen's top-left corner and Grid View on Meta+G). Plasma's own values
-   are back when kwin-i3 is released or removed. Two things kwin-i3 can't decide this way are
+   are back when kwin-i3 is released or removed. Three things kwin-i3 can't decide this way are
    rows on the settings page (System Settings > Window Management > kwin-i3): each screen
    switching workspaces alone, on the **Workspaces** tab (with it off, a workspace switch changes
    every monitor; the page says so in a banner, with **Review…**); and, optional, window
    animations set to None, on the **Window Rules** tab (opening and closing, maximizing,
    minimizing, full screen and desktop switching; i3 has none; the animation speed stays as it
-   is). These are **Plasma's settings, not kwin-i3's**: tick each one you want, then **Apply**,
+   is); and, optional, the panels' i3bar look, on the **Appearance** tab ("Optional: the i3bar look",
+   below). These are **Plasma's settings, not kwin-i3's**: tick each one you want, then **Apply**,
    the same as changing them in System Settings. kwin-i3 keeps
    what each was: untick it and Apply to put it back (one you changed since stays as you set it).
    **With two or more monitors**, give each workspace its screen too (the
@@ -165,7 +168,8 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    `~/kwin-i3/tools/capture`, on a key you don't use (Meta+Shift+B is free on a stock Plasma). Press it
    right after something goes wrong: it asks for a note and saves what kwin-i3 saw in the seconds
    before to `~/.local/state/kwin-i3/captures/<time>/`: its log, a screenshot of every screen, and
-   the open windows' titles. Look it over, then send that folder (zipped) with your report.
+   the open windows' titles. To report it, look the folder over, then attach it (zipped) to an issue; no reply is
+   promised (`CONTRIBUTING.md`).
 
 **After a Plasma update**: nothing to do. The plugins work only with the KWin version they were
 built against, so kwin-i3 rebuilds them itself, in the background, as soon as the update lands,
@@ -195,7 +199,7 @@ its top when the plugins aren't loaded.
 | plugin | adds | without it |
 |---|---|---|
 | `kwini3hold` (an effect) | the tiling drag's highlight and move cursor; i3's 1 px frame around tiling windows (width and colours in the settings), blue on the active one: tiling windows lose their title bars and the frame is drawn in the room the tiles leave, outside the window, so none of the app is covered. Floating windows keep your decoration (Breeze or any theme). And atomic layout changes: windows that move together land in the same frame | tiling windows keep their title bars; on a fast output, a frame or two of wallpaper where a window is about to land |
-| `kwini3helper` (a KWin plugin) | **the tiling drag and resize** (Meta+drag, a title-bar drag, Meta+right-drag; see "Mouse" above); focus on the frame: hover on it focuses its window, a click on it activates and raises, as on i3's border (and nothing reaches the desktop beneath); **panel popups forgive a stray pointer**: while one has the focus, focus follows mouse waits 1.5 s, so crossing the gap of a floating panel doesn't close it (every other focus change stays as you set it); and **keys for your keyboard layout**: Meta+1 … 0, Meta+Shift+1 … 0 and the `;` keys follow the key position on any layout (KWin matches the symbol a key types, so on German Meta+Shift+2 is Meta+"), refitted when you switch layouts; keys you set yourself are left alone; and **the key override**: with "On a key conflict, kwin-i3's key wins" on (the default), a key kwin-i3 shares with Plasma's shortcuts runs kwin-i3's command, and Meta+T doesn't open Plasma's tile editor | with focus follows mouse and no delay, a floating panel's popups close when the pointer crosses the gap (turn off the panel's floating); on a layout that isn't US, set those keys on the settings page; a shared key runs Plasma's shortcut |
+| `kwini3helper` (a KWin plugin) | **the tiling drag and resize** (Meta+drag, a title-bar drag, Meta+right-drag; see "Mouse" above); focus on the frame: hover on it focuses its window, a click on it activates and raises, as on i3's border (and nothing reaches the desktop beneath); **panel popups forgive a stray pointer**: while one has the focus, focus follows mouse waits 1.5 s, so crossing the gap of a floating panel doesn't close it (every other focus change stays as you set it); and **keys for your keyboard layout**: Meta+1 … 0, Meta+Shift+1 … 0 and the `;` keys follow the key position on any layout (KWin matches the symbol a key types, so on German Meta+Shift+2 is Meta+"), refitted when you switch layouts; keys you set yourself are left alone; and **the key override**: with "On a key conflict, these keys win" on (the default), a key kwin-i3 shares with Plasma's shortcuts runs kwin-i3's command, and Meta+T doesn't open Plasma's tile editor | with focus follows mouse and no delay, a floating panel's popups close when the pointer crosses the gap (turn off the panel's floating); on a layout that isn't US, set those keys on the settings page; a shared key runs Plasma's shortcut |
 
 `make plugin-install` builds both, puts them under `~/.local/lib/kwin-i3/qt6plugins` (a hash in
 each file name: KWin never unloads a library), loads them into the running KWin, and writes a
@@ -224,10 +228,10 @@ window once.
 
 kwin-i3's own page in System Settings > Window Management: every setting a user would change
 (internal values stay in kwinrc), in tabs as Plasma's Window Behavior page: Tiling, Gaps, Workspaces (with Plasma's per-screen
-workspace switching), Window Rules (with Plasma's window animations), Frame
+workspace switching), Window Rules (with Plasma's window animations), Appearance
 and **Keys** (kwin-i3's keys rebound in one list instead of KWin's). A key another shortcut also holds
 is set all the same: which of the two runs is the key override's (the Keys tab, "On a key
-conflict, kwin-i3's key wins", on by default). Apply takes effect at once, with or without the plugins.
+conflict, these keys win", on by default). Apply takes effect at once, with or without the plugins.
 **Defaults** resets only the tab shown: kwin-i3's settings to their defaults, and a Plasma
 setting there back to what it was before kwin-i3 changed it.
 
@@ -241,17 +245,35 @@ KWin library, so a Plasma update doesn't turn it off.
 Plasma's pager draws every desktop as all your outputs side by side, and every desktop, used or
 not; with per-output desktops a workspace lives on one output, so half of each thumbnail is
 empty. kwin-i3's widget, **kwin-i3 Workspaces**, shows every workspace in use (windows on it, or an
-output showing it, as i3bar does), each at its own output's shape with its windows, the shown
+output showing it, as i3bar does), each at its own output's shape with its windows, the visible
 ones marked (more strongly on the output with focus); a click is Meta+N, a scroll goes to the
 next or previous one. `make widget-install` (QML only: nothing to build, nothing to redo after a
 Plasma update), then on the panel: right-click the pager, *Show Alternatives*, *kwin-i3
 Workspaces* (or *Add Widgets*). It is meant to sit just right of the application launcher, where
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
-Its settings: *Numbers only*, for a small panel. A workspace's
-name is its desktop's, set in System Settings > Virtual Desktops: a named one is labelled
-"2 mail" (kwin-i3 never renames a desktop). The widget is kwin-i3's: without kwin-i3 running, a
+Its setting, *Style*: Thumbnails (the default), Text, i3
+(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its labels are
+Plasma's general font, sized by the panel: a taller panel, larger labels. *Use a custom font*
+(i3bar's `bar { font }`, for icons or other scripts in workspace names) sets a font and size of
+your own instead. A workspace's
+name is its desktop's, one name shown in the widget, the pager and the Overview: name one by
+right-clicking it in the widget, *Rename Workspace*, or in kwin-i3's settings, Workspaces, *Name*
+(or System Settings > Virtual Desktops). A named one is labelled with its name as typed ("mail", or "2:mail" if you type the number). The widget is kwin-i3's: without kwin-i3 running, a
 click does nothing (use Plasma's pager there).
+
+### Optional: the i3bar look
+
+i3bar's bar is a flat black strip at the screen's edge. To give Plasma's panels that look, tick
+kwin-i3's settings, Appearance, *Panels look like i3bar*, and Apply: it sets the Plasma Style *kwin-i3
+(i3bar)* (a flat, square panel without a shadow, over your colour scheme) and each horizontal panel
+24 px high, the screen's full width and not floating, with its workspace widget in the *i3* style, i3bar's
+buttons. Panels keep their edge and screen, and what is on them. *Bar colour* below it picks the panels'
+colour: i3's black, the colour scheme's, or your own, which may be see-through (blurred while
+Desktop Effects' Blur is on). The panels' text stays the colour
+scheme's, so on a light scheme black doesn't read (the page says so) and the colour scheme's
+does. Popups and tooltips keep your colour scheme, with i3's blue for a selection. Unticked and applied, the earlier style, panel settings and
+widget style come back; `make uninstall` gives them back too.
 
 ## Configuration
 
@@ -293,6 +315,7 @@ reaches the plugins directly.
 | `[Script-kwin-i3] workspaceOutputs` | empty | i3's `workspace N output A B …`: `1=DP-4 HDMI-A-1, 2=DP-6` (connector names, `kscreen-doctor -o`; a list per workspace, the first connected output wins). At login each output shows the lowest workspace free and not set to another output; an empty workspace with a workspace output opens on its output; an output that appears takes the workspaces set to it and shows its lowest, else a free one. An output that goes away leaves its workspaces on the first output for good: only a workspace output brings one back, as in i3. A reload moves no workspace that exists |
 | `[Script-kwin-i3] workspaceAutoBackAndForth` | false | i3's `workspace_auto_back_and_forth`: Meta+N for the focused workspace shows the one focused before; Meta+Shift+N for it sends the window there |
 | `[Script-kwin-i3] keysOverride` | `true` | a key kwin-i3 shares with a Plasma shortcut runs kwin-i3's command, as i3 grabs its own keys, and Meta+T is held from KWin's tile editor (plugins); `false`, the Plasma shortcut runs |
+| `[Script-kwin-i3] barColour`, `barCustomColour` | `i3`, `#000000` | the panels' colour while the settings page's "Panels look like i3bar" is on (i3's `bar { colors { background } }`): `i3` (black), `scheme` (the colour scheme's), `custom` (`barCustomColour`, `#rrggbb`, or `#rrggbbaa` to see through it, as i3bar's `-t`); the page draws it at Apply, and `make install` again |
 | `[Script-kwin-i3] debugLog` | `false` | also send every log line over D-Bus to `tools/logsink.py` as it happens (the test KWin's log; nothing listens on a desktop). Either way the last 2000 lines are kept in memory for `Dump State` and `tools/capture` (`docs/debugging.md`) |
 | `[Script-kwin-i3] holdEnabled` | `true` | the atomic-layout effect's kill switch (plugins) |
 | `[Script-kwin-i3] holdTimeoutMs` | `200` | how long the old layout may be held for a slow window, 10-2000 ms (Sway's too) |
@@ -304,8 +327,8 @@ reaches the plugins directly.
 | `[Script-kwin-i3] roundedCorners` | `true` | tiling windows' corners rounded 5 px, as Breeze's, the frame following them, in `frame` and `bare` (plugins: without them tiling windows keep their title bars, and with them their theme's corners). Floating windows keep their theme's corners either way |
 | `[Script-kwin-i3] frameOnFloating` | `false` | floating windows lose their title bar too and get the frame in the same colours (plugins; not a window that draws its own title bar). How kwin-i3 remembers a floating window across a reload: with the plugins, the effect keeps the set; without them, KWin's keep-above flag, which kwin-i3 sets on every floating window and treats as its own (a window you keep above yourself, in no tile when kwin-i3 loads, is adopted as floating) |
 
-**An app that floats at its old tiled size**: a floated window comes back at the size it opened
-with, as in i3, but an app that saves its own size (most KDE apps) and last closed tiled opens
+**An app that floats at its old tiling size**: a floated window comes back at the size it opened
+with, as in i3, but an app that saves its own size (most KDE apps) and last closed tiling opens
 asking for that tiled size. i3's answer is a `for_window … resize set` line; here it is a Plasma
 window rule, which KWin applies before the window shows: System Settings > Window Management >
 Window Rules > Add New…, *Window class* the app's (Detect Window Properties finds it), then Add
@@ -330,10 +353,10 @@ session names show only on a tab holding one terminal.
 Dialogs, transients, modals, splash and utility windows and non-resizable windows float; a
 window on all desktops is i3's sticky floating: it floats and follows the workspace its output shows (`docs/behaviour.md` §3; the unbound action Sticky Toggle, as i3's `sticky toggle`); panels, the desktop,
 popups and Plasma's system windows are never in it (i3's dock, root and override-redirect kinds). kwin-i3 assumes one activity: windows on other activities aren't
-handled yet (`LATER.md` item 5).
+handled (`docs/behaviour.md` R15).
 
 On Wayland a dialog carries no type, so one that names no parent window, isn't modal and can be
-resized opens tiled (some of KDE's warnings do). Meta+Shift+Space floats it.
+resized opens tiling (some of KDE's warnings do). Meta+Shift+Space floats it.
 
 Plasma's panels: the common setups work as they are (any edge, floating or not, any visibility,
 a panel on each output); windows tile in the space a panel leaves. If something looks off after
@@ -345,8 +368,6 @@ you change a panel's settings, adjust the panel, or log in again.
 make test        # unit tests (node) + live tests (each in its own headless KWin)
 make build       # src/ -> package/contents/code/main.js (edit src/, never the built file)
 make plugin      # the two plugins, into plugin/build
-make fuzz        # 5 min of random actions with pixel invariants (docs/fuzz-design.md; held during the Stage)
-make mutate      # the unit tests against deliberate faults; mutate-live from a worktree
 make tools       # tools/bin/ei-send, the input tool (make test builds it; tests/live/run.sh alone doesn't)
 make lint-tools  # the pinned JS formatter and linter, into node_modules (once per checkout)
 make format      # every language's formatter, rewriting (before each commit)
@@ -358,12 +379,12 @@ virtual 1280x720 outputs, its own D-Bus session and its own config. `tools/testc
 awkward windows (fixed size, large minimum, dialog, slow to appear, retitled); `tools/inject.py`
 sends real input through libei; `tools/shot.py` reads pixels. A bug seen on the desktop becomes a
 file with `tools/capture` (the recent log and kwini3hold's events, the state, a screenshot, a
-note; read with `tools/capture-read`, `docs/debugging.md`), then a live test, watched red, then a fix.
-A red scenario leaves its output and kwin-i3's log in `tests/live/out/`. `CONTRIBUTING.md` is how
-to start and how a change lands (pull requests); `AGENTS.md` has the working rules in full.
+note; read with `tools/capture-read`, `docs/debugging.md`).
+A red scenario leaves its output and kwin-i3's log in `tests/live/out/`. `AGENTS.md` has
+the working rules, `docs/testing.md` which runs a change needs.
 
 Docs: `docs/README.md` is the map. `docs/philosophy.md` (what it is for), `docs/plan.md` (scope
-and decisions), `docs/behaviour.md` (what it does, exactly) and the fuzzer's design (`docs/fuzz-design.md`).
+and decisions), `docs/behaviour.md` (what it does, exactly).
 
 ## License
 

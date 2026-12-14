@@ -117,11 +117,16 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   monitors, which a probe reproduces with three outputs swapping {0,1} for {2} and back. KWin
   refuses to disable the last output from a config change, so the placeholder itself can't be.
   The placeholder's saved state outlives the session that saved it: a window not fullscreen the
-  last time every monitor slept is sent "not fullscreen" the next time, then "fullscreen" again on
-  waking. A page's own fullscreen (a video's F key in a browser) ends at the first and doesn't
-  come back with the second: the window wakes in the browser's fullscreen of the whole page.
-  Nothing a script can stop (the request has no signal, and the page's state is the client's);
-  monitors that keep their hot-plug line in standby never reach the placeholder.
+  last time every monitor slept is sent "not fullscreen" as they go (a suspend: the client
+  answers only on waking), then "fullscreen" again on waking. A page's own fullscreen (a video in
+  Firefox or Chromium) ends at the first and doesn't come back with the second: the window wakes
+  in the browser's fullscreen of the whole page. A script can cancel the first unseen (6.7.4 and
+  6.8.3): `restore` runs in `updateOutputs` just before `outputsChanged` (the script's
+  `screensChanged`, same call stack), and a Wayland client's configure waits on a 0 ms timer
+  (`scheduleConfigure`), so `fullScreen = true` there reaches the client as no change. The window
+  then reads `fullScreen` true and `resizeable` true (`isResizable` is false only while fullscreen
+  is requested). Probed with real Firefox 160 and Chromium 157 swapping two outputs for one.
+  Monitors that keep their hot-plug line in standby never reach the placeholder.
 - A monitor unplugged under a fullscreen X11 window in its tile: the window passes through its
   pre-tile size (the tile's unmanage) and KWin puts it fullscreen on the remaining monitor in the
   same millisecond; on replug it comes back covering its own (probed on 6.8.2). Nothing for
@@ -221,7 +226,28 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   motion (`pointer_input.cpp:950`) and every activation.
 - Closing: `closed()` fires, then KWin activates a successor (`activateNextWindow`: the window under
   the pointer if NextFocusPrefersMouse, else its focus chain), then `windowRemoved`.
-- `doMinimize` activates the next window **before** `minimizedChanged`.
+- `doMinimize` activates the next window **before** `minimizedChanged`. Only if the window is still the
+  active one (`activateNextWindow`, `activation.cpp:435`): a script that activates another window
+  first, then minimizes, keeps that window active, and KWin picks nothing (probed, 6.8.3).
+- **A minimize takes the window's non-modal transients first**: `setMinimized` sets the flag, then
+  `doMinimize` minimizes them (`xdgshellwindow.cpp:672-680`, `updateMinimizedOfTransients`), then
+  emits the window's own `minimizedChanged` (6.8.4 `window.cpp:840-856`): each dialog's signal comes
+  before its parent's, with the parent's flag already set.
+- **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
+  `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
+  A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).
+- **A window restored under a still pointer is activated under focus follows mouse** (probed
+  6.8.3), against KWin's own intent (`window.cpp:2930-2935`: an enter focuses only if the pointer
+  moved since `focusMousePosition`). The touch and tablet handlers run the same
+  `InputDeviceHandler::update` as the pointer on every minimize change, stacking change and desktop
+  switch (`input.cpp:3617-3619`), and each writes its own position into the one
+  `focusMousePosition` (`:3711`, `:3718`), so the pointer's next enter at a still position counts as
+  a move. Focus policy alone decides it: click to focus, nothing; `nextFocusPrefersMouse` plays no
+  part (probed, branch `probe-show-focus`). kwin-i3 sets the activation aside after a scratchpad
+  show (`behaviour.md` B5).
+- **A refused minimize** (`isMinimizable()` false: a special window not transient, an applet
+  popup, a KWin rule): `setMinimized` returns before `minimizedChanged`, so the flag a script
+  wrote stays false (`window.cpp:847`; from the source: the probe's Force rule never matched).
 - After a monitor unplug KWin can activate a window whose desktop its monitor no longer shows.
 - `activateWindow` of a window Show Desktop hides turns Show Desktop off; Plasma's edit mode turns
   it on. Scripts can't read Show Desktop (no property), but `callDBus` to `/KWin`
@@ -411,6 +437,15 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 
 ## Plugins and effects (`plugin/`)
 
+- **Inside KWin, Qt's fonts are not Plasma's settings live**: kwin_wayland runs on its own QPA
+  (`main_wayland.cpp:320`), so `QGuiApplication::font()` is Plasma's General font as KWin last read it (a live update unconfirmed),
+  and the Window title font (`kdeglobals [WM] activeFont`, what Breeze's title bars use through
+  `QFontDatabase::systemFont(TitleFont)`, `decorations/settings.cpp:175`) is read from `kdeglobals`
+  by the effect itself, watched with `KConfigWatcher` and on D-Bus: Plasma's fonts page writes
+  `kdeglobals` without KConfig's notify and sends `org.kde.KDEPlatformTheme.refreshFonts` on
+  `/KDEPlatformTheme` instead (plasma-workspace `kcms/fonts/fonts.cpp:132-136`). With `activeFont` unset, the fallback follows
+  a General font change only once KWin's own copy has; a GL texture is freed only where GL is
+  current (a bar's `width = -1`, drawn again at the next paint).
 - **Both plugins are version-locked to the exact KWin release** (6.8.3 `src/plugin.h`: the IID is
   `org.kde.kwin.PluginFactoryInterface` / `EffectPluginFactory` + `KWIN_PLUGIN_VERSION_STRING`,
   major.minor.patch, "a binary extension must be recompiled with every new KWin release"). A stale
@@ -474,7 +509,8 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - An effect with no `requestedEffectChainPosition` sits at 0, before Slide (50), and draws with data
   Slide never offset.
 - `CrossFadeEffect::redirect` snapshots synchronously through the active chain: an active CrossFade
-  subclass must bypass itself while snapshotting or the snapshot is blank.
+  subclass must bypass itself while snapshotting or the snapshot is blank (KWin draws the window
+  while snapshotting from 6.8.4, dcfb7711; the bypass stays for older KWins).
 - `OffscreenQuickView` is exported but 6.7.5 gives no texture access: only a `QuickSceneEffect` can
   draw a scene; otherwise upload a QPainter image as a `GLTexture`.
 - A GL texture is freed only where GL is current (mark stale, clear in the paint). A QHash copy
@@ -512,7 +548,7 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - The window actions' stock defaults change: `[MouseBindings] CommandAll1` is `Activate, raise
   and move` and `CommandAll3` `Activate, raise and resize` (`kwin.kcfg:49,55`; the latter new,
   `options.cpp:843`), where 6.7.5 has `Move` and `Resize`: a floating window moved with Meta+left
-  takes the focus on 6.8, as i3's (`click.c:274`), and keeps the old focus on 6.7.
+  takes the focus on 6.8, as i3's (`click.c:277`), and keeps the old focus on 6.7.
 
 ## Plasma
 
@@ -536,6 +572,14 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   `QT_MESSAGE_PATTERN="%{time process} %{message}"` and `console.warn` in the QML it times a page's
   build, from a worktree's build put first in `QT_PLUGIN_PATH`.
 
+- **plasmashell's scripting and a widget's config** (plasma-workspace 6.8.4
+  `shell/scripting/applet.cpp`): `readConfig(key, def)` ignores the widget's own `main.xml`
+  default, so pass it (an unset key otherwise reads as the given `def`); `writeConfig` saves
+  through the widget's config scheme and the widget redraws at once, no restart (checked live).
+  `widget.index` sets its place on a panel (`widget.cpp:112-140`, the panel's `AppletOrder`).
+- **A font set in points reports `pixelSize` -1** in QML and C++ alike, Plasma's General font
+  (`Kirigami.Theme.defaultFont`) included; a size needed in pixels is `pt / 72 × the logical DPI`
+  (`Screen.logicalPixelDensity * 25.4`), as QFont converts it. `Qt.font({pointSize})` doesn't help.
 - plasmashell's panel configuration view is a layer-shell surface in scope `dock`; the desktop view
   `desktop`; the edit-mode toolbar is QML inside the desktop view. "Show Panel Configuration" is
   libplasma's `configure` action.
@@ -573,6 +617,36 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   and Cancel, and **do it unasked after a 30 s countdown**; `promptAll` shows every action (Sleep
   and Hibernate only where the machine can, `spdMethods`), with no countdown, Shut Down focused.
   Escape or a click outside cancels. Read from the source.
+- **A Plasma Style's `colors` file is blended over `kdeglobals` key by key**: libplasma opens it
+  as `KSharedConfig::openConfig(file)`, `FullConfig`, which includes `IncludeGlobals` (libplasma
+  6.8.4 `theme_p.cpp:377-394`). A style that sets only a few keys therefore keeps the user's
+  colour scheme for the rest, live. The exception is a `[Colors:X][Inactive]` subgroup:
+  KColorScheme reads one alone, with its built-in defaults for missing keys
+  (`kcolorscheme.cpp:344-356`).
+- **The panel's text and its popups' text are one colour**: neither the panel containment nor the
+  shell sets a `Kirigami.Theme.colorSet`, so both use the Window set. No Plasma Style can give
+  a panel a text colour of its own.
+- **A changed file in the Plasma Style in use isn't picked up**: libplasma watches only
+  `plasmarc` and reloads only for a new name (`theme_p.cpp:120-123`, `:362-364`).
+  `plasma-apply-desktoptheme` with the current name does nothing. The working reload is the name
+  set to `default`, then back, each written with Notify, with a call answered on plasmashell's
+  main thread between the two (an `evaluateScript`). Without that gap, plasmashell can read the
+  final name twice and skip the reload.
+- **KSvg colours an SVG from the scheme only inside `<style id="current-color-scheme">`**
+  (ksvg 6.32 `svg.cpp:108-130`): `class="ColorScheme-Background"` with `fill:currentColor` alone
+  draws black.
+- **QtSvg draws an 8-digit hex `fill` opaque** (SVG Tiny 1.2 has no `#rrggbbaa`): a colour's alpha
+  goes in `fill-opacity`, which QtSvg 6.11 renders about one step in 255 low on half the values.
+- **A Plasma Style's `[BlurBehindEffect] enabled` (its `plasmarc`) is one flag for the panel and
+  every Plasma Dialog and window** (libplasma 6.8.4 `theme_p.cpp:344-351`; read in plasma-workspace
+  `panelview.cpp:1387`, libplasma `dialog.cpp:239`, `plasmawindow.cpp:157`): no switch for the
+  panel alone, and the panel's mask is also its input region (`panelview.cpp:1395-1413`).
+- **A panel's length by script**: `panel.lengthMode`, `"fill"`, `"fit"` or `"custom"`, a quoted
+  string (plasma-workspace 6.8.4 `shell/scripting/panel.cpp:172-206`; anything else is fill);
+  custom's lengths, offset and alignment stay in the panel's config under fill.
+- **plasmashell keeps an applet's QML from its start**: `kpackagetool6 -u` installs the new one,
+  but a running plasmashell shows the old until it restarts
+  (`systemctl --user restart plasma-plasmashell`).
 
 ## The test KWin (`tools/testkwin.sh`)
 
@@ -610,14 +684,13 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   `busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s '...'`
   (panel `hiding`: none, autohide, dodgewindows, windowsgobelow; `shell/scripting/panel.cpp:321`).
 - It can be recorded: KWin refuses `zkde_screencast_unstable_v1` only to sandboxed clients
-  (6.8.2 `wayland_server.cpp`, `restrictedInterfaces`), so a plain client gets a PipeWire node
-  (`tools/video/screencast.c`). The stream sends a frame per repaint, none while nothing changes,
-  so a recording stops at the last change; GStreamer's `-e` file is finished only on SIGINT.
+  (6.8.2 `wayland_server.cpp`, `restrictedInterfaces`), so a plain client gets a PipeWire node (a
+  recorder that did this is in git history, `tools/video/`). The stream sends a frame per repaint,
+  none while nothing changes, so a recording stops at the last change; GStreamer's `-e` file is finished only on SIGINT.
 - With its private config empty, apps draw dark text on a dark palette until a colour scheme or
   look-and-feel is applied (`plasma-apply-lookandfeel -a org.kde.breezedark.desktop`).
 - A launch through kglobalaccel (Meta+Return's terminal) inherits KWin's own environment, `HOME`
-  and working directory included, not the caller's (`tools/video/record` sets both before
-  `testkwin.sh`).
+  and working directory included, not the caller's (set both before `testkwin.sh`).
 - `org.kde.kwin.Scripting.loadScript` is overloaded (`s`, `ss`): dbus-python's introspection picks
   `s` and aborts on two arguments; pass `signature="ss"`.
 - It renders on the real GPU: antialiased pixels differ by vendor (an arc pixel: NVIDIA 55,48,48,

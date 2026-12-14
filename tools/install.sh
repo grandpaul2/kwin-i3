@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # make install: every step that needs no choice (docs/plan.md, "Install and first run"): the
-# script linked and enabled, the plugins, the settings page. Safe to run again: an update is
+# script linked and enabled, the plugins, the settings page, the i3bar look's Plasma Style. Safe to run again: an update is
 # git pull, then make install, which reloads a running kwin-i3. The choices (the keys other
 # shortcuts hold, Plasma's settings) wait for the first run, after the log-out; this changes none.
 #   KI3_SCRIPTS_DIR   KWin's user script dir (default $XDG_DATA_HOME/kwin/scripts; tests)
@@ -53,6 +53,13 @@ if [[ -f $watched ]]; then
     fi
 fi
 "$here/tools/kcm-install.sh"
+# The i3bar look's Plasma Style (style/): installed unused; the settings page's Appearance tab picks it.
+if kpackagetool6 -t Plasma/Theme -u "$here/style" >/dev/null 2>&1 || kpackagetool6 -t Plasma/Theme -i "$here/style" >/dev/null 2>&1; then
+    echo "install: the Plasma Style kwin-i3 (i3bar), for the settings page's Panel row"
+    python3 -I "$here/tools/plasma-settings.py" bar || echo "install: the panels' bar colour wasn't drawn again: Apply on the settings page's Appearance tab draws it" >&2
+else
+    echo "install: the Plasma Style kwin-i3 (i3bar) didn't install: the Panel row can't apply it" >&2
+fi
 loaded() { [[ $(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting isScriptLoaded s kwin-i3 2>/dev/null) == "b true" ]]; }
 if loaded; then
     # An update: the new script in place of the old (it re-tiles the windows once).
@@ -69,7 +76,8 @@ if loaded; then
 else
     echo
     echo "install: done. Log out and in once: KWin finds a new script and its plugins only at login."
-    echo "  Then open System Settings > Window Management > kwin-i3: a banner there names any Plasma"
-    echo "  setting kwin-i3 needs; the page changes it when you tick it, and gives it back."
+    echo "  Then open System Settings > Window Management > kwin-i3: a banner there says so if"
+    echo "  your screens don't switch workspaces alone, the one Plasma setting kwin-i3 needs. Plasma's"
+    echo "  settings on that page change only when you tick them, and go back when you untick them."
     echo "  make uninstall takes all of it out again."
 fi

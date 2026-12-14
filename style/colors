@@ -1,0 +1,34 @@
+# i3's focused colours over the colour scheme (docs/behaviour.md H7a): a selection's fill
+# #285577 and the focus decoration #4c7899 (i3bar/src/xcb.c:470-471). Only these keys: libplasma
+# opens this file with kdeglobals blended in (KConfig::FullConfig), so every other key is the
+# user's colour scheme, followed live. No [Group][Inactive] subgroup: KColorScheme reads one
+# alone, with built-in defaults for the rest (kcolorscheme.cpp:344-356).
+
+[Colors:Button]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:Complementary]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:Header]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:Selection]
+BackgroundNormal=40,85,119
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:Tooltip]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:View]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153
+
+[Colors:Window]
+DecorationFocus=76,120,153
+DecorationHover=76,120,153

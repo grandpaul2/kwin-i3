@@ -39,7 +39,8 @@ orchestrator whose cost can't be bounded at launch.
 5. **The mechanical checks**, before any agent: `python3 .claude/skills/foundation-sweep/check.py`
    from the repo root (read-only; it takes about a second). It finds what a script can: a ≠ row naming no reason,
    an = row whose note carries a ≠, history and stamps in the standing docs, a broken table row,
-   `behaviour.md` §11 against the code's defaults. Fix those first, as settled at step 1; what
+   `behaviour.md` §11 against the code's defaults, and an i3 name cited (`` `name` (`file.c:N`) ``)
+   that isn't at or around its lines (B still reads every citation the script can't). Fix those first, as settled at step 1; what
    is left goes to every finder as `CHECKED`, already found: the cheapest findings, and ones the agents
    miss. A new mechanical
    check, once a sweep shows one is possible, goes into `check.py`.
@@ -58,7 +59,8 @@ by default, **each fact with one owner**, so nothing is found twice:
 | C2. The KWin seam | `src/kwin.js` but the tiling drag | `behaviour.md` §5, §6, §10, §12-14 |
 | C3. The plugins | `plugin/*.cpp`, and `src/kwin.js`'s tiling drag and resize (their script side) | `behaviour.md` §1, §7-9 |
 
-Fewer when little changed (merge C1 into C2); never more than six finders. The C areas compare
+Fewer when little changed: merge C1 into C2, and C3 into C2 when `git diff --stat BASE..HEAD --
+plugin` is under 200 lines; never more than six finders. The C areas compare
 code with rows, a mechanical reading: run them on a cheaper model than the session's (Sonnet
 where the harness offers it) and let the evaluation say whether they missed more. Each
 area's file is read as its agent finishes.

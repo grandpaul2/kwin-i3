@@ -13,7 +13,7 @@ include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 # Emptied at every configure (make plugin configures each time), so bin holds only what is built
-# now: the test KWins and the fuzzer load from it, and a renamed or retired plugin left there
+# now: the test KWins load from it, and a renamed or retired plugin left there
 # would be loaded by every test.
 file(REMOVE_RECURSE ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

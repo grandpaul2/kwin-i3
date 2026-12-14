@@ -1,11 +1,8 @@
 tools/bin/
-tests/fuzz/out/
-tests/fuzz/out.*/
 plugin/build/
 kcm/build/
 __pycache__/
 tests/live/out/
 CLAUDE.local.md
 .claude/settings.local.json
-videos/
 node_modules/

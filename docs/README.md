@@ -16,10 +16,10 @@ home and point there from the other.
 | how the settings page looks and reads | `style-settings-page.md` |
 | how a press travels through KWin to kwin-i3, and the hover cursor (`kwin-notes.md` holds KWin's traps, this the path) | `pointer.md` |
 | what a session checks at its start and tidies at its end | `session-start.md`, `session-end.md` |
-| work for now / held until the Stage ends | `../OPEN.md` / `../LATER.md` (the only open lists) |
+| unfinished work / work held | `../OPEN.md` / `../LATER.md` (the only open lists) |
 | installing and configuring, for a user | `../README.md` |
-| how an agent works here, and how work lands (pull requests) | `../AGENTS.md` (`../CLAUDE.md` loads it for Claude Code) |
-| the same, short, for a person | `../CONTRIBUTING.md` |
+| how an agent works here, and how work lands | `../AGENTS.md` (`../CLAUDE.md` loads it for Claude Code) |
+| what an outsider can expect of an issue or a pull request | `../CONTRIBUTING.md` |
 | what changed, by release | `../CHANGELOG.md` |
 
 ## Standing docs: kept true
@@ -38,14 +38,13 @@ Edited in place whenever what they describe changes, in the same commit as the c
   **`session-end.md`**: procedures.
 - **`kwin-notes.md`**: KWin's behaviour as found, by topic; a new trap gets a line, a wrong one is
   corrected in place.
-- **`fuzz-design.md`**: the fuzzer and the capture key (tools still in use).
 - **`pointer.md`**: a press's path through KWin 6.7.5 to kwin-i3, kept true as `kwin-notes.md`.
 
 ## Writing one
 
 - A new decision goes straight into its home above (a standing decision in `plan.md`, a
   behaviour in `behaviour.md`), with its reason in a clause. The proposal and the options weighed
-  belong in the pull request or the conversation, not in a file in the tree.
+  belong in the working notes or the conversation, not in a file in the tree.
 - A review's findings land in the code, `behaviour.md`, `OPEN.md` or `LATER.md`; the review
   itself is not kept as a file.
 - The words a user reads: `style-settings-page.md` (the glossary) and `philosophy.md`, "How it

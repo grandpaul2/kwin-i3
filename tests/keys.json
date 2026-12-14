@@ -6,6 +6,8 @@
     "Layout Tabbed": ["Meta+W"],
     "Focus Parent": ["Meta+A"],
     "Floating Toggle": ["Meta+Shift+Space"],
+    "Move to Scratchpad": ["Meta+_"],
+    "Scratchpad Show": ["Meta+-"],
     "Focus Mode Toggle": ["Meta+Space"],
     "Fullscreen": ["Meta+F"],
     "Close": ["Meta+Shift+Q"],

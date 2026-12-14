@@ -388,9 +388,20 @@ void TilingDrag::loadConfig()
 {
     auto config = m_watcher->config();
     config->reparseConfiguration();
-    const QString mode = config->group(QStringLiteral("Script-kwin-i3")).readEntry("tilingDrag", QStringLiteral("modifier titlebar"));
-    m_modifierDrag = mode.contains(QLatin1String("modifier"));
-    m_titlebarDrag = mode.contains(QLatin1String("titlebar"));
+    // As src/settings.js reads it: one of i3's spellings (parser-specs/config.spec TILING_DRAG:
+    // the two words either way, its off words), else the default, as a value that doesn't parse
+    // (behaviour.md §13).
+    const QString mode = config->group(QStringLiteral("Script-kwin-i3")).readEntry("tilingDrag", QStringLiteral("modifier titlebar")).simplified();
+    static const QStringList offWords =
+        {QStringLiteral("off"), QStringLiteral("0"), QStringLiteral("no"), QStringLiteral("false"), QStringLiteral("disable"), QStringLiteral("inactive")};
+    if (offWords.contains(mode)) {
+        m_modifierDrag = m_titlebarDrag = false;
+    } else if (mode == QLatin1String("modifier") || mode == QLatin1String("titlebar")) {
+        m_modifierDrag = mode == QLatin1String("modifier");
+        m_titlebarDrag = !m_modifierDrag;
+    } else {
+        m_modifierDrag = m_titlebarDrag = true; // both words either way, or the default (the script logs the WARN)
+    }
     const auto group = config->group(QStringLiteral("Script-kwin-i3"));
     m_floatMin = parseSize(group.readEntry("floatingMinimumSize", QString()), QSize(75, 50));
     m_floatMax = parseSize(group.readEntry("floatingMaximumSize", QString()), QSize(0, 0));
@@ -626,6 +637,7 @@ bool TilingDrag::pressGroup(Window *window, PointerButtonEvent *event, bool resi
     m_groupLeft = event->position.x() < all.center().x();
     m_groupTop = event->position.y() < all.center().y();
     m_groupActive = true;
+    m_groupMovingTold = false;
     tellGroupCursor(true);
     m_taken |= event->button;
     m_button = event->button;
@@ -660,6 +672,18 @@ void TilingDrag::tellGroupCursor(bool on)
 // into the resized whole (kwin-i3 lays the tree out exactly at the release).
 void TilingDrag::groupMotion(const QPointF &pos)
 {
+    // The script holds the pointer's focus off from the first motion to the drop ("Floated
+    // Moved"), as i3's drag_pointer grabs the pointer (drag.c:176-197). A press that never moves
+    // sends nothing.
+    if (!m_groupMovingTold) {
+        m_groupMovingTold = true;
+        auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"),
+                                                  QStringLiteral("/component/kwin"),
+                                                  QStringLiteral("org.kde.kglobalaccel.Component"),
+                                                  QStringLiteral("invokeShortcut"));
+        msg << QStringLiteral("kwin-i3 Floated Moving");
+        QDBusConnection::sessionBus().asyncCall(msg);
+    }
     tellGroupCursor(true);
     const QPointF d = pos - m_groupPress;
     QRectF to = m_groupUnion;
@@ -1064,9 +1088,10 @@ bool TilingDrag::pointerButton(PointerButtonEvent *event)
         // Anywhere in the window, with no threshold (i3's floating modifier, click.c), and no
         // activation: i3 starts the drag before it focuses anything (step 2 before 3), and after
         // the drop the focus stays unless the dragged window had it (§9 G1). With
-        // tiling_drag off or titlebar (G3): the press is swallowed all the same, or KWin's
-        // window-action filter would float the window (G4's reason); it activates, as G4 does.
-        if (!m_modifierDrag) {
+        // tiling_drag off or titlebar (G3), or nowhere to drop (has_drop_targets, G4): the press
+        // is swallowed all the same, or KWin's window-action filter would float the window (G4's
+        // reason), and it activates, as i3's step 3 focuses after step 2 declines (click.c:277).
+        if (!m_modifierDrag || !m_dropTargets) {
             window->performMousePressCommand(Options::MouseActivateAndRaise, event->position);
             m_taken |= Qt::LeftButton;
             return true;
@@ -1339,7 +1364,9 @@ bool TilingDrag::pressBar(PointerButtonEvent *event)
         }
         return true;
     }
-    if (left && withMod && m_modifierDrag) {
+    // Nowhere to drop (G4): the tab click below, which focuses the tab, as i3's step 3 on a
+    // decoration (click.c:260-275).
+    if (left && withMod && m_modifierDrag && m_dropTargets) {
         takePress(shown, Qt::LeftButton, event->position, false, QString(), false);
         m_tab = QStringLiteral("%1:%2").arg(bar->key).arg(index);
         return true;

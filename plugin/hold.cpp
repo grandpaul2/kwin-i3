@@ -20,6 +20,7 @@
 #include <KSharedConfig>
 
 #include <QDBusConnection>
+#include <QFontDatabase>
 #include <QFontMetrics>
 #include <QGuiApplication>
 #include <QImage>
@@ -95,6 +96,25 @@ Hold::Hold()
     // itself: only a --notify write reaches one (effecthandler.cpp). So this hears it directly.
     connect(workspace(), &Workspace::configChanged, this, &Hold::loadConfig);
     loadConfig();
+    // The fonts page writes several kdeglobals keys at once: read the title font once they settle.
+    m_fontSettle.setSingleShot(true);
+    m_fontSettle.setInterval(200);
+    connect(&m_fontSettle, &QTimer::timeout, this, &Hold::loadTitleFont);
+    m_globalsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
+    connect(m_globalsWatcher.get(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() == QLatin1String("WM") || group.name() == QLatin1String("General")) {
+            m_fontSettle.start();
+        }
+    });
+    // Plasma's fonts page writes kdeglobals without KConfig's notify and announces the change on
+    // D-Bus instead (plasma-workspace kcms/fonts/fonts.cpp:132-136, refreshFonts).
+    QDBusConnection::sessionBus().connect(QString(),
+                                          QStringLiteral("/KDEPlatformTheme"),
+                                          QStringLiteral("org.kde.KDEPlatformTheme"),
+                                          QStringLiteral("refreshFonts"),
+                                          this,
+                                          SLOT(fontsRefreshed()));
+    loadTitleFont();
     // A new instance holds nothing kwin-i3 told the last one (the saved trees, the floating set,
     // the bars): a reconfigure makes kwin-i3 ask Stats and tell it all again (kwin.js checkFrame),
     // however this one was loaded (an install, KWin's own reload). The helper asks one too.
@@ -194,6 +214,11 @@ void Hold::loadConfig()
     m_indicatorColour[1] = optColour("frameIndicatorInactive", QColor());
     m_frameOnFloating = group.readEntry("frameOnFloating", false);
     m_roundedCorners = group.readEntry("roundedCorners", true);
+    const QString titleFont = group.readEntry("titleFont", QString());
+    if (titleFont != m_titleFontSetting) {
+        m_titleFontSetting = titleFont;
+        loadTitleFont();
+    }
     updateRadii();
     effects->addRepaintFull();
     if (!m_enabled) {
@@ -1177,7 +1202,7 @@ void Hold::paintBar(const RenderTarget &renderTarget,
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing);
         p.fillRect(QRectF(0, 0, width, bar.height), pal.color(QPalette::Window));
-        QFont font = QGuiApplication::font();
+        QFont font = m_titleFont;
         p.setFont(font);
         const QFontMetrics fm(font);
         // A tab's rect: equal widths (a stacked bar's rows equal heights), the last taking what
@@ -1807,9 +1832,45 @@ QStringList Hold::Events() const
     return m_events;
 }
 
+void Hold::fontsRefreshed()
+{
+    m_fontSettle.start();
+}
+
+// kwin-i3's titleFont (i3's font), else Plasma's Window title font (kdeglobals [WM] activeFont, KDecoration's title font), else Qt's
+// title font; a tab row from it by i3's render_deco_height (render.c:27-33): the font's height + 4,
+// + 1 when odd. A changed row reaches kwin-i3 through a reconfigure (it asks Stats on each).
+void Hold::loadTitleFont()
+{
+    auto config = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    config->reparseConfiguration();
+    // kwin-i3's own (titleFont, i3's font) first, then Plasma's.
+    const QString spec = config->group(QStringLiteral("WM")).readEntry("activeFont", QString());
+    QFont font;
+    if (m_titleFontSetting.isEmpty() || !font.fromString(m_titleFontSetting)) {
+        if (spec.isEmpty() || !font.fromString(spec)) {
+            font = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+        }
+    }
+    const int h = QFontMetrics(font).height();
+    const int row = h > 0 ? h + 4 + (h & 1) : m_barRow; // a font that measures nothing: the row stays
+    if (font != m_titleFont) {
+        m_titleFont = font;
+        for (auto &[key, bar] : m_bars) {
+            bar.width = -1; // drawn again in the new font at the next paint (no GL context here)
+        }
+        effects->addRepaintFull();
+    }
+    if (row != m_barRow) {
+        m_barRow = row;
+        QMetaObject::invokeMethod(workspace(), &Workspace::reconfigure, Qt::QueuedConnection);
+    }
+}
+
 QVariantMap Hold::Stats() const
 {
     QVariantMap m;
+    m[QStringLiteral("barRow")] = m_barRow;
     m[QStringLiteral("enabled")] = m_enabled;
     m[QStringLiteral("supported")] = supported();
     m[QStringLiteral("open")] = m_open;

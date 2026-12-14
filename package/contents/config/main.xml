@@ -119,6 +119,10 @@
     <entry name="frameIndicatorInactive" type="String">
       <default></default>
     </entry>
+    <!-- i3's font for tabbed and stacked headers: a Qt font string; empty, Plasma's window title font -->
+    <entry name="titleFont" type="String">
+      <default></default>
+    </entry>
     <entry name="frameOnFloating" type="Bool">
       <default>false</default>
     </entry>
@@ -138,6 +142,14 @@
       <default>200</default>
       <min>10</min>
       <max>2000</max>
+    </entry>
+    <!-- the panels' colour under "Panels look like i3bar" (the settings page only): i3, scheme, custom -->
+    <entry name="barColour" type="String">
+      <default>i3</default>
+    </entry>
+    <!-- barColour custom's colour: i3's #rrggbb, or #rrggbbaa with alpha (i3bar -t) -->
+    <entry name="barCustomColour" type="String">
+      <default>#000000</default>
     </entry>
   </group>
 </kcfg>

@@ -1,7 +1,7 @@
 # Style: kwin-i3's settings page
 
 How the System Settings page (`kcm/ui/`) looks and reads. **The page is finished, and it is the
-standard**: Tiling, Gaps, Workspaces, Window Rules, Frame and Keys, as they stand, are what this
+standard**: Tiling, Gaps, Workspaces, Window Rules, Appearance and Keys, as they stand, are what this
 file describes. Where the page and this file differ, the page wins and this file is brought in
 line. When this file says nothing, the nearest row of the page says it; failing that, Plasma's own
 pages (Window Behavior, Virtual Desktops, Window Rules): open the Plasma page and match it.
@@ -40,9 +40,9 @@ appended:
 
 ## Layout
 
-- **A form tab is built of `Kirigami.FormLayout`s** (Tiling, Gaps, Workspaces, Frame): a centred
+- **A form tab is built of `Kirigami.FormLayout`s** (Tiling, Gaps, Workspaces, Appearance): a centred
   column with the labels right-aligned in one column, and no group boxes. Sections are headings in
-  sentence case ("Tiling", "Frame"). There is never an "Advanced" section. A form centres on the
+  sentence case ("Tiling", "Appearance"). There is never an "Advanced" section. A form centres on the
   line between its labels and its controls, so a wide row (a table's boxes) pulls every label
   left: a table goes in a form of its own below, each form centred alone (Gaps, Workspaces). A
   list of items that a `Repeater` makes in another shape (Window Rules' rules) is a centred
@@ -76,10 +76,10 @@ appended:
 - **Disabled, not hidden.** A control that can't apply (no plugins, its checkbox off, already
   right) stays on the page, greyed. A page whose rows come and go can't be learned.
 - **A way back from a slip.** Every edit waits for Apply. Reset drops every edit; Defaults
-  resets the tab shown (`docs/philosophy.md`, "How it presents itself"). A row where a slip is easy and hard to undo by hand (a colour) also gets a Default
+  resets the tab shown (`docs/philosophy.md`, "How it presents itself"). A row where a slip is easy and hard to undo by hand (a colour, a font) also gets a Default
   button of its own, greyed at the default.
 - **The page is tabs**, as Plasma's Window Behavior: Tiling, Gaps, Workspaces, Window Rules,
-  Frame, Keys, in Window Behavior's tab bar (flat, as wide as the page, drawn
+  Appearance, Keys, in Window Behavior's tab bar (flat, as wide as the page, drawn
   to Breeze's document-mode recipe, `kcm/ui/main.qml`), each a page of its own file under the banners and the tab bar. A tab
   may open with one line saying what it is for, in its header, with its help button at its end,
   when the line is true of the whole tab; help for one section sits by that section's heading
@@ -116,7 +116,7 @@ appended:
   Defaults is the default, not the recommendation: i3's default where i3 has one, else kwin-i3's
   own; a Plasma setting's row, Plasma's own value back.
 - **Where the page changes Plasma's own settings** (per-output desktops on Workspaces, the
-  animations on Window Rules), the row is a checkbox like any other, ticked being kwin-i3's way;
+  animations on Window Rules, the panels' i3bar look on Appearance), the row is a checkbox like any other, ticked being kwin-i3's way;
   its help says it is Plasma's setting, where Plasma keeps it, and that changing it here is the
   same as in System Settings. The user makes every change, through the page's Apply.
 
@@ -156,7 +156,7 @@ a screen, in each state it can be in (plugins loaded or not, a setting already r
 them side by side: the change should look as if it was always there, and nothing else on the
 tab should move. They are compared before they go to the maintainer. Scenarios `37` and `76` take them
 (`KI3_SHOTS=<dir>`) and cover the changes they drive (`docs/testing.md`). The test KWin has no
-plugins, so its Frame section is all greyed.
+plugins, so the Appearance tab's frame rows are all greyed.
 
 ## The glossary
 
@@ -178,3 +178,5 @@ plugins, so its Frame section is all greyed.
 | a window's title bar | | **titlebar** | Plasma's spelling |
 | kwin-i3's plugins | | **kwin-i3's plugins**, never which one | installed together |
 | a workspace | workspace | **workspace** | i3's; help may say "a virtual desktop" once |
+| Plasma's bar | bar (i3bar) | **panel** | Plasma's word; "i3bar" names the look it copies |
+| a Plasma theme for the shell | | **Plasma Style** | Plasma's own page's name; a help may name a style by the name that page lists |

@@ -4,6 +4,4 @@ package-lock.json
 plugin/build/
 kcm/build/
 tests/live/out/
-tests/fuzz/out*/
-videos/
 tools/bin/

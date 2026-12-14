@@ -245,6 +245,49 @@ test("move: a lone window goes straight to the next output", () => {
     assert.strictEqual(d(m, 2), "H[a*]");
 });
 
+// _con_move_to_con's con_has_fullscreen (con.c:1403-1417): a container holding a fullscreen window
+// counts, so the target's flag goes and one is left per workspace.
+function holdingFullscreen(twoOutputs, layout) {
+    const m = model(twoOutputs);
+    open(m, 2, "x");
+    m.setFullscreen("x", true);
+    open(m, 1, "a", "b");
+    m.split(leaf(m, "b"), "v");
+    open(m, 1, "c");
+    if (layout) m.setLayout(leaf(m, "c").parent, layout);
+    m.setFullscreen("c", true);
+    return m;
+}
+const flags = (m, n) =>
+    m
+        .leaves(m.ws(n))
+        .filter((l) => l.fullscreen)
+        .map((l) => l.win);
+
+test("move to workspace: a split holding a fullscreen window clears the target's", () => {
+    const m = holdingFullscreen(false);
+    m.moveToWorkspace(leaf(m, "c").parent, m.ws(2));
+    assert.deepStrictEqual(flags(m, 2), ["c"]);
+});
+
+test("move to workspace: a tabbed group holding a fullscreen window clears the target's", () => {
+    const m = holdingFullscreen(false, "tabbed");
+    m.moveToWorkspace(leaf(m, "c").parent, m.ws(2));
+    assert.deepStrictEqual(flags(m, 2), ["c"]);
+});
+
+test("move at the edge: a split holding a fullscreen window clears the target's", () => {
+    const m = holdingFullscreen(true);
+    m.moveToOutputDirected(leaf(m, "c").parent, RIGHT);
+    assert.deepStrictEqual(flags(m, 2), ["c"]);
+});
+
+test("drop: a split holding a fullscreen window onto a window under one clears it", () => {
+    const m = holdingFullscreen(false);
+    m.moveToTarget(leaf(m, "c").parent, leaf(m, "x"));
+    assert.deepStrictEqual(flags(m, 2), ["c"]);
+});
+
 test("move: a fullscreen window goes to the next output (CF_OUTPUT)", () => {
     const m = model(true);
     open(m, 1, "a", "b");
@@ -1688,4 +1731,45 @@ test("con_parent_with_orientation stops at the content: a vertical workspace's w
         "ws_force_orientation, never into the next workspace"
     );
     assert.strictEqual(d(m, 2), "H[x]");
+});
+
+// ---- scratchpad_show from another workspace (scratchpad.c:129-145) ----------------------------
+
+test("scratchpad show: a container on another workspace, its oldest window focused", () => {
+    const m = model(true);
+    open(m, 2, "a", "b");
+    m.split(leaf(m, "b"), "v");
+    open(m, 2, "c");
+    const split = leaf(m, "c").parent;
+    m.floatingEnable(split);
+    m.scratchpadMove(split);
+    open(m, 1, "x");
+    m.scratchpadShow(); // shown on 1
+    m.focusWin("c");
+    m.show(m.ws(2));
+    open(m, 2, "y");
+    m.scratchpadShow(); // from 2: the one on 1 comes here
+    assert.strictEqual(
+        m.focused.win,
+        "b",
+        "i3 descends from the oldest con, b, not the container's focus c"
+    );
+});
+
+test("scratchpad show: the oldest window minimized, the next oldest focused", () => {
+    const m = model(true);
+    open(m, 2, "a", "b");
+    m.split(leaf(m, "b"), "v");
+    open(m, 2, "c");
+    const split = leaf(m, "c").parent;
+    m.floatingEnable(split);
+    m.scratchpadMove(split);
+    open(m, 1, "x");
+    m.scratchpadShow();
+    m.focusWin("c");
+    m.setMinimized("b", true);
+    m.show(m.ws(2));
+    open(m, 2, "y");
+    m.scratchpadShow();
+    assert.strictEqual(m.focused.win, "c");
 });

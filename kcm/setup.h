@@ -1,8 +1,8 @@
 #pragma once
 // The Plasma settings kwin-i3 is designed around (docs/plan.md, "Install and first run"), shown as
 // a row each on the tab they belong with (per-output desktops on Workspaces, the animations on
-// Window Rules), each with Plasma's value now and the one kwin-i3 would
-// set: only what kwin-i3 can't win at runtime (docs/plan.md, reason (e)). A row's tick is a
+// Window Rules, i3bar's look for the panels on Appearance), each with Plasma's value now and the one kwin-i3 would
+// set: only what kwin-i3 can't win at runtime (docs/plan.md, reason (e)), and the look. A row's tick is a
 // pending edit like any setting on the page: the page's Apply makes it (ticked: kwin-i3's value;
 // unticked where kwin-i3 changed it: Plasma's given back), Reset drops it, Defaults puts Plasma's
 // back (givePlasmaBack). Each change is saved first (its old value and the value written,
@@ -13,6 +13,7 @@
 #include <QVariantList>
 
 #include <functional>
+#include <optional>
 
 class SetupModel : public QObject
 {
@@ -38,6 +39,14 @@ public:
     // (Apply gives back what Plasma had before); as it is otherwise.
     void givePlasmaBack(const QString &only);
     bool isPlasmaBack(const QString &only) const;
+    // The bar's colour into the installed style's panel SVG, before save(), so a tick that turns
+    // the style on loads it drawn; a style already in use is reloaded. A failure is the page's
+    // error, with save()'s.
+    void drawBar(const QString &choice, const QString &custom);
+    bool wants(const QString &id) const
+    {
+        return m_wanted.value(id).toBool();
+    }
     bool isSaveNeeded() const
     {
         return m_wanted != m_initial;
@@ -71,10 +80,14 @@ private:
     QStringList applyRow(const Row &r);
     void giveBackRow(const Row &r);
     void reconfigure() const;
+    void setPanels();
+    QString barWrite(const QString &choice, const QString &custom);
 
     QList<Row> m_defs;
     QVariantList m_rows;
     bool m_needed = false;
     QVariantMap m_wanted, m_initial;
     QString m_error;
+    QString m_barFailed;
+    int m_panelRow = -1; // the Panel row's index in m_defs
 };

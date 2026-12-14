@@ -3,6 +3,34 @@
 What changed between the versions that ran on a desktop. Newest first; the git log has the
 detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
+## v1.8.0 (2026-12-14)
+
+- **The scratchpad**, i3's: Meta+Shift+minus sends the focused window (or, after Meta+A, its
+  container or the workspace's windows) and hides it; Meta+minus shows it centred on the workspace
+  you are on, hides it again, then shows the next. Its dialogs go with it. One minimized while
+  shown goes back to the scratchpad.
+- **Panels can look like i3bar**: a Plasma Style and one row on the settings page (Appearance,
+  *Panels look like i3bar*) that sets each horizontal panel 24 px high, full width and not
+  floating, with its workspace widget as i3bar's buttons. *Bar colour* is i3's black, your colour
+  scheme's, or your own, see-through if you like. Untick it and all of it goes back.
+- **The workspace widget has styles**: Thumbnails, Text, i3 (i3bar's colours), i3 (theme colours)
+  and Dots. Its labels are sized by the panel, or set with a custom font; a thumbnail shows the
+  windows on screen, not the hidden tabs; the wheel stops at the first and last workspace. The old
+  *Numbers only* setting is gone: pick Text instead.
+- **Workspaces can be named**, from the widget's right-click menu or the settings page's
+  Workspaces tab.
+- **A group's title bars follow Plasma's window title font**, height included, or a font of their
+  own (Appearance, *Group title font*).
+- **A fullscreen window survives the monitors sleeping** (a video in a browser, say), on Wayland
+  windows.
+- **Closer to i3**: one fullscreen window per workspace when a container holding one moves; a
+  container floated whole keeps the focus as it moves to another monitor; the pointer changes no focus
+  during a floating drag; a Meta press with nowhere to drop the window focuses it; `tilingDrag` takes
+  i3's spellings.
+- **Settings page**: the Frame tab is now Appearance.
+- **kwin-i3 is complete, and public as is**: no support is promised, and it is updated on the
+  maintainer's own schedule (`CONTRIBUTING.md`).
+
 ## v1.7.1 (2026-12-04)
 
 - **The plugins' rebuild after a Plasma update works again.** It rebuilt them, but the build kept

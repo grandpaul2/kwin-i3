@@ -5,14 +5,21 @@
 
 #include "keys.h"
 #include "kwini3settings.h"
+#include "names.h"
 #include "setup.h"
 
 #include <KApplicationTrader>
 #include <KConfigGroup>
+#include <KLocalizedString>
 #include <KPluginFactory>
 #include <KQuickManagedConfigModule>
 #include <KService>
 #include <KSharedConfig>
+#include <QColor>
+#include <QFont>
+#include <QFontDatabase>
+#include <QFontDialog>
+#include <QLocale>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -25,6 +32,8 @@
 #include <QRegularExpression>
 #include <QTimer>
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 // The tabs, in main.qml's order. Defaults resets the tab shown: what is Plasma's back to Plasma,
@@ -34,7 +43,7 @@ enum Tab {
     GapsTab,
     WorkspacesTab,
     RulesTab,
-    FrameTab,
+    AppearanceTab,
     KeysTab
 };
 
@@ -71,7 +80,7 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("popupDuringFullscreen"),
                 QStringLiteral("floatingMinimumSize"),
                 QStringLiteral("floatingMaximumSize")};
-    case FrameTab:
+    case AppearanceTab:
         return {QStringLiteral("tiledLook"),
                 QStringLiteral("frameWidth"),
                 QStringLiteral("frameActive"),
@@ -80,7 +89,10 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("frameIndicatorInactive"),
                 QStringLiteral("hideEdgeBorders"),
                 QStringLiteral("roundedCorners"),
-                QStringLiteral("frameOnFloating")};
+                QStringLiteral("frameOnFloating"),
+                QStringLiteral("titleFont"),
+                QStringLiteral("barColour"),
+                QStringLiteral("barCustomColour")};
     case KeysTab:
         return {QStringLiteral("endSession"), QStringLiteral("keysOverride")};
     }
@@ -90,7 +102,10 @@ static QStringList tabKeys(int tab)
 // The Plasma setting a tab shows as one of its rows (kcm/setup.cpp), its Defaults giving it back.
 static QString plasmaRow(int tab)
 {
-    return tab == WorkspacesTab ? QStringLiteral("perOutput") : tab == RulesTab ? QStringLiteral("animations") : QString();
+    return tab == WorkspacesTab ? QStringLiteral("perOutput")
+        : tab == RulesTab       ? QStringLiteral("animations")
+        : tab == AppearanceTab  ? QStringLiteral("panel")
+                                : QString();
 }
 
 // The rules of a forWindow text, as ui/settings.js splitRules (and the script's src/rules.js): a
@@ -156,6 +171,7 @@ class KWinI3Kcm : public KQuickManagedConfigModule
     Q_PROPERTY(KWinI3Settings *settings READ settings CONSTANT)
     Q_PROPERTY(KeysModel *keys READ keys CONSTANT)
     Q_PROPERTY(SetupModel *setup READ setup CONSTANT)
+    Q_PROPERTY(NamesModel *names READ names CONSTANT)
     Q_PROPERTY(bool scriptEnabled MEMBER m_scriptEnabled NOTIFY stateChanged)
     Q_PROPERTY(bool scriptLoaded MEMBER m_scriptLoaded NOTIFY stateChanged)
     Q_PROPERTY(bool holdLoaded MEMBER m_holdLoaded NOTIFY stateChanged)
@@ -173,10 +189,12 @@ public:
         , m_settings(new KWinI3Settings(nullptr))
         , m_keys(new KeysModel(this))
         , m_setup(new SetupModel(this))
+        , m_names(new NamesModel(this))
     {
         qmlRegisterAnonymousType<KWinI3Settings>("org.kde.kwini3", 1);
         qmlRegisterAnonymousType<KeysModel>("org.kde.kwini3", 1);
         qmlRegisterAnonymousType<SetupModel>("org.kde.kwini3", 1);
+        qmlRegisterAnonymousType<NamesModel>("org.kde.kwini3", 1);
         setButtons(Apply | Default);
         // Every setting's change re-asks Apply's and Defaults' state, as registerSettings does.
         const QMetaObject *mo = m_settings->metaObject();
@@ -186,6 +204,7 @@ public:
                 connect(m_settings.get(), mo->property(i).notifySignal(), this, changed);
         connect(m_keys, &KeysModel::changed, this, &KWinI3Kcm::settingsChanged);
         connect(m_setup, &SetupModel::edited, this, &KWinI3Kcm::settingsChanged);
+        connect(m_names, &NamesModel::edited, this, &KWinI3Kcm::settingsChanged);
     }
 
     KWinI3Settings *settings() const
@@ -212,6 +231,10 @@ public:
     {
         return m_setup;
     }
+    NamesModel *names() const
+    {
+        return m_names;
+    }
 
     void load() override
     {
@@ -225,8 +248,12 @@ public:
         const bool settings = m_settings->isSaveNeeded();
         m_settings->save();
         m_keys->save();
+        // Only while the i3bar look is wanted: one being turned off needs no redraw.
+        if (m_setup->wants(QStringLiteral("panel")))
+            m_setup->drawBar(m_settings->barColour(), m_settings->barCustomColour());
         m_setup->save();
         m_setup->load();
+        m_names->save();
         // The helper's key override reads kwin-i3's keys again (a key bound here); without the
         // plugins nothing answers.
         QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"),
@@ -248,6 +275,8 @@ public:
             if (m_settings->forWindow() != target)
                 m_settings->setForWindow(target);
             m_setup->givePlasmaBack(plasmaRow(m_tab));
+        } else if (m_tab == AppearanceTab) {
+            m_setup->givePlasmaBack(plasmaRow(m_tab));
         } else if (m_tab == KeysTab) {
             m_keys->defaults();
         }
@@ -266,6 +295,73 @@ public:
         QTimer::singleShot(1000, this, &KWinI3Kcm::refresh);
     }
 
+    // Whether the colour scheme's text reads on a bar colour (#rrggbb, or i3's #rrggbbaa): WCAG's
+    // contrast ratio of 4.5:1 or more. With alpha, over anything behind: the bar blended (in sRGB,
+    // as the compositor) over black and over white bounds its luminance over any background, so
+    // text whose luminance lies between them meets about 1:1 somewhere; else the nearer bound. Plasma's panels draw their text in the Window set's (kdeglobals;
+    // the kwin-i3 style's own colours leave it to the scheme), so the bar's colour must suit it.
+    Q_INVOKABLE bool readsOnBar(const QString &bar) const
+    {
+        // Read anew: the colour scheme may have changed while the page is open.
+        auto globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+        globals->reparseConfiguration();
+        // KConfigGui's colour entry: "r,g,b[,a]" or a name; KColorScheme's own default without one.
+        const QColor text = globals->group(QStringLiteral("Colors:Window")).readEntry("ForegroundNormal", QColor(35, 38, 41));
+        const auto luminance = [](const QColor &c) {
+            const auto lin = [](double v) {
+                return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF());
+        };
+        const auto ratio = [](double a, double b) {
+            return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+        };
+        const double t = luminance(text);
+        // QColor reads 8 digits as #aarrggbb: the alpha is taken off first.
+        const QColor c(bar.left(7));
+        const double alpha = bar.size() == 9 ? bar.mid(7, 2).toInt(nullptr, 16) / 255.0 : 1.0;
+        if (alpha >= 1.0)
+            return ratio(t, luminance(c)) >= 4.5;
+        const auto over = [&](double bg) {
+            return QColor::fromRgbF(alpha * c.redF() + (1 - alpha) * bg, alpha * c.greenF() + (1 - alpha) * bg, alpha * c.blueF() + (1 - alpha) * bg);
+        };
+        const double dark = luminance(over(0)), light = luminance(over(1));
+        if (t >= dark && t <= light)
+            return false;
+        return ratio(t, t < dark ? dark : light) >= 4.5;
+    }
+
+    // The group titles' font (titleFont): a Qt font string, its font and its name for the page;
+    // empty is Plasma's window title font (kdeglobals [WM] activeFont).
+    Q_INVOKABLE QFont fontOf(const QString &spec) const
+    {
+        QFont f;
+        if (spec.isEmpty() || !f.fromString(spec)) {
+            const QString plasma = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("WM")).readEntry("activeFont", QString());
+            if (plasma.isEmpty() || !f.fromString(plasma)) {
+                f = QFontDatabase::systemFont(QFontDatabase::TitleFont);
+            }
+        }
+        return f;
+    }
+    Q_INVOKABLE QString fontName(const QString &spec) const
+    {
+        const QFont f = fontOf(spec);
+        return f.pointSizeF() > 0 ? i18nc("@item a font: its family and size in points", "%1 %2 pt", f.family(), QLocale().toString(f.pointSizeF()))
+                                  : i18nc("@item a font: its family and size in pixels", "%1 %2 px", f.family(), f.pixelSize());
+    }
+    // Qt's font dialog, as Plasma's fonts page opens one (from C++, a Widgets dialog: always there
+    // in System Settings). Returns the setting to store: the font picked, or `spec` unchanged when
+    // cancelled or when the pick is Plasma's own font with nothing set (nothing pinned).
+    Q_INVOKABLE QString pickFont(const QString &spec, const QString &title) const
+    {
+        bool ok = false;
+        const QFont picked = QFontDialog::getFont(&ok, fontOf(spec), nullptr, title);
+        if (!ok || (spec.isEmpty() && picked == fontOf(QString()))) {
+            return spec;
+        }
+        return picked.toString();
+    }
     // A setting's default as main.xml has it: the Window Rules tab marks default entries.
     Q_INVOKABLE QVariant defaultValue(const QString &key) const
     {
@@ -363,6 +459,7 @@ public:
         m_canSuspend = QDBusConnection::systemBus().call(canSuspend).arguments().value(0).toString() == QLatin1String("yes");
         m_keys->load();
         m_setup->load();
+        m_names->load();
         Q_EMIT stateChanged();
         settingsChanged();
     }
@@ -376,7 +473,7 @@ Q_SIGNALS:
 private:
     bool isSaveNeeded() const override
     {
-        return m_settings->isSaveNeeded() || m_keys->isSaveNeeded() || m_setup->isSaveNeeded();
+        return m_settings->isSaveNeeded() || m_keys->isSaveNeeded() || m_setup->isSaveNeeded() || m_names->isSaveNeeded();
     }
     // The tab shown at its defaults (as defaults() makes it).
     bool isDefaults() const override
@@ -388,6 +485,8 @@ private:
         }
         if (m_tab == WorkspacesTab || m_tab == RulesTab)
             return m_settings->forWindow() == forWindowTarget() && m_setup->isPlasmaBack(plasmaRow(m_tab));
+        if (m_tab == AppearanceTab)
+            return m_setup->isPlasmaBack(plasmaRow(m_tab));
         if (m_tab == KeysTab)
             return m_keys->isDefaults();
         return true;
@@ -440,6 +539,7 @@ private:
     int m_tab = TilingTab; // the first tab, shown when the page opens
     KeysModel *m_keys;
     SetupModel *m_setup;
+    NamesModel *m_names;
     bool m_scriptEnabled = false;
     bool m_scriptLoaded = false;
     bool m_holdLoaded = false;

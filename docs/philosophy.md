@@ -10,6 +10,15 @@ output, and the frame, with Plasma doing everything else: hardware, panels, noti
 settings, the screen locker, the apps that expect a desktop. Not all of i3: the parts that make
 it feel like i3, made configurable and reliable (`docs/plan.md`, "Scope").
 
+## How it is offered
+
+**Complete, and public as is.** The scope is built. kwin-i3 is kept for the maintainer's own use,
+and anyone may use it: it isn't advertised or packaged for a store, no support is promised, and it
+is updated on the maintainer's own schedule. What changes it now is a bug met in use, a Plasma or KWin update that
+breaks something, or the maintainer's own idea, judged by `docs/plan.md`'s scope as before. What
+it says to a user stays true, and an install can still be undone: as is means no promise of help, not less
+care with someone's desktop.
+
 ## Why on Plasma
 
 A window manager that replaces a desktop has to carry the whole desktop: display and input
@@ -115,9 +124,12 @@ against i3 and the code every so often, to catch what slipped.
 - **Defaults means "back to the default", as on every Plasma page**, for the tab shown and only
   it: what is Plasma's goes back to Plasma (each Plasma setting to what it was before kwin-i3
   changed it); what is kwin-i3's own goes to kwin-i3's default, i3's where
-  i3 has one. Never kwin-i3's changes to Plasma's settings, and never the reader's data on another
+  i3 has one. Defaults never leaves kwin-i3's change on a Plasma setting, and never touches the reader's data on another
   tab (their window rules, their workspaces' screens).
 - **One place for its settings: the settings page.** Plasma's KWin Scripts page opens it too.
+  A Plasma widget's own look is the exception, set in the widget's configuration as every Plasma
+  widget's is (the workspace widget's Style); the page's "Panels look like i3bar" sets that Style
+  once, with the panels, as i3bar's look includes its workspace buttons.
   `kwinrc` holds the same settings, in i3's syntax where i3 has one, for a user who writes it by
   hand. Keys are set on the Keys tab and kept by kglobalaccel, so Plasma's Shortcuts page shows
   the same keys.
@@ -141,11 +153,15 @@ against i3 and the code every so often, to catch what slipped.
   launcher-started game opens where you were in i3 too).
 - **Diverge only for one of the reasons in `docs/plan.md`, and write it down**: the row in
   `docs/behaviour.md` marked ≠ carries the reason; those rows are the list of differences.
+- **Where KWin can't do i3's, keep i3's convenience, not its letter**: the command still does its
+  job, with what KWin forces alongside it, rather than nothing; a refusal only where doing it
+  would lose a window or make the model untrue (`docs/plan.md`, reason (a)). i3's users chose it
+  for what its commands get done.
 
 ## Defaults
 
-- **The defaults are the product.** During the Stage, the maintainer's desktop runs what a new
-  user gets, kwin-i3's recommended Plasma settings included.
+- **The defaults are the product.** They are chosen as what a new user should get, not as one
+  person's taste.
 - **The product is the script and its two plugins**, and it is designed for both: no default,
   rule, setting or test is chosen for the script running without them. It still runs the tree,
   workspaces, keys and floating then, and the settings page's banner names what is missing

@@ -66,6 +66,14 @@ for f in "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/kwin-i3.conf" \
     "${XDG_DATA_HOME:-$HOME/.local/share}/applications/kcm_kwin_i3.desktop"; do
     [[ -f $f ]] && rm -f "$f" && gone "$f"
 done
+# The Plasma Style, after the give-back above. Still in use (picked by hand, or its give-back
+# skipped), Plasma would keep its name with no package behind it, so Breeze first.
+if kpackagetool6 -t Plasma/Theme -s kwin-i3 >/dev/null 2>&1; then
+    if [[ $(kreadconfig6 --file plasmarc --group Theme --key name) == kwin-i3 ]]; then
+        plasma-apply-desktoptheme default >/dev/null 2>&1 && echo "  Plasma Style set to Breeze (kwin-i3's is removed below)"
+    fi
+    kpackagetool6 -t Plasma/Theme -r kwin-i3 >/dev/null 2>&1 && gone "the Plasma Style kwin-i3 (i3bar)"
+fi
 if kpackagetool6 -t Plasma/Applet -s net.local.kwini3.workspaces >/dev/null 2>&1; then
     kpackagetool6 -t Plasma/Applet -r net.local.kwini3.workspaces >/dev/null 2>&1 &&
         gone "the workspace widget (a panel that shows it: right-click, Show Alternatives, Pager)"

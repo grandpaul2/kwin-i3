@@ -68,15 +68,15 @@ workspace (i3's `manage_window`). kwin-i3's docs and code say **adopt** for it (
 | **focus stack** | each container's children, most recently focused first | `focus_head` |
 | **the focus** | the one container the tree has focused: a window, a container (after focus parent), or a workspace (empty, or reached by focus parent) | `focused` |
 | **group** | a tabbed or stacked container: its children share its place, one shown, under its **bar** (one row of tabs, or one row per child) | a tabbed or stacked con |
-| **floating container** | a container on its workspace's floating list: one floating window, or a split or a group floated whole, its windows laid out inside its rect as a tiled tree and moved and resized as one (`docs/plan.md`, "The mouse": one floating window is KWin's to move, a split or group floated whole kwin-i3's) | `CT_FLOATING_CON` (`floating_enable`, `floating.c:291`) |
+| **floating container** | a container on its workspace's floating list: one floating window, or a split or a group floated whole, its windows laid out inside its rect as a tiling tree and moved and resized as one (`docs/plan.md`, "The mouse": one floating window is KWin's to move, a split or group floated whole kwin-i3's) | `CT_FLOATING_CON` (`floating_enable`, `floating.c:291`) |
 | **flatten** | i3's removal of a redundant split: a one-child split whose child is a split of the other orientation, where the child's orientation matches the grandparent's (`tree.c:657-690`) | `tree_flatten` |
 
 ## Workspaces and outputs
 
 | word | means | i3 | KWin / Plasma |
 |---|---|---|---|
-| **output** | a monitor (i3's word; not "monitor" or "screen"). ≠ on the settings page, which says **screen**, Plasma's word on its window pages | output | KWin's output (`LogicalOutput`); the script API's **screen** |
-| **workspace** | workspace N, 1 to 10; it is virtual desktop N (≠ i3: numbers only, `plan.md` decision 9) | workspace | **virtual desktop** |
+| **output** | a display (i3's word; in the docs not "monitor" or "screen"). ≠ on the settings page, which says **screen**, Plasma's word on its window pages | output | KWin's output (`LogicalOutput`); the script API's **screen** |
+| **workspace** | workspace N, 1 to 10; it is virtual desktop N (≠ i3: identified by its number only, a name only shown, `plan.md` decision 9) | workspace | **virtual desktop** |
 | **virtual desktop** | KWin's object behind a workspace; said only when KWin's side matters | — | virtual desktop (`workspace.desktops`) |
 | **per-output desktops** | KWin showing a different virtual desktop on each output; kwin-i3 needs it | (i3's normal) | `perOutputVirtualDesktops` |
 | **a workspace's output** | the output a workspace is on | the workspace's output | — |
@@ -118,8 +118,7 @@ away; say: a workspace's output, or its workspace output); "assignment" for a wo
 | **gaps** | space between windows (inner) and at the output's edges (outer); i3's `gaps`. The gap pixels are kwin-i3's: a press there is kwin-i3's, never the app's (in i3 a gap is the root window, where a press focuses the output, `click.c:398-415`; here a press there resizes, `behaviour.md` Z3b) |
 | **gap strip** | the helper's own transparent window over a gap (kwin-i3's, as i3's frame windows are i3's; no kind), so a press there reaches kwin-i3 (never over floating windows, panels or popups; `behaviour.md` Z9) |
 | **capture** | kwin-i3's flight recorder, saved with the user's note by `tools/capture` on a key the user binds (`docs/debugging.md`) |
-| **the Stage** | the period before a public release (`OPEN.md`): development, then the beta (the repo public, unannounced, a few early users); its rules (lean testing, `LATER.md`'s holds) hold through both. Capitalised |
-| **the beta** | the Stage's second part: the repo public but unannounced, used by a few early users, their bugs fixed as they come (`OPEN.md`) |
-| **`stable`** | the branch users run: main as of its last promotion, tagged `v1.N.0` (`v1.N.M` for a fix since). main is the development line, ahead of it |
-| **a promotion** | moving `stable` to main after `docs/testing.md` P6's gate |
+| **`stable`** | the branch to install: main as of its last promotion, tagged `v1.N.0` (`v1.N.M` for a fix since). main is the development line, ahead of it |
+| **a promotion** | moving `stable` to main after `docs/testing.md` P6's gate, when the maintainer chooses |
+| **the fuzzer** (I1-I11) | in code and test comments: a retired tool of random actions with numbered invariants, whose finds those lines guard (`docs/fuzz-design.md` in git history) |
 | **decision N** | `plan.md`'s numbered decision N; not to be confused with a `behaviour.md` row id |

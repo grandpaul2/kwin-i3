@@ -12,13 +12,14 @@ plugins, behaving as i3 does wherever KWin lets them (`docs/philosophy.md`).
 ## Scope
 
 kwin-i3 gives Plasma i3's feel and basic window management, and leaves the rest to Plasma. It is
-not i3 on KWin: the more of i3 it takes on, the more of it duplicates Plasma. The work now is
-making what is here **configurable and reliable**, on any machine and setup (`OPEN.md`), not adding more of i3.
+not i3 on KWin: the more of i3 it takes on, the more of it duplicates Plasma. What is
+in scope is built (`docs/philosophy.md`, "How it is offered"): the work now is keeping it working, not
+adding more of i3, but for what Plasma can't replace (rule 2, below).
 
 **Supported:** Plasma and KWin 6.7 or later, in a Wayland session (per-output desktops and
 `Tile.manage` are 6.7's). Xwayland apps are in, first-class: they are
-common. How the plugins reach a beta user: `LATER.md` item 51; what kwin-i3 does on an older
-Plasma, and the plugins in a release: `LATER.md`, "Release prep".
+common. The plugins are built from source on the user's machine, by `make install`; there are no
+packages.
 
 **i3 means the 4.24 release** (its tag `4.24`: `https://raw.githubusercontent.com/i3/i3/4.24/src/<file>.c`,
 `etc/config.keycodes` for the keys), the version an i3 user meets in their distribution. Its `next`
@@ -29,7 +30,9 @@ branch differs in places (a drag ends only on its own button's release there): a
 1. **In the "In" list below: i3's**, as i3 does it, even where Plasma has something similar
    (`assign` though KWin has Window Rules, Exit though Plasma has logout).
 2. **Anything else of i3's is out** unless the maintainer adds it to "In"; "not more of i3" means this list
-   does not grow by itself.
+   does not grow by itself. The case for adding one: Plasma has nothing that
+   does it, or nothing that works beside kwin-i3 (the scratchpad: a drop-down terminal serves one
+   app, a window shortcut only raises, another script's scratchpad fights kwin-i3's floating).
 3. **Not i3's at all** (a widget, a notification, a tool): in only if it shows or serves
    something of the "In" list that Plasma's own can't. The workspace widget is in because Plasma's
    pager can't show per-output workspaces; the hold, because KWin's tile moves would otherwise show
@@ -39,7 +42,10 @@ branch differs in places (a drag ends only on its own button's release there): a
 with their bar, layout toggle and resize (by key, its resize mode,
 and by mouse); workspaces that live on an output, with i3's workspace output and `assign`;
 floating (a window, or a container floated whole), sticky floating and the focus mode toggle;
-i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3's mouse ("The
+the scratchpad (`move scratchpad`, `scratchpad show`);
+i3's keys (`docs/behaviour.md` §8); the frame, gaps and the split indicator; i3bar's look for
+Plasma's panel, as a Plasma Style the user picks (the panel's height and width set as i3bar's; its place and
+what is on it stay Plasma's); i3's mouse ("The
 mouse", below: the tiling drag, the resize, the floating move); i3's window kinds and its `for_window`
 floating rules (`docs/definitions.md`); i3's settings for all of these (below). With them, i3's
 commands that reach a state or a place no bound key reaches, left unbound as i3 leaves them
@@ -53,19 +59,25 @@ and the release key. What each does, exactly: `docs/behaviour.md`.
 | left out | why |
 |---|---|
 | urgency | it was shown in i3's bar, and there is no bar |
-| marks, the scratchpad, i3's restart | outside the core of i3's feel that kwin-i3 copies (the scratchpad is an open question for a release, `LATER.md` item 51); restart is for a new i3 binary, and an install reloads kwin-i3 |
+| marks, i3's restart | outside the core of i3's feel that kwin-i3 copies; restart is for a new i3 binary, and an install reloads kwin-i3 |
 | i3's explicit forms of a bound command (`focus next sibling`, `focus tiling`, `layout splith`, `split toggle`, `floating enable`) | the bound toggles already reach every state they set; a command reaching a state or place no bound key reaches is in (above) |
-| a bar, notifications, lock, session control | Plasma's panel, notifications, screen locker and logout (kwin-i3's Exit key leaves Plasma's way, as `endSession` says) |
-| i3's config file, `i3-msg` IPC and a command language (`bindsym`, `mode`, chains) | settings belong in System Settings (and `kwinrc`); a key's action takes no arguments, `mode` or chain (a setting may still shape what an action does, as `resizeStep` does for resize). No scripting surface is promised during the Stage (`LATER.md`, "Release prep") |
-| workspace names, and workspaces past 10 | decision 9 |
+| a bar (but its look, "In"), notifications, lock, session control | Plasma's panel, notifications, screen locker and logout (kwin-i3's Exit key leaves Plasma's way, as `endSession` says) |
+| i3's config file, `i3-msg` IPC and a command language (`bindsym`, `mode`, chains) | settings belong in System Settings (and `kwinrc`); a key's action takes no arguments, `mode` or chain (a setting may still shape what an action does, as `resizeStep` does for resize). No scripting surface is promised |
+| a workspace's name as its identity (i3's `workspace 2:mail`, a rename that renumbers), and workspaces past 10 | decision 9 |
 | fullscreen's global mode (`fullscreen global`) | KWin's fullscreen is per output; one window across all outputs isn't something its tiles or fullscreen can hold (reason (a)) |
 | an X11 session | Plasma's direction is Wayland, and the plugins are Wayland-only |
-| the launch workspace (i3's `startup_ws`, `manage.c:336`: a window opens where it was launched, for programs i3 started with startup notification) | a window opens on the workspace focused when it appears (`behaviour.md` C1, reason (d)); for programs a launcher, Steam or a game client starts, i3 did the same. A maybe for the release, kwin-i3's own Terminal key first: `LATER.md`, item 28 |
+| the launch workspace (i3's `startup_ws`, `manage.c:336`: a window opens where it was launched, for programs i3 started with startup notification) | a window opens on the workspace focused when it appears (`behaviour.md` C1, reason (d)); for programs a launcher, Steam or a game client starts, i3 did the same. |
 | mouse chords beyond i3's, but for the float modifier; i3's swap modifier (`tiling_drag swap_modifier`) | i3's own mouse is in instead ("The mouse", below), with Shift as the float modifier; the centre's Swap band (`behaviour.md` G11) swaps at every centre drop, so a swap modifier would add nothing |
 
 **The reasons a difference from i3 may have** (each ≠ row in `docs/behaviour.md` names one):
 - **(a) KWin or Wayland can't do i3's**: KWin tells a script no activation's source, a Wayland
   client can't be drawn below its minimum size, KWin's tiles can't hold a window that won't resize.
+  **The substitute keeps what the command is for**, in this order: i3's result; else i3's result
+  with what KWin forces alongside it, the model following KWin (a modal dialog opens on its
+  parent's workspace, C3; a window KWin won't tile floats, X6); a refusal only where doing it would
+  leave a window out of reach or the model untrue to the screen, logged with its reason. A refusal
+  is never chosen because it matches i3's letter more closely (`docs/philosophy.md`, "How it
+  treats i3").
 - **(b) The look**: an i3 element (the frame, gaps, the indicator) drawn to sit in a Plasma
   desktop, where it costs no performance (`docs/philosophy.md`, "How it presents itself").
 - **(c) The feel in use**: the verdict on the live desktop, after push back
@@ -105,7 +117,7 @@ i3 users (`docs/philosophy.md`, "Who it is for").
 another Plasma component also holds runs kwin-i3's command, as i3 grabs its own keys, and **no
 other shortcut is changed**: the helper catches kwin-i3's keys ahead of Plasma's shortcuts
 (`behaviour.md` §8, "Shared keys"), and Meta+T likewise ahead of Plasma's tile editor. The user
-can turn the override off, "On a key conflict, kwin-i3's key wins". kwin-i3 never takes a key
+can turn the override off, "On a key conflict, these keys win". kwin-i3 never takes a key
 from another shortcut.
 
 **Popup grace** (the helper) is kwin-i3's own, for the Plasma audience: with focus follows
@@ -131,9 +143,8 @@ its model (`handlers.c:675-991`):
   "Plasma"), which takes it out of Alt+Tab as well, and a hidden tab that Plasma's switchers can't
   pick is a loss to the Plasma user this project is for (`philosophy.md`).
 
-Not covered yet, each its own item or row: activities (R15, `LATER.md` "Reliability"), a user's
-Keep Above on a floating window (`LATER.md` item 27), and KWin's window rules, No Border and shade
-(`LATER.md` item 105).
+Not covered, each a known limit (`behaviour.md` §10): activities (R15), a user's Keep Above or Keep
+Below on a floating window, and KWin's window rules, No Border and shade.
 
 ## The mouse
 
@@ -175,7 +186,7 @@ has a row for each case. Where the line runs between kwin-i3 and Plasma:
   left drag's action kwin-i3's while it runs). The differences are `behaviour.md` F1's.
 - **A split or a group floated whole is kwin-i3's** (i3's floating container holding more than
   one window, `floating.c:291`; `docs/definitions.md`): its windows are KWin floating windows
-  whose frames kwin-i3 lays out as a tiled tree inside the container's rect, in the tiling look
+  whose frames kwin-i3 lays out as a tiling tree inside the container's rect, in the tiling look
   (`behaviour.md` L10a: i3's windows inside keep their tiling border). A press anywhere in
   it focuses and raises the whole container (step 3, `con_raise`); Meta+left moves it whole
   (step 5); a left press on a title bar or tab inside it first resizes against the neighbour
@@ -187,7 +198,7 @@ has a row for each case. Where the line runs between kwin-i3 and Plasma:
   flag); on the container, it tiles it whole (`floating_disable`). Without the helper, floating a
   container does nothing (logged; the settings page's banner says the plugins are missing), as
   `behaviour.md` K4 and K18; one saved
-  floating comes back tiled.
+  floating comes back tiling.
 - **A tiling drag drops onto tiling windows and empty visible workspaces only**
   (`is_tiling_drop_target`), never onto a window inside a floating container. i3's check is meant
   for tiling targets, but `con_is_floating` is true of a floating container's direct child alone,
@@ -243,9 +254,9 @@ follows it:
 
 - **One command, one log-out, one first-run step.** `make install` does every step that needs no
   choice (the script's link and its enabling, the plugins and their rebuild's user units, the
-  settings page) and is safe to run
+  settings page, the i3bar look's Plasma Style, installed unused) and is safe to run
   again; the log-out is KWin's, which reads a new script's and plugins' paths only at login; every
-  choice waits for the first-run step. Packaging is `LATER.md`'s "Release prep".
+  choice waits for the first-run step.
 - **The first-run step is the settings page**, its banner shown while anything kwin-i3 needs
   differs and opening the tab that holds it. Each Plasma setting on the list (below) is a row on
   the tab it belongs with (per-output desktops on Workspaces, the animations on Window Rules),
@@ -256,7 +267,8 @@ follows it:
   The install's last line points there.
 - **The list**: only what kwin-i3 can't win at runtime (reason (e)): the Plasma settings kwin-i3
   needs (per-output desktops, with more than one output); and the optional (window animations set to None, not the global speed; i3 has
-  none).
+  none), and the optional i3bar look (the Plasma Style `kwin-i3`, each horizontal panel's height,
+  width and floating; `behaviour.md` §H).
 - **What kwin-i3 wins at runtime asks nothing**: focus follows mouse with no delay and the next
   focus under the pointer, a new window's focus, screen-edge tiling and maximizing off, the window
   actions' left drag activating and raising, kwin-i3's keys over the Plasma shortcuts that share them, Meta+T kept from the tile editor. Each is in
@@ -268,9 +280,9 @@ follows it:
   given back alone or all at once, unticked and applied, and all on removal. A give-back writes
   the old value only where the current one is still what kwin-i3 set: a change the user made
   since is theirs, and stays.
-- **An upgrade carries no migration** before a public release: state an earlier version left
-  (an old setting, a record, a Plasma value it wrote) is not read, converted or given back. The
-  beta's users are few and reachable, and a migration is code kept for one upgrade.
+- **An upgrade carries no migration**: state an earlier version left
+  (an old setting, a record, a Plasma value it wrote) is not read, converted or given back. A
+  migration is code kept for one upgrade.
 - **Removal deletes what the install wrote**: `make uninstall` gives back every saved change, disables the
   script, and deletes everything the install wrote (the script's link, `~/.local/lib/kwin-i3/`,
   KWin's drop-in, the rebuild's user units, the session's environment file), naming each.
@@ -318,7 +330,7 @@ follows it:
    focus-after-close (`tree_close_internal`), in `src/tree.js`. Flatten removes only the redundant
    shape (`docs/definitions.md`, "flatten"); a split holding one window stays, as in i3. KWin
    collapses those itself; the projection must tolerate that.
-   No tidying beyond i3's: a one-child split holding a split stays, as in i3. With `focus parent`
+   No tidying beyond i3's: a one-child split that isn't flatten's redundant shape stays, as in i3. With `focus parent`
    such a level is one i3 users select and act on (a layout key, a split, a move), and the focus
    can rest on it, so removing it behind the user's back would act on a container they chose.
    **Atomic layout changes**: a KWin effect, `kwini3hold` (plugin/hold.cpp),
@@ -332,8 +344,11 @@ follows it:
    (`docs/behaviour.md` §4). **≠ i3** (named, unbounded workspaces, an empty one closed when left,
    `workspace.c:526-535`), reason (a): Plasma's pager, Overview and the workspace widget show
    KWin's desktops, which are numbered, and removing one renumbers every desktop after it. The cap
-   at 10 is not KWin's (it allows 25) but the keys' reach, i3's default config binding ten: past
-   10 is out of scope, reason (d).
+   at 10 is not KWin's (it allows 25): past ten, i3 reaches a workspace only by a command with an
+   argument (`workspace 11`, bound in a config or sent by `i3-msg`), and a key's action here takes
+   none (the Out list's command language), so past 10 is out of scope, reason (d). A workspace may carry a display name, KWin's desktop name, set
+   from the widget's menu or the settings page's Workspaces tab: shown in place of the number wherever
+   Plasma shows desktops (the number typed in, if the user wants it), never its identity (no refusal of a duplicate, no renumbering).
 10. **Outputs come and go as in i3's `randr.c`** (no remembered output is kept for one that isn't
     there: that state was behind most replug bugs, scenarios 42, 45-48):
     - **an output goes away**: its workspaces all move to the first output, the primary first
@@ -355,12 +370,13 @@ follows it:
 ## Repo layout
 
 `docs/behaviour.md` §1: the script (`src/`, built into `package/`), the two plugins (`plugin/`),
-the settings page (`kcm/`) and the widget (`widget/`); tests in `tests/unit`, `tests/live`,
-`tests/fuzz`; tools in `tools/`.
+the settings page (`kcm/`), the widget (`widget/`) and the i3bar style (`style/`); tests in `tests/unit` and `tests/live`;
+tools in `tools/`.
 
 ## Keys
 
-The keys are i3's default config (4.24's `etc/config.keycodes`, `$mod` as Meta), with kwin-i3's
+The keys are i3's default config (4.24's `etc/config.keycodes`, `$mod` as Meta; the scratchpad's
+two from its fallback `etc/config`, which the wizard doesn't write), with kwin-i3's
 own release key (the capture key is the user's own, bound to `tools/capture`); each one, with how it differs, is `docs/behaviour.md` §8.
 
 **Action names are fixed** (they persist in `kglobalshortcutsrc`, and renaming leaves dead
