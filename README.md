@@ -8,14 +8,12 @@ them, with floating windows keeping your own decoration), the mouse (i3's tiling
 resize, focus on the frame), the resize mode, keys for your keyboard layout, and atomic layout
 changes. The script runs without them, and the settings page says at its top when they aren't loaded.
 
-**Status: in beta**: public but unannounced, used daily by a few people; report bugs with a
-capture (Install, step 6). Install the `stable` branch: each version there has been in daily
-use on `main` first and passed the tests on Plasma 6.7 and 6.8. Feature complete since v1.0.0.
-The core of i3 is here, tabbed and stacked layouts included; what is left out is deliberate
-(urgency, marks). The goal is i3's feel inside Plasma,
-not all of i3: from here the work is making it configurable and reliable, not adding more of i3,
-but for what Plasma can't replace (the scope and its reasons are in `docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
-`OPEN.md` what is open.
+**Status: complete**, and public as is: no support is promised, and it is updated on the
+maintainer's own schedule. Install the `stable` branch: each version there has been in daily use
+on `main` first and passed the tests on Plasma 6.7 and 6.8. The core of i3 is here, tabbed and
+stacked layouts included; what is left out is deliberate (urgency, marks): the goal is i3's feel
+inside Plasma, not all of i3 (`docs/plan.md`, "Scope"). `CHANGELOG.md` says what changed,
+`OPEN.md` what is open, `CONTRIBUTING.md` what to expect of a bug report or a pull request.
 
 Why one script rather than a tiling script plus a workspace script: i3's tree has to be the single
 truth, so that windows move *among each other* instead of being contents of fixed divisions.
@@ -133,7 +131,7 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
 
 1. **Get it**, into `~/kwin-i3` (the steps below assume that path):
    `git clone -b stable https://github.com/grandpaul2/kwin-i3 ~/kwin-i3 && cd ~/kwin-i3`.
-   `stable` is the tested version; `main` is where the work lands first, a few days ahead.
+   `stable` is the tested version; `main` is where the work lands first.
 2. **Install**: `make install`. It links the script into KWin and turns it on, builds and
    installs the plugins (they draw the frame and run the mouse: the table below), the settings
    page and the i3bar look's Plasma Style (unused until you pick it), and changes none of Plasma's
@@ -170,7 +168,8 @@ Nothing in Plasma is changed without your say, and `make uninstall` takes it all
    `~/kwin-i3/tools/capture`, on a key you don't use (Meta+Shift+B is free on a stock Plasma). Press it
    right after something goes wrong: it asks for a note and saves what kwin-i3 saw in the seconds
    before to `~/.local/state/kwin-i3/captures/<time>/`: its log, a screenshot of every screen, and
-   the open windows' titles. Look it over, then send that folder (zipped) with your report.
+   the open windows' titles. To report it, look the folder over, then attach it (zipped) to an issue; no reply is
+   promised (`CONTRIBUTING.md`).
 
 **After a Plasma update**: nothing to do. The plugins work only with the KWin version they were
 built against, so kwin-i3 rebuilds them itself, in the background, as soon as the update lands,
@@ -354,7 +353,7 @@ session names show only on a tab holding one terminal.
 Dialogs, transients, modals, splash and utility windows and non-resizable windows float; a
 window on all desktops is i3's sticky floating: it floats and follows the workspace its output shows (`docs/behaviour.md` §3; the unbound action Sticky Toggle, as i3's `sticky toggle`); panels, the desktop,
 popups and Plasma's system windows are never in it (i3's dock, root and override-redirect kinds). kwin-i3 assumes one activity: windows on other activities aren't
-handled yet (`LATER.md` item 5).
+handled (`docs/behaviour.md` R15).
 
 On Wayland a dialog carries no type, so one that names no parent window, isn't modal and can be
 resized opens tiling (some of KDE's warnings do). Meta+Shift+Space floats it.
@@ -369,8 +368,6 @@ you change a panel's settings, adjust the panel, or log in again.
 make test        # unit tests (node) + live tests (each in its own headless KWin)
 make build       # src/ -> package/contents/code/main.js (edit src/, never the built file)
 make plugin      # the two plugins, into plugin/build
-make fuzz        # 5 min of random actions with pixel invariants (docs/fuzz-design.md; held during the Stage)
-make mutate      # the unit tests against deliberate faults; mutate-live from a worktree
 make tools       # tools/bin/ei-send, the input tool (make test builds it; tests/live/run.sh alone doesn't)
 make lint-tools  # the pinned JS formatter and linter, into node_modules (once per checkout)
 make format      # every language's formatter, rewriting (before each commit)
@@ -382,12 +379,12 @@ virtual 1280x720 outputs, its own D-Bus session and its own config. `tools/testc
 awkward windows (fixed size, large minimum, dialog, slow to appear, retitled); `tools/inject.py`
 sends real input through libei; `tools/shot.py` reads pixels. A bug seen on the desktop becomes a
 file with `tools/capture` (the recent log and kwini3hold's events, the state, a screenshot, a
-note; read with `tools/capture-read`, `docs/debugging.md`), then a live test, watched red, then a fix.
-A red scenario leaves its output and kwin-i3's log in `tests/live/out/`. `CONTRIBUTING.md` is how
-to start and how a change lands (pull requests); `AGENTS.md` has the working rules in full.
+note; read with `tools/capture-read`, `docs/debugging.md`).
+A red scenario leaves its output and kwin-i3's log in `tests/live/out/`. `AGENTS.md` has
+the working rules, `docs/testing.md` which runs a change needs.
 
 Docs: `docs/README.md` is the map. `docs/philosophy.md` (what it is for), `docs/plan.md` (scope
-and decisions), `docs/behaviour.md` (what it does, exactly) and the fuzzer's design (`docs/fuzz-design.md`).
+and decisions), `docs/behaviour.md` (what it does, exactly).
 
 ## License
 

@@ -10,6 +10,15 @@ output, and the frame, with Plasma doing everything else: hardware, panels, noti
 settings, the screen locker, the apps that expect a desktop. Not all of i3: the parts that make
 it feel like i3, made configurable and reliable (`docs/plan.md`, "Scope").
 
+## How it is offered
+
+**Complete, and public as is.** The scope is built. kwin-i3 is kept for the maintainer's own use,
+and anyone may use it: it isn't advertised or packaged for a store, no support is promised, and it
+is updated on the maintainer's own schedule. What changes it now is a bug met in use, a Plasma or KWin update that
+breaks something, or the maintainer's own idea, judged by `docs/plan.md`'s scope as before. What
+it says to a user stays true, and an install can still be undone: as is means no promise of help, not less
+care with someone's desktop.
+
 ## Why on Plasma
 
 A window manager that replaces a desktop has to carry the whole desktop: display and input
@@ -151,8 +160,8 @@ against i3 and the code every so often, to catch what slipped.
 
 ## Defaults
 
-- **The defaults are the product.** During the Stage, the maintainer's desktop runs what a new
-  user gets, kwin-i3's recommended Plasma settings included.
+- **The defaults are the product.** They are chosen as what a new user should get, not as one
+  person's taste.
 - **The product is the script and its two plugins**, and it is designed for both: no default,
   rule, setting or test is chosen for the script running without them. It still runs the tree,
   workspaces, keys and floating then, and the settings page's banner names what is missing

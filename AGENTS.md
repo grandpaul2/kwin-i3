@@ -1,10 +1,10 @@
 # kwin-i3 — notes for agents
 
 kwin-i3 is i3's window management as one KWin script and two small KWin plugins. The maintainer
-owns it, decides and merges; contributors' work lands as pull requests (below). Most of the
+owns it and decides. It is complete and public as is (`docs/philosophy.md`, "How it is offered"). Most of the
 work is done through an agent like you (Claude Code, Codex, Cursor and others), so this file is
-the whole rulebook: nothing from one person's machine is loaded for another. Each person's own
-agent files add their personal preferences on top: a global one (Claude Code's
+the whole rulebook: nothing from one person's machine is loaded for another. A person's own
+agent files add personal preferences on top: a global one (Claude Code's
 `~/.claude/CLAUDE.md`) and, for this repo, a gitignored one (`CLAUDE.local.md`). `CLAUDE.md` is
 this file for Claude Code (`@AGENTS.md`).
 
@@ -12,23 +12,20 @@ Read `docs/philosophy.md`, `docs/plan.md` and `docs/behaviour.md` first: what th
 and who for, the scope and its decisions, then what the code does, exactly; `docs/README.md` says
 which doc is the home of which fact. `docs/kwin-notes.md` is KWin's behaviour as found, the
 traps that each cost a session: read the section for the part of KWin you touch before you touch
-it, and add a line when you find one. `OPEN.md` is this repo's list of unfinished work for now,
-and `LATER.md` of work held until the Stage ends: no other file carries an open list (state, not history; the rules are in their
-headers; `LATER.md` shares `OPEN.md`'s numbering). `CONTRIBUTING.md` is the short version for a
-person. Words like **the Stage** (the period before a release, now its beta, `OPEN.md`), **the
+it, and add a line when you find one. `OPEN.md` is this repo's list of unfinished work,
+and `LATER.md` of work held: no other file carries an open list (state, not history; the rules are in their
+headers; `LATER.md` shares `OPEN.md`'s numbering). `CONTRIBUTING.md` says what an
+outsider can expect. Words like **the
 hold** (kwini3hold, the effect that holds the old layout until the new one is drawn) and the rest
 are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own table rows.
 
 ## How work lands
 
 - **The maintainer's sessions** commit to main and push, never unverified work.
-- **A contributor's sessions** work on a branch in a worktree (`git worktree add
-  ../kwin-i3-<branch> -b <branch>`, then `make tools`, `make lint-tools` and, for plugin work,
-  `make plugin` in it), push the branch, and open a pull request to main. One `OPEN.md` item (or
-  one new thing) per PR; the PR names the item, and its own edits to `OPEN.md` touch that item
-  only. Rebase on main before asking for review. `package/contents/code/main.js` is generated:
-  after a rebase run `make build` and commit the result, never hand-merge a conflict in it. The
-  maintainer merges; **the merge is the go**.
+  `package/contents/code/main.js` is generated: on a conflict run `make build` and commit the
+  result, never hand-merge it.
+- **An outside pull request** comes by prior agreement only (`CONTRIBUTING.md`); one agreed to is
+  held to this file, and the merge is the go.
 - **The maintainer's go lets work in**: a spec built, a scope change, a new test, anything that
   changes a foundation doc. What the work does is decided by the docs (below); the maintainer
   decides only what `docs/philosophy.md` step 5 leaves to them.
@@ -72,10 +69,9 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   6. **Test** as `docs/testing.md` says; **live** with the go ("Safety").
 
   When unsure which, it is the larger. The spec and its reviews are working notes, outside the
-  tree: the maintainer's in their private notes, a contributor's in the pull request.
-- **The safety rules below apply to whoever's live desktop runs kwin-i3**: on a contributor's
-  machine, their desktop and their go to reload it. The go for what goes into main stays the
-  maintainer's.
+  tree.
+- **The safety rules below apply to whoever's live desktop runs kwin-i3**: their
+  desktop, their go to reload it. The go for what goes into main stays the maintainer's.
 - A live change is done at the session's end unless a problem was reported; someone's
   confirmation is never an `OPEN.md` next action.
 - An `OPEN.md` number goes in the text with its file ("`OPEN.md` item 14"): its numbers have
@@ -95,7 +91,7 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   machine's KWin loads.** So anything not merged, and anything that builds a fault or a debug trace,
   runs in a worktree (`git worktree add`, then `make tools` in it), never on a branch in that
   checkout: `make build` there rewrites what KWin loads. Never start a build while `make test` runs
-  from the same tree. `make mutate-live` refuses to run there. `make fuzz` and `make test` build
+  from the same tree. `make test` builds
   `src/` as it stands, so don't leave trace lines in `src/`. A new worktree has no plugin build:
   `make plugin` in it.
 - **Nothing goes live without the desktop owner's go, fixes included.** A capture or a bug report
@@ -162,15 +158,12 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
 - **A capture, a bug report or a red** gets a diagnosis first (i3, then the cause named from the
   evidence); its fix is a change like any other, through the smaller or larger workflow ("How
   work lands"), with a live test watched red before the fix where one can show it.
-- **`make fuzz`** (`tests/fuzz/`; `docs/fuzz-design.md` is why it looks as it does) runs random
-  actions with pixel invariants. Not during the Stage (`LATER.md`, "Reliability"), and when it
-  returns, in runs of 5 minutes or less. `tests/fuzz/run.py --reshrink SEED` shrinks a saved failure again.
-- Its finds cluster at the KWin seam (hidden desktops, output unplug/replug, fullscreen, modal
+- Bugs cluster at the KWin seam (hidden desktops, output unplug/replug, fullscreen, modal
   dialogs), not in `tree.js`: `docs/kwin-notes.md`.
 
 ## Testing
 
-`docs/testing.md`, lean for the Stage: testing's one job now is not to break a live desktop
+`docs/testing.md`, lean on purpose: testing's one job is not to break a live desktop
 catastrophically, and its runs are the only runs. No run over 5 minutes. A test is a tool, never
 listed as owed. A case it doesn't cover is the maintainer's call, and no new test of any kind
 (a tool included) comes without the maintainer's go and a strong case (its rule 5).

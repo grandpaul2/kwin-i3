@@ -11303,7 +11303,7 @@ var KI3 = (function () {
                 );
             });
         });
-        // The same facts as one JSON line, for tests/fuzz (one snapshot, ids rather than captions).
+        // The same facts as one JSON line, for a program to read (one snapshot, ids rather than captions).
         part("json", function () {
             function r(g) {
                 return [

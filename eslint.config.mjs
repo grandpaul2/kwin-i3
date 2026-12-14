@@ -44,8 +44,6 @@ export default [
             "plugin/build/",
             "kcm/build/",
             "tests/live/out/",
-            "tests/fuzz/",
-            "videos/",
         ],
     },
     js.configs.recommended,

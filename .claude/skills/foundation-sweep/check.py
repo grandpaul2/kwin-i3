@@ -54,7 +54,7 @@ def check_marks(out):
 
 
 # Where a date is a session stamp, not a fact: the rules and rows, and the code's comments. The
-# README (a version's date), definitions.md (the Stage's start) and CONTRIBUTING may date facts.
+# README (a version's date), definitions.md and CONTRIBUTING may date facts.
 DATELESS = [
     "docs/behaviour.md",
     "docs/plan.md",

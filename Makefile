@@ -1,5 +1,5 @@
-.PHONY: build format lint lint-tools test unit live mutate mutate-live tools video fuzz fuzz-shrink plugin plugin-install kcm kcm-install widget-install style-install install uninstall
-# The plugins are optional (README, "Optional: the plugins"): the live tests and the fuzzer build
+.PHONY: build format lint lint-tools test unit live tools plugin plugin-install kcm kcm-install widget-install style-install install uninstall
+# The plugins are optional (README, "Optional: the plugins"): the live tests build
 # them when kwin-devel is installed (its CMake config); without it,
 # tests/live/run.sh skips the scenarios that need the plugins and says so.
 PLUGIN_IF := $(if $(wildcard /usr/lib*/cmake/KWin/KWinConfig.cmake /usr/lib/*/cmake/KWin/KWinConfig.cmake),plugin)
@@ -21,29 +21,10 @@ KCM_IF := $(if $(wildcard /usr/lib*/cmake/KF6KCMUtils/KF6KCMUtilsConfig.cmake /u
 live: build tools $(PLUGIN_IF) $(KCM_IF)
 	tests/live/run.sh
 test: unit live
-mutate:
-	python3 tests/unit/mutate.py
-# Held during the Stage (LATER.md item 36); then in runs of 5 minutes or less.
-fuzz: build tools $(PLUGIN_IF)
-	python3 tests/fuzz/run.py --minutes $(or $(FUZZ_MINUTES),5) --jobs $(or $(FUZZ_JOBS),6) $(if $(FUZZ_SKIP),--skip $(FUZZ_SKIP))
-# Shrink the new failures a campaign saved (FUZZ_SEEDS=214,215 for particular ones).
-fuzz-shrink: build tools $(PLUGIN_IF)
-	python3 tests/fuzz/run.py --reshrink $(or $(FUZZ_SEEDS),all)
-mutate-live:
-	python3 tests/live/mutate.py
 
 tools: tools/bin/ei-send
 tools/bin/ei-send: tools/ei-send.c
 	mkdir -p tools/bin && gcc -O2 -Wall -Wextra -o $@ $< $$(pkg-config --cflags --libs libei-1.0)
-
-# The training videos' recorder (tools/video/README.md): its own target, so the tests need no
-# wayland-scanner.
-video: tools tools/bin/screencast
-tools/bin/screencast: tools/video/screencast.c tools/video/zkde-screencast-unstable-v1.xml
-	mkdir -p tools/bin
-	wayland-scanner client-header tools/video/zkde-screencast-unstable-v1.xml tools/bin/zkde-screencast-unstable-v1-client.h
-	wayland-scanner private-code tools/video/zkde-screencast-unstable-v1.xml tools/bin/zkde-screencast-unstable-v1.c
-	gcc -O2 -Wall -Wextra -Itools/bin -o $@ $< tools/bin/zkde-screencast-unstable-v1.c $$(pkg-config --cflags --libs wayland-client)
 
 # The two plugins (plugin/), against the installed kwin-devel.
 plugin:

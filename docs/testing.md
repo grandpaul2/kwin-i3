@@ -1,18 +1,16 @@
-# Testing: the procedure (lean, for the Stage)
+# Testing: the procedure, lean on purpose
 
-During the Stage kwin-i3 runs on a handful of desktops whose owners use it all day: they will
-find what's wrong. Testing has one job: **don't break a live desktop catastrophically.** Real
+kwin-i3 runs on a few desktops whose owners use it all day: they will find what's wrong. Testing
+has one job: **don't break a live desktop catastrophically.** Real
 harm here is a crashed or hung KWin, a desktop its user can't work on (windows lost or out of
 reach, the tree, focus, workspaces or keys broken), or a user's Plasma settings lost or not given
 back; a glitch the user sees and can report with the capture key is not. A test exists only for
-real harm that nothing cheaper (the unit tests, lint) catches. Everything beyond that waits for the Stage's end (`LATER.md`, "Reliability"). No improvising:
+real harm that nothing cheaper (the unit tests, lint) catches. No improvising:
 the runs below are the only runs.
 
 ## Rules
 
-**"The go"** below: in the maintainer's own sessions, their word; for a contributor, asked in the
-pull request (its description, or a comment) and given there. The merge is the go for the
-change; the reload of a desktop is its owner's go.
+**"The go"** below is the maintainer's word; the reload of a desktop is its owner's go.
 
 1. **Only the runs listed here.** No extra run "to be sure", no whole-suite run but P3's, no run
    to chase a flake.
@@ -26,7 +24,7 @@ change; the reload of a desktop is its owner's go.
 4. **The desktop owner's "it works" ends it** (AGENTS.md): the checks left are dropped, and no
    result is owed after it.
 5. **No new test without the go, and only with a strong case**: the suite grows by decision, not
-   because a test can be written. A new test is any new scenario, check, unit test, fault, probe or test tool. Before writing
+   because a test can be written. A new test is any new scenario, check, unit test, probe or test tool. Before writing
    one, say in a few lines what catastrophic breakage of a live desktop it guards against that its
    user wouldn't see, and what it costs to run; write it only after the go (a go on a spec that lists it counts). "It would be good to cover", "the procedure has a gap" or "a
    change should have a test" are not reasons. Updating an existing check that a decided change
@@ -121,15 +119,13 @@ that passes on the unfixed code tested something else.
 
 ## P6. A promotion to `stable`
 
-Users run the `stable` branch; the work lands on main, which the maintainer's desktop runs first,
-so every change is used daily before anyone else gets it (`CONTRIBUTING.md`). A promotion, now
-and then when main is ready, on no schedule (session start mentions it once, when `stable` is a
-week or more behind main's code; nothing else raises it), moves `stable` to main once all of these
-hold:
+`stable` is the branch to install; the work lands on main, which the maintainer's desktop runs
+first, so every change is used daily before anyone else gets it. A promotion, when the
+maintainer asks for one and never otherwise (no session raises it), moves `stable` to main once all
+of these hold:
 
 1. **The maintainer's use**: main's script and plugins run on the maintainer's desktop, and the
-   maintainer says the changes since `stable` work, with no capture of kwin-i3's open. During
-   the beta no set time goes with it: a fix for the beta's users is better out the same day.
+   maintainer says the changes since `stable` work, with no capture of kwin-i3's open.
 2. **`make test`** on the host, green (P3's one for the session).
 3. **Every scenario in both containers** (P5), `KI3_BOX=arch` and `KI3_BOX=pika`, green: one
    container at a time, each in runs of 5 minutes or less (thirds by first digit: `0-4`, `5-6`,
@@ -141,23 +137,16 @@ Then on main: `CHANGELOG.md`'s "Unreleased" gets the version and date, `package/
 `Version` the same (`1.N.0`); commit, tag `v1.N.0`, push, and `git push origin main:stable`.
 `stable` only moves forward: never a force-push, since users `git pull` it.
 
-**A fix for a beta user's bug** doesn't wait for the next promotion: it lands on main (P2), then
+**A fix that shouldn't wait** for the next promotion lands on main (P2), then
 goes onto `stable` in a worktree (`git worktree add ../kwin-i3-stable stable`, never the live
 checkout, whose `package/` KWin loads): cherry-pick it, `make build` for `main.js` rather than
 merging that file, run the changed scenarios in both containers, tag `v1.N.M`, push. The next
 promotion then merges main into `stable` in the same worktree (`git merge main`, `main.js` taken
 from main) instead of the plain push.
 
-## Not during the Stage
-
-In `LATER.md`, "Reliability": fault runs (`make mutate-live`, `make mutate`, faults by hand), the
-fuzz campaign (`make fuzz`). When they come back, each is split into runs of 5
-minutes or less. `tests/live/mutate.py` keeps the faults already written (86-tiling-drag's 59) for
-then.
-
 ## P5. Another KWin (`tools/box.sh`)
 
-A question about another distribution's KWin (a beta user's bug there, a red seen only there):
+A question about another distribution's KWin (a bug reported there, a red seen only there):
 the scenarios P1 or P2 would run, in an Arch container with Arch's KWin 6.8.2 (an Arch-based
 user's, CachyOS's) on the host (`tools/box.sh build` once, then
 `tools/box.sh run bash -c 'make tools plugin && tests/live/run.sh NN-name.sh'`, in the

@@ -13,8 +13,8 @@
 #                                        pixels grow, each output stays 1280x720 logical, so the
 #                                        scenarios' geometry holds
 #   KI3_SIZE=<w>x<h>                     each output's logical size (default 1280x720, which every
-#                                        scenario's geometry assumes; tools/video uses 1920x1080)
-#   KI3_TIMEOUT=<s>                      the whole run's limit (default 120; the fuzzer sets its own)
+#                                        scenario's geometry assumes)
+#   KI3_TIMEOUT=<s>                      the whole run's limit (default 120)
 #   KI3_PACKAGE=1                        kwin-i3 installed as a package (off), as KWin Scripts sees it
 #   KI3_KEEP_LOG=<file>                  kwin-i3's log copied there at teardown (run.sh: a red
 #                                        scenario's log is kept)

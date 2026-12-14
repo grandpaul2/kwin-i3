@@ -76,7 +76,8 @@ if loaded; then
 else
     echo
     echo "install: done. Log out and in once: KWin finds a new script and its plugins only at login."
-    echo "  Then open System Settings > Window Management > kwin-i3: a banner there names any Plasma"
-    echo "  setting kwin-i3 needs; the page changes it when you tick it, and gives it back."
+    echo "  Then open System Settings > Window Management > kwin-i3: a banner there says so if"
+    echo "  your screens don't switch workspaces alone, the one Plasma setting kwin-i3 needs. Plasma's"
+    echo "  settings on that page change only when you tick them, and go back when you untick them."
     echo "  make uninstall takes all of it out again."
 fi
