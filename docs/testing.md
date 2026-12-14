@@ -141,8 +141,10 @@ Then on main: `CHANGELOG.md`'s "Unreleased" gets the version and date, `package/
 goes onto `stable` in a worktree (`git worktree add ../kwin-i3-stable stable`, never the live
 checkout, whose `package/` KWin loads): cherry-pick it, `make build` for `main.js` rather than
 merging that file, run the changed scenarios in both containers, tag `v1.N.M`, push. The next
-promotion then merges main into `stable` in the same worktree (`git merge main`, `main.js` taken
-from main) instead of the plain push.
+promotion then merges main into `stable` in the same worktree instead of the plain push: main
+already holds the fix, so the merge's tree is main's whole (`git merge --no-commit main`, then
+`git read-tree --reset -u main`); tag the merge and fast-forward main to it, so the promotion after
+is a plain push again.
 
 ## P5. Another KWin (`tools/box.sh`)
 
