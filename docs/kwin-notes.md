@@ -293,6 +293,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   hover nor click focuses there unless a filter before the decoration filter does it.
 - KWin updates no focus or decoration while a button is held (`focusUpdatesBlocked`).
 - `DelayFocusInterval` 0 closes panel popups (KDE bug 511162).
+- A wxGTK dropdown (KiCad 10.0.8) closes as the click that opened it is released, natively and
+  under XWayland alike, with kwin-i3's script unloaded too: not kwin-i3's (KiCad issue 24418,
+  wxWidgets 23942, KWin and Sway, not GNOME). Unsetting `GDK_CORE_DEVICE_EVENTS` doesn't help.
 - `InternalWindow`s count as clients (`isClient()` true): `windowUnderMouse` after a close counts
   them, and FFM focuses them at a stacking change. `Qt::Tool` holds `Qt::Popup`'s bit (KWin closes
   it as a popup). Asking a closed internal window for `hitTest` crashes KWin.

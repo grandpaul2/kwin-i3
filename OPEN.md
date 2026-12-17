@@ -39,6 +39,14 @@ say `=` and don't cover it. Next: a test-KWin probe of Focus Mode Toggle with a 
 its parent's tab, then a spec (the model keeping its focus on the parent while KWin's stays on
 the dialog, so the next step leaves from the parent's tab, as i3) and its review.
 
+**145. A resume may reset each output to its lowest workspace** (2026-12-16). KWin 6.8 on NVIDIA
+removes every output on resume and adds it back (KDE bug 527654); if kwin-i3 reads that as a lost
+output's return, M4 (i3's `init_ws_for_output`) shows its lowest workspace, not the one it
+showed. Seen after a disable and enable of one output, which is M4 as written. Next: one sleep
+and wake on the desktop, then a capture (Meta+Shift+B), to read whether `screensChanged` saw the
+outputs go and come back; if it did, a spec for M4 showing a returning output's last workspace,
+the ≠ with that reason.
+
 **137. Defaults from the maintainer's own setup** (2026-12-04). The look in use on the
 maintainer's desktop reads as "a slightly cleaner, modern, slightly Plasma-fied i3": the i3bar
 Plasma Style with the Panels row applied (the panel at the top, 24 px, full width, not floating),
