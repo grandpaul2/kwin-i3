@@ -7,7 +7,7 @@ action** ("none" is not one: an accepted item goes, its reason kept where the de
 Waiting is not a next action either ("when it shows again", "when someone has used it"): such an
 item goes, its facts kept in their homes, and a capture or a red brings it back as a new item.
 
-Last reconciled: **2026-12-14**. `stable` is at `v1.8.0` (2026-12-14).
+Last reconciled: **2026-12-16**. `stable` is at `v1.8.0` (2026-12-14).
 
 kwin-i3 is complete (`docs/philosophy.md`, "How it is offered"). What opens an item now: a bug
 met in use, a Plasma or KWin update that breaks something, or the maintainer's own idea. The
@@ -28,6 +28,16 @@ ignores every request of a fullscreen container. Not yet traced: `_NET_WM_FULLSC
 (V3's reason doesn't hold on X11), Wayland `set_fullscreen` with an output, a client's
 `_NET_NUMBER_OF_DESKTOPS` (D6). V9 to say KWin 6.8.2 ignores a client's `_NET_WM_DESKTOP` and
 sticky messages. Next: (b)'s diagnosis.
+
+**144. Focus can't leave a modal dialog for its parent's siblings** (2026-12-16; capture
+`2026-12-16_173907.230` kept). A floating modal dialog over a tabbed container, its parent one of
+the tabs: Focus Left/Right from the dialog does nothing (T20, as i3: it cycles floating windows
+only). i3's way on is Focus Mode Toggle (T23) to the parent's tab, then Left/Right through the
+tabs; here the toggle's target is the parent, which KWin activates the dialog in place of
+(`findModal`), so the focus likely bounces back and the tabs are out of reach by key. T18 and T23
+say `=` and don't cover it. Next: a test-KWin probe of Focus Mode Toggle with a modal dialog over
+its parent's tab, then a spec (the model keeping its focus on the parent while KWin's stays on
+the dialog, so the next step leaves from the parent's tab, as i3) and its review.
 
 **137. Defaults from the maintainer's own setup** (2026-12-04). The look in use on the
 maintainer's desktop reads as "a slightly cleaner, modern, slightly Plasma-fied i3": the i3bar
