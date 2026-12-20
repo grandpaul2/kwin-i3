@@ -871,6 +871,15 @@ var Tree = (function () {
         return next;
     };
 
+    // The focus's own leaf: the focused container's focus stack to its end, where descendFocused
+    // stops at the focused container.
+    M.focusedLeaf = function () {
+        var next = this.focused,
+            child;
+        while (next && (child = firstReachable(next.focus))) next = child;
+        return next;
+    };
+
     M.descendTilingFocused = function (con) {
         // con_descend_tiling_focused
         var next = con,
@@ -6853,7 +6862,8 @@ var KI3 = (function () {
     }
     // While the focus is a container or a workspace (focus parent), the helper is told the window
     // KWin keeps active in it: a press on that window, or focus follows mouse entering it, comes
-    // back as "Window Pressed" (windowPressed), as KWin activates it no further.
+    // back as "Window Pressed" (windowPressed), as KWin activates it no further. The same for a
+    // modal dialog KWin keeps active in the focused window's place (standsIn).
     // The focused container's windows, when the focus is a tiled container (i3's focus parent):
     // Meta+Shift+left on one floats the container whole (§9 G16). "" for a window or a workspace.
     function tellSelection() {
@@ -6931,7 +6941,8 @@ var KI3 = (function () {
         var f = model.focused,
             a = workspace.activeWindow,
             key = "";
-        if (
+        if (standsIn(a)) key = id(a);
+        else if (
             f &&
             (f.type === "ws" || (f.type === "con" && f.win === null)) &&
             a &&
@@ -7588,6 +7599,26 @@ var KI3 = (function () {
         if (w.active) return true;
         var a = workspace.activeWindow;
         return !!(a && a.modal && transientOf(a, w));
+    }
+    // KWin activates a window's modal dialog in its place (findModal): true when `a`, its active
+    // window, is such a dialog of the window the tree's focus comes down to (a focused container's
+    // by its focus stack). The tree's focus then stays where it is, as i3's would (§5 A8). Only
+    // with the helper: KWin says nothing of a press on the window it has active, and without the
+    // helper's word (tellFocusParent, windowPressed) the focus would stay off a dialog in use,
+    // and Close would take the window behind it.
+    function standsIn(a) {
+        var f = model.focused;
+        if (
+            helperLoaded !== true ||
+            !a ||
+            a.deleted ||
+            !a.modal ||
+            !f ||
+            f.type !== "con"
+        )
+            return false;
+        var w = wins[model.focusedLeaf().win];
+        return !!w && w !== a && transientOf(a, w);
     }
     // i3's popup_during_fullscreen (manage.c:424-528; §10 V6): `smart`, the
     // fullscreen window's own transient (its transientFor chain reaches it) takes the focus;
@@ -8893,7 +8924,8 @@ var KI3 = (function () {
         }
         var w = wins[f.win];
         if (!w) return;
-        if (workspace.activeWindow !== w) {
+        // Its modal dialog has KWin's focus already, all it will give: not asked again every pass.
+        if (workspace.activeWindow !== w && !standsIn(workspace.activeWindow)) {
             // Activating a window whose desktop is hidden switches the desktop of the window's
             // OUTPUT, and that is not always s: a fullscreen window that cannot resize stays on
             // the monitor it was on while its workspace was away, so after a replug the first
@@ -8919,6 +8951,7 @@ var KI3 = (function () {
     function focusedCon() {
         var w = workspace.activeWindow,
             f = model.focused;
+        if (standsIn(w)) return f;
         if (w && model.byWin[id(w)]) {
             // A container chosen with focus parent stays focused while KWin's active window is in
             // it, the workspace too (i3's focus parent reaches it, and a key then acts on it).
@@ -10289,9 +10322,13 @@ var KI3 = (function () {
         // i3's fullscreen toggle: KWin's own action, on its active window, managed or not; a stock
         // Plasma binds neither this key nor Close's.
         // Not on the window KWin falls back to (Rules.fallbackOnly): i3's fullscreen on an empty
-        // workspace does nothing.
+        // workspace does nothing. The tree's window where its modal dialog is the active one.
         Fullscreen: function () {
-            if (!fallbackActive()) invoke("Window Fullscreen");
+            if (standsIn(workspace.activeWindow)) {
+                var w = wins[model.focusedLeaf().win];
+                if (w.fullScreen || w.fullScreenable)
+                    w.fullScreen = !w.fullScreen;
+            } else if (!fallbackActive()) invoke("Window Fullscreen");
         },
         // i3's kill closes the focused con (cmd_kill, con_close): a window; on a container (focus
         // parent) every window in it, on a workspace every window there, floating ones too; on an
@@ -11813,6 +11850,8 @@ var KI3 = (function () {
                     );
                     schedule(Tree.wsOf(unblock));
                 }
+                // kwin-i3's own activation of a window, answered with its modal dialog.
+                if (switching && standsIn(w)) return;
                 // A modal dialog activated: its parent takes the place right behind it in the focus
                 // order, as in i3 the parent was focused at its opening (KWin activates a new window's modal dialog in its place, so the parent never got in).
                 if (

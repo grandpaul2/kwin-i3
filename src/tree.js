@@ -544,6 +544,15 @@ var Tree = (function () {
         return next;
     };
 
+    // The focus's own leaf: the focused container's focus stack to its end, where descendFocused
+    // stops at the focused container.
+    M.focusedLeaf = function () {
+        var next = this.focused,
+            child;
+        while (next && (child = firstReachable(next.focus))) next = child;
+        return next;
+    };
+
     M.descendTilingFocused = function (con) {
         // con_descend_tiling_focused
         var next = con,

@@ -215,7 +215,8 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   millisecond, before the next pass): a second `windowActivated` that is still the opening's, not
   a request (scenario 87, part 4; `opening` in `src/kwin.js`).
 - `activateWindow` activates a window's modal dialog in its place (`findModal`): the parent never
-  gets `windowActivated`.
+  gets `windowActivated`, and with the dialog active already nothing is emitted at all
+  (`setActiveWindow` returns first): what a script asked for and what KWin did differ in silence.
 - A parent resized by its tile (a rebuild after a sibling's fullscreen ended) is followed, the
   same millisecond, by KWin activating its open modal dialog, which had opened without the focus
   (seen in scenario 32's `leave_fullscreen`; not read in the source). It is not the dialog's own activation request, which never came without the resize.

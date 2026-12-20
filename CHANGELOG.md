@@ -3,6 +3,12 @@
 What changed between the versions that ran on a desktop. Newest first; the git log has the
 detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
+## Unreleased
+
+- **A dialog no longer traps the focus**: with an app's modal dialog up (one that blocks its
+  window), Meta+Space then Meta+arrows reach the tabs beside that window, and the arrows pass over
+  it. The dialog keeps the keyboard while its window's tab is the focused one. Needs the helper.
+
 ## v1.8.0 (2026-12-14)
 
 - **The scratchpad**, i3's: Meta+Shift+minus sends the focused window (or, after Meta+A, its

@@ -74,6 +74,6 @@ private:
     QPointer<KWin::Window> m_pointerIn; // the window the pointer is in or on the ring of, last motion
     // A press in or on the ring of the window SetFocusParent names, or with `entered` the pointer
     // reaching it: kwin-i3 is told (TilingDrag::tellWindowPressed).
-    void noticeFocusParent(KWin::Window *hover, const QPointF &pos, bool entered);
+    void noticeFocusParent(KWin::Window *hover, const QPointF &pos, bool entered, bool warped);
     Qt::MouseButtons m_taken; // presses taken on a frame: their releases are ours too
 };

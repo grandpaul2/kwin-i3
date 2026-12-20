@@ -7,7 +7,7 @@ action** ("none" is not one: an accepted item goes, its reason kept where the de
 Waiting is not a next action either ("when it shows again", "when someone has used it"): such an
 item goes, its facts kept in their homes, and a capture or a red brings it back as a new item.
 
-Last reconciled: **2026-12-16**. `stable` is at `v1.8.0` (2026-12-14).
+Last reconciled: **2026-12-20**. `stable` is at `v1.8.0` (2026-12-14).
 
 kwin-i3 is complete (`docs/philosophy.md`, "How it is offered"). What opens an item now: a bug
 met in use, a Plasma or KWin update that breaks something, or the maintainer's own idea. The
@@ -29,16 +29,6 @@ ignores every request of a fullscreen container. Not yet traced: `_NET_WM_FULLSC
 `_NET_NUMBER_OF_DESKTOPS` (D6). V9 to say KWin 6.8.2 ignores a client's `_NET_WM_DESKTOP` and
 sticky messages. Next: (b)'s diagnosis.
 
-**144. Focus can't leave a modal dialog for its parent's siblings** (2026-12-16; capture
-`2026-12-16_173907.230` kept). A floating modal dialog over a tabbed container, its parent one of
-the tabs: Focus Left/Right from the dialog does nothing (T20, as i3: it cycles floating windows
-only). i3's way on is Focus Mode Toggle (T23) to the parent's tab, then Left/Right through the
-tabs; here the toggle's target is the parent, which KWin activates the dialog in place of
-(`findModal`), so the focus likely bounces back and the tabs are out of reach by key. T18 and T23
-say `=` and don't cover it. Next: a test-KWin probe of Focus Mode Toggle with a modal dialog over
-its parent's tab, then a spec (the model keeping its focus on the parent while KWin's stays on
-the dialog, so the next step leaves from the parent's tab, as i3) and its review.
-
 **145. A resume may reset each output to its lowest workspace** (2026-12-16). KWin 6.8 on NVIDIA
 removes every output on resume and adds it back (KDE bug 527654); if kwin-i3 reads that as a lost
 output's return, M4 (i3's `init_ws_for_output`) shows its lowest workspace, not the one it
@@ -46,6 +36,12 @@ showed. Seen after a disable and enable of one output, which is M4 as written. N
 and wake on the desktop, then a capture (Meta+Shift+B), to read whether `screensChanged` saw the
 outputs go and come back; if it did, a spec for M4 showing a returning output's last workspace,
 the ≠ with that reason.
+
+**146. A window moved with its modal dialog arrives unfocused** (2026-12-20). Move to Workspace N
+on a window whose modal dialog is up (§5 A8): KWin carries the dialog, and N's most recent focus is
+then the dialog, where i3's is the window moved (`con_move_to_workspace`). The dialog's
+`desktopsChanged` follow puts it ahead (`restoreAfterMove`). Seen in a test KWin; nothing is out of
+reach. Next: a spec, the carried dialog taking its place behind its window in N's focus order.
 
 **137. Defaults from the maintainer's own setup** (2026-12-04). The look in use on the
 maintainer's desktop reads as "a slightly cleaner, modern, slightly Plasma-fied i3": the i3bar

@@ -134,7 +134,7 @@ bool FrameFocus::onRing(const Window *w, const QPointF &pos) const
 // requested that window's focus, and cancelDelayFocus would drop it.
 bool FrameFocus::pointerMotion(PointerMotionEvent *event)
 {
-    noticeFocusParent(input()->pointer()->hover(), event->position, true);
+    noticeFocusParent(input()->pointer()->hover(), event->position, true, event->warp);
     // A tiled neighbour's invisible band over this tiled window's own frame (an app drawing its
     // own frame, stacked above): raise this one among the tiles, so that each tiled window owns
     // its whole frame, as a clipped client does in i3. Tiled
@@ -172,14 +172,16 @@ bool FrameFocus::pointerMotion(PointerMotionEvent *event)
 // (handlers.c handle_enter_notify: any con but the focused one), even inside a container chosen
 // with focus parent. KWin activates a window pressed or entered, but not the one it has active
 // already, which is the one such a container descends to: kwin-i3 would hear of nothing.
-void FrameFocus::noticeFocusParent(Window *hover, const QPointF &pos, bool entered)
+// A warp is no entering: i3 masks the events of its own (x.c:1367-1371), and kwin-i3's onto another
+// output lands in the active window, the modal dialog of the one it focused included.
+void FrameFocus::noticeFocusParent(Window *hover, const QPointF &pos, bool entered, bool warped)
 {
     Window *fp = m_drag ? m_drag->focusParentWindow() : nullptr;
     Window *in = fp && (hover == fp || onRing(fp, pos)) ? fp : hover;
     if (entered) {
         const bool reached = in != m_pointerIn;
         m_pointerIn = in;
-        if (!reached || options->focusPolicy() == Options::ClickToFocus) {
+        if (!reached || warped || options->focusPolicy() == Options::ClickToFocus) {
             return;
         }
     }
@@ -203,7 +205,7 @@ bool FrameFocus::pointerButton(PointerButtonEvent *event)
         return false;
     }
     if (!(m_drag && m_drag->takesSelectionPress(event))) {
-        noticeFocusParent(input()->pointer()->hover(), event->position, false);
+        noticeFocusParent(input()->pointer()->hover(), event->position, false, false);
     }
     // A press starts afresh: a filter before this one may have taken the release of a press
     // taken here, which would otherwise leave the bit set and eat the next release of that
