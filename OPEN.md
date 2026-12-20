@@ -29,13 +29,12 @@ ignores every request of a fullscreen container. Not yet traced: `_NET_WM_FULLSC
 `_NET_NUMBER_OF_DESKTOPS` (D6). V9 to say KWin 6.8.2 ignores a client's `_NET_WM_DESKTOP` and
 sticky messages. Next: (b)'s diagnosis.
 
-**145. A resume may reset each output to its lowest workspace** (2026-12-16). KWin 6.8 on NVIDIA
-removes every output on resume and adds it back (KDE bug 527654); if kwin-i3 reads that as a lost
-output's return, M4 (i3's `init_ws_for_output`) shows its lowest workspace, not the one it
-showed. Seen after a disable and enable of one output, which is M4 as written. Next: one sleep
-and wake on the desktop, then a capture (Meta+Shift+B), to read whether `screensChanged` saw the
-outputs go and come back; if it did, a spec for M4 showing a returning output's last workspace,
-the ≠ with that reason.
+**145. A resume resets each output to its lowest workspace** (2026-12-16; confirmed 2026-12-20,
+capture `2026-12-20_114413.283` kept). KWin 6.8 on NVIDIA removes every output at a suspend and adds
+it back on waking (KDE bug 527654). kwin-i3 reads that as outputs lost and returned: before the
+sleep DP-4 showed 3, after it 1, its lowest, which is M4 as written (i3's `init_ws_for_output`). i3
+itself never meets it: X keeps its outputs through a suspend. Next: a spec for M4, outputs that all
+went and came back together showing what each showed before, and its review.
 
 **146. A window moved with its modal dialog arrives unfocused** (2026-12-20). Move to Workspace N
 on a window whose modal dialog is up (§5 A8): KWin carries the dialog, and N's most recent focus is
