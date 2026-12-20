@@ -43,6 +43,13 @@ then the dialog, where i3's is the window moved (`con_move_to_workspace`). The d
 `desktopsChanged` follow puts it ahead (`restoreAfterMove`). Seen in a test KWin; nothing is out of
 reach. Next: a spec, the carried dialog taking its place behind its window in N's focus order.
 
+**147. `53-hold`'s snapshot cost is red now and then** (2026-12-20): 7.4-7.8 ms against 4.2, on
+two trees alike. It reads the slowest snapshot since the effect loaded, and the slow one is the
+first ever, only when it comes about 30 ms after KWin's first window: a GTK window lands 26 px
+short of its tile, is asked again (`BOUNDS`), and the second size opens a hold of its own. Every
+later snapshot is under 1.4 ms. Next: decide from the event times whether `BOUNDS` should be inside
+the newcomer's hold; if not, the check reads the snapshots after the first.
+
 **137. Defaults from the maintainer's own setup** (2026-12-04). The look in use on the
 maintainer's desktop reads as "a slightly cleaner, modern, slightly Plasma-fied i3": the i3bar
 Plasma Style with the Panels row applied (the panel at the top, 24 px, full width, not floating),
