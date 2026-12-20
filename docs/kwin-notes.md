@@ -606,9 +606,17 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   reset the GPU: the kernel logs `nvidia-drm … Failed to register auto-value-update`, and seconds
   later Firefox logs `[GFX1-]: Handle DeviceReset` and redraws its windows from scratch, a flash on
   every screen it fills. Firefox can also stop answering for minutes first (KWin's "Not
-  Responding" in its caption, kwini3hold's `TIMED OUT waiting for` it), and an Alacritty window
-  can exit (status 101). Below the window manager, i3's too: a capture just after
-  `PM: suspend exit` in `journalctl -b` showing this, with kwin-i3's log quiet, is this.
+  Responding" in its caption, kwini3hold's `TIMED OUT waiting for` it). Below the window manager,
+  i3's too: a capture just after `PM: suspend exit` in `journalctl -b` showing this, with
+  kwin-i3's log quiet, is this.
+- **An Alacritty window can vanish as the machine goes to sleep**: a client's crash, not a lost
+  tab. The journal has `alacritty … panicked at … seat/pointer/mod.rs` ("failed to get pointer
+  data.") within 0.1 s of `PM: suspend entry`; systemd logs the exit (status 101) only on waking.
+  From winit's source (0.30.13, in Alacritty 0.17.0): the seat loses its pointer, winit releases
+  it, and a pointer event still queued finds no data (`seat/pointer/mod.rs:409`). The same panics
+  are reported on Hyprland (alacritty #8424). kwin-i3's log shows `CLOSE` just after `OUTPUT …
+  lost`, its model right. Whether its workspace switch as the outputs go supplies the queued
+  event isn't known. A tmux session in the window survives.
 - **Plasma 6.8's OSDs (volume, brightness) can show cut off**, their top part only: plasmashell
   sizes the OSD's own surface too short (KDE bug 527636, since 6.8.0, often after an output
   change or a resume; the candidate fix is plasma-workspace MR 7278). A capture taken while it
