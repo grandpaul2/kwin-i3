@@ -82,7 +82,27 @@ var Outputs = (function () {
         return assigned.length ? assigned[0] : null;
     }
 
+    // C0. An output X that came in the same change as the loss that gave it workspaces (KWin's
+    // placeholder, or the first output back after it): i3 gives a workspace only to an output
+    // that still has none (randr.c:1035-1046), so X takes no assigned one and goes on showing the
+    // focused one, which move_content put there. -> null when X has none, else { show }: the
+    // focused one if it lives on X, else S10's choice (a hole in i3: nothing in randr.c picks),
+    // null when none has windows.
+    function received(X, recent, st) {
+        var own = nums(st.homes).filter(function (n) {
+            return st.homes[n] === X;
+        });
+        if (!own.length) return null;
+        return {
+            show:
+                st.focused !== null && st.homes[st.focused] === X
+                    ? st.focused
+                    : sourceShows(X, recent, st),
+        };
+    }
+
     return {
+        received: received,
         firstAssigned: firstAssigned,
         homesAfterLoss: homesAfterLoss,
         movingTo: movingTo,

@@ -126,3 +126,17 @@ test("newShows: an output's lowest workspace, else its first assigned, else null
         "7's first connected output is A"
     );
 });
+
+test("received: an output the lost ones' workspaces went to in the same change shows the focused one, not its lowest (randr.c:1041), else the most recent with windows", () => {
+    const s = {
+        outputs: ["P"],
+        homes: { 1: "P", 3: "P", 4: "P" },
+        assigned: {},
+        occupied: { 1: true, 4: true },
+        focused: 3,
+    };
+    assert.deepStrictEqual(O.received("P", [1, 4, 3], s), { show: 3 });
+    s.focused = null;
+    assert.deepStrictEqual(O.received("P", [3, 4, 1], s), { show: 4 });
+    assert.strictEqual(O.received("Q", [], s), null, "none went there");
+});

@@ -3524,7 +3524,27 @@ var Outputs = (function () {
         return assigned.length ? assigned[0] : null;
     }
 
+    // C0. An output X that came in the same change as the loss that gave it workspaces (KWin's
+    // placeholder, or the first output back after it): i3 gives a workspace only to an output
+    // that still has none (randr.c:1035-1046), so X takes no assigned one and goes on showing the
+    // focused one, which move_content put there. -> null when X has none, else { show }: the
+    // focused one if it lives on X, else S10's choice (a hole in i3: nothing in randr.c picks),
+    // null when none has windows.
+    function received(X, recent, st) {
+        var own = nums(st.homes).filter(function (n) {
+            return st.homes[n] === X;
+        });
+        if (!own.length) return null;
+        return {
+            show:
+                st.focused !== null && st.homes[st.focused] === X
+                    ? st.focused
+                    : sourceShows(X, recent, st),
+        };
+    }
+
     return {
+        received: received,
         firstAssigned: firstAssigned,
         homesAfterLoss: homesAfterLoss,
         movingTo: movingTo,
@@ -12481,7 +12501,8 @@ var KI3 = (function () {
         if (lost.length || added.length) pendingShown = [];
         syncOutputs(); // the new outputs and every rect, before anything is placed on them
         var first = Workspaces.ordered()[0],
-            fws = focusedWs();
+            fws = focusedWs(),
+            gained = {}; // the outputs the lost ones' workspaces went to
         // B. Lost outputs: their workspaces move for good; the focused one is shown on the first
         // output (i3's workspace_show(next) in move_content).
         lost.forEach(function (name) {
@@ -12489,7 +12510,9 @@ var KI3 = (function () {
                 moved = [];
             Object.keys(moves).forEach(function (n) {
                 setHomeName(+n, moves[n]);
-                if (moves[n]) moved.push(n + " to " + moves[n]);
+                if (!moves[n]) return;
+                gained[moves[n]] = true;
+                moved.push(n + " to " + moves[n]);
             });
             model.removeOutput(name);
             log(
@@ -12503,12 +12526,16 @@ var KI3 = (function () {
         });
         // C. New outputs, in KWin's order: the assigned workspaces move to each; a source left
         // showing one of them shows its most recently focused one with windows (S10's rule), else
-        // an unused one; then the new output shows its own lowest, else its first assigned, else
-        // the lowest free one, over whatever KWin picked (M5).
+        // an unused one; then the new output shows the focused one if it moved there, else its own
+        // lowest, else its first assigned, else the lowest free one, over whatever KWin picked
+        // (M5). One the lost outputs' workspaces went to keeps what it shows (received).
         added.forEach(function (name) {
             var X = screenNamed(name);
             if (!X) return;
-            var moving = Outputs.movingTo(name, outputState()),
+            var has = gained[name]
+                    ? Outputs.received(name, focusOrderOn(name), outputState())
+                    : null,
+                moving = has ? [] : Outputs.movingTo(name, outputState()),
                 shown = [];
             moving.forEach(function (n) {
                 var src = homes()[n];
@@ -12533,8 +12560,15 @@ var KI3 = (function () {
                     }
                 }
             });
+            // The workspace focused before is shown again when it moved here (i3's restore_focus,
+            // randr.c:520-523).
             var show =
-                Outputs.newShows(name, outputState()) || unusedWorkspace(X);
+                (has
+                    ? has.show
+                    : fws && moving.indexOf(fws.num) >= 0
+                      ? fws.num
+                      : Outputs.newShows(name, outputState())) ||
+                unusedWorkspace(X);
             if (show) Workspaces.ensure(show); // its first assigned one may not exist yet (i3 makes it)
             if (show && deskOf(show)) {
                 if (!hasHome(show)) setHome(show, X);

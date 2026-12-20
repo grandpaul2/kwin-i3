@@ -70,11 +70,13 @@ timeout 10 kscreen-doctor output.Virtual-1.disable >/dev/null 2>&1
 check "the second monitor is gone" poll screens_are 1
 timeout 10 kscreen-doctor output.Virtual-1.enable >/dev/null 2>&1
 check "the second monitor is back" poll screens_are 2
+check "it shows 5, the focused one (i3's restore_focus)" poll shows Virtual-1 5
 key "Workspace 5"
-check "Meta+5 now shows 5 on the second" poll shows Virtual-1 5
+check "Meta+5: still 5 on the second" poll shows Virtual-1 5
 check "e went with it" poll on_second e
 
-# 6. A returning monitor shows its lowest workspace (i3's init_ws_for_output): 1, 3
+# 6. A returning monitor shows its lowest workspace, the focused one not being among
+#    its own (i3's init_ws_for_output, restore_focus): 1, 3
 #    and 5 are its; while it is away a window is sent to 6, unassigned, which then lives on the
 #    first monitor and stays there (i3: only assignment brings a workspace back).
 m=$(mark)
