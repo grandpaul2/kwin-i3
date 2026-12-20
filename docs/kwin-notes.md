@@ -616,7 +616,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   it, and a pointer event still queued finds no data (`seat/pointer/mod.rs:409`). The same panics
   are reported on Hyprland (alacritty #8424). kwin-i3's log shows `CLOSE` just after `OUTPUT …
   lost`, its model right. Whether its workspace switch as the outputs go supplies the queued
-  event isn't known. A tmux session in the window survives.
+  event isn't known. A tmux session in the window survives. Run through XWayland, Alacritty never
+  enters that code (not yet watched through a suspend); its windows are then X11 ones, of the same
+  class.
 - **Plasma 6.8's OSDs (volume, brightness) can show cut off**, their top part only: plasmashell
   sizes the OSD's own surface too short (KDE bug 527636, since 6.8.0, often after an output
   change or a resume; the candidate fix is plasma-workspace MR 7278). A capture taken while it
