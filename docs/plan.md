@@ -350,7 +350,8 @@ follows it:
    from the widget's menu or the settings page's Workspaces tab: shown in place of the number wherever
    Plasma shows desktops (the number typed in, if the user wants it), never its identity (no refusal of a duplicate, no renumbering).
 10. **Outputs come and go as in i3's `randr.c`** (no remembered output is kept for one that isn't
-    there: that state was behind most replug bugs, scenarios 42, 45-48):
+    there while another is: that state was behind most replug bugs, scenarios 42, 45-48; the one
+    exception is below, no output left):
     - **an output goes away**: its workspaces all move to the first output, the primary first
       (KWin's `workspace.screenOrder`), for good, except an empty one that isn't focused, which i3
       closes and here simply stops having an output (`behaviour.md` W4) (as i3's `randr.c` "Move the content of an outputs container to the
@@ -359,8 +360,13 @@ follows it:
       them back, the one exception to "for good"); else the lowest-numbered
       workspace whose workspace output names it (i3 takes the first in its config; the setting is
       keyed by number, so the lowest stands in); else the first free number (`randr.c` `init_ws_for_output`, 444-520);
-    - **no output left**: as i3, which falls back to one output covering the root window
-      (`randr.c:930`); here KWin's placeholder output, until one returns;
+    - **no output left**: KWin's placeholder output until one returns, as i3's one output covering
+      the root window (`randr.c:940-949`). But i3 meets it only when a program turns every output
+      off (an output whose monitor sleeps or goes keeps its CRTC, and i3 asks for that,
+      `randr.c:747`), where KWin takes every output away at each suspend on some drivers. So what
+      each output showed and held is kept until the first real output is back, then given back to
+      those that are, and the focus stays where it was: as in i3, a suspend changes nothing (reason
+      (a); `behaviour.md` M10);
     - windows KWin moves on its own during a hotplug are ignored: the tree, not KWin's move, says
       where they belong. (Verified: a window KWin moves to another output loses its tile and is
       switched to the virtual desktop that output shows.)

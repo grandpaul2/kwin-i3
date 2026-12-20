@@ -7,6 +7,12 @@
 //   occupied: { num: true } (workspaces with windows), focused: num or null }.
 
 var Outputs = (function () {
+    // KWin's stand-in while it has no output at all (placeholderoutput.cpp; a script sees only the
+    // name). Renamed by a later KWin, it is an output like any other: M3, then M4.
+    var PLACEHOLDER = "Placeholder-1";
+    function asleep(outputs) {
+        return outputs.length === 1 && outputs[0] === PLACEHOLDER;
+    }
     function connected(st, name) {
         return st.outputs.indexOf(name) >= 0;
     }
@@ -101,7 +107,29 @@ var Outputs = (function () {
         };
     }
 
+    // D. The outputs are back from the placeholder (M10): what each had before, `noted`
+    // ({ output name: { shows: num or null, order: its workspaces, most recently focused first } }),
+    // is given back. -> { homes: [[num, output name]], shows: { output name: num } }, for the
+    // noted outputs that are back. A workspace goes home with windows, with the focus, or as the
+    // one its output shows; one emptied meanwhile has no output (W4).
+    function wakes(noted, st) {
+        var out = { homes: [], shows: {} };
+        Object.keys(noted).forEach(function (name) {
+            var was = noted[name];
+            if (!connected(st, name)) return;
+            was.order.forEach(function (n) {
+                if (st.occupied[n] || st.focused === n || was.shows === n)
+                    out.homes.push([n, name]);
+            });
+            if (was.order.indexOf(was.shows) >= 0) out.shows[name] = was.shows;
+        });
+        return out;
+    }
+
     return {
+        PLACEHOLDER: PLACEHOLDER,
+        asleep: asleep,
+        wakes: wakes,
         received: received,
         firstAssigned: firstAssigned,
         homesAfterLoss: homesAfterLoss,

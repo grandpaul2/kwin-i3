@@ -127,6 +127,9 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   then reads `fullScreen` true and `resizeable` true (`isResizable` is false only while fullscreen
   is requested). Probed with real Firefox 160 and Chromium 157 swapping two outputs for one.
   Monitors that keep their hot-plug line in standby never reach the placeholder.
+  To a script the placeholder is an output named `Placeholder-1` (6.7.4, 6.8.4
+  `placeholderoutput.cpp`), and each way is one `screensChanged`: every real output out as it comes in,
+  and all of them back as it goes (four suspends seen, NVIDIA; KDE bug 527654).
 - A monitor unplugged under a fullscreen X11 window in its tile: the window passes through its
   pre-tile size (the tile's unmanage) and KWin puts it fullscreen on the remaining monitor in the
   same millisecond; on replug it comes back covering its own (probed on 6.8.2). Nothing for

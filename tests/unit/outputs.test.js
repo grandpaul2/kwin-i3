@@ -140,3 +140,30 @@ test("received: an output the lost ones' workspaces went to in the same change s
     assert.deepStrictEqual(O.received("P", [3, 4, 1], s), { show: 4 });
     assert.strictEqual(O.received("Q", [], s), null, "none went there");
 });
+
+test("wakes: every output gone and back (a suspend): each shows and holds what it did; one emptied meanwhile has no output, one not back keeps to the loss rule", () => {
+    const noted = {
+        A: { shows: 3, order: [3, 1] },
+        B: { shows: 6, order: [6, 4, 2] },
+    };
+    const s = {
+        outputs: ["A", "B"],
+        homes: { 1: "A", 3: "A", 4: "A" },
+        assigned: {},
+        occupied: { 1: true, 3: true, 4: true },
+        focused: 4,
+    };
+    assert.deepStrictEqual(O.wakes(noted, s), {
+        homes: [
+            [3, "A"],
+            [1, "A"],
+            [6, "B"],
+            [4, "B"],
+        ],
+        shows: { A: 3, B: 6 },
+    });
+    s.outputs = ["A", "C"];
+    assert.deepStrictEqual(O.wakes(noted, s).shows, { A: 3 }, "B isn't back");
+    assert.strictEqual(O.asleep([O.PLACEHOLDER]), true);
+    assert.strictEqual(O.asleep(["A"]), false);
+});

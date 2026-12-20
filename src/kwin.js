@@ -8847,6 +8847,45 @@ var KI3 = (function () {
         });
     }
 
+    // What each output showed and held when every one went (a suspend, on some drivers: KWin takes
+    // the outputs away and puts its placeholder in; i3 on X is told of no loss then), kept only
+    // until the first real output is back (M10); null otherwise.
+    var noted = null;
+    function noteOutputs() {
+        var out = {};
+        model.outputs().forEach(function (o) {
+            var ws = model.visibleOn(o);
+            out[o.name] = {
+                shows: ws ? ws.num : null,
+                order: focusOrderOn(o.name),
+            };
+        });
+        return out;
+    }
+    // Each output that is back gets its own again, in its focus order (placeWorkspace appends).
+    // Returns the outputs whose workspace this settled, by name.
+    function wake() {
+        var back = Outputs.wakes(noted, outputState());
+        noted = null;
+        back.homes.forEach(function (h) {
+            setHomeName(h[0], null);
+            setHomeName(h[0], h[1]);
+        });
+        Object.keys(back.shows).forEach(function (name) {
+            var n = back.shows[name],
+                s = screenNamed(name);
+            Workspaces.ensure(n);
+            if (!deskOf(n)) {
+                delete back.shows[name];
+                return;
+            }
+            if (workspace.currentDesktopForScreen(s) !== deskOf(n))
+                showOn(deskOf(n), s);
+            log("OUTPUT " + name + " back from sleep: it shows " + n);
+        });
+        return back.shows;
+    }
+
     function screensChanged() {
         keepFullscreen();
         checkPerOutput();
@@ -8866,6 +8905,9 @@ var KI3 = (function () {
         // output's desktop away), not a user's `workspace N`: shownOutside, a turn later, would
         // see the model's outputs refreshed below and take them for one.
         if (lost.length || added.length) pendingShown = [];
+        var asleep = Outputs.asleep(names);
+        if (asleep && !noted && !Outputs.asleep(known)) noted = noteOutputs();
+        var waking = !!noted && !asleep;
         syncOutputs(); // the new outputs and every rect, before anything is placed on them
         var first = Workspaces.ordered()[0],
             fws = focusedWs(),
@@ -8888,9 +8930,19 @@ var KI3 = (function () {
                     " lost" +
                     (moved.length ? ": workspace " + moved.join(", ") : "")
             );
-            if (fws && moves[fws.num] && first && deskOf(fws.num))
+            if (!waking && fws && moves[fws.num] && first && deskOf(fws.num))
                 showOn(deskOf(fws.num), screenNamed(moves[fws.num]) || first);
         });
+        // D. Back from the placeholder: each output as it was, then the focused workspace on the
+        // output it has now.
+        var woken = waking ? wake() : {},
+            fwsOn = waking && fws ? screenNamed(homes()[fws.num]) : null;
+        if (
+            fwsOn &&
+            deskOf(fws.num) &&
+            workspace.currentDesktopForScreen(fwsOn) !== deskOf(fws.num)
+        )
+            showOn(deskOf(fws.num), fwsOn);
         // C. New outputs, in KWin's order: the assigned workspaces move to each; a source left
         // showing one of them shows its most recently focused one with windows (S10's rule), else
         // an unused one; then the new output shows the focused one if it moved there, else its own
@@ -8898,7 +8950,7 @@ var KI3 = (function () {
         // (M5). One the lost outputs' workspaces went to keeps what it shows (received).
         added.forEach(function (name) {
             var X = screenNamed(name);
-            if (!X) return;
+            if (!X || woken[name]) return;
             var has = gained[name]
                     ? Outputs.received(name, focusOrderOn(name), outputState())
                     : null,
@@ -8954,16 +9006,19 @@ var KI3 = (function () {
             );
         });
         syncShown();
-        workspace.screens.forEach(function (s) {
-            pushSticky(s, null);
-        }); // sticky windows follow what each output shows now
+        // Sticky windows follow what each output shows now; asleep, each stays where it was.
+        if (!asleep)
+            workspace.screens.forEach(function (s) {
+                pushSticky(s, null);
+            });
         seedPointer();
         armRefit();
         scheduleAll();
-        // D. The first output's visible workspace gets the focus (i3 focuses the primary output
+        // E. The first output's visible workspace gets the focus (i3 focuses the primary output
         // after every output change); the pointer follows when it isn't there (A2).
+        // Back from sleep it stays on its workspace, as nothing changed.
         if ((lost.length || added.length) && first) {
-            var ws = shownWs(first);
+            var ws = fwsOn ? fws : shownWs(first);
             if (ws) {
                 model.activate(focusOf(ws));
                 wantFocus(true);

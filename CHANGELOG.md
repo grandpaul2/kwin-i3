@@ -5,6 +5,10 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 ## Unreleased
 
+- **A sleep leaves your screens as they were**: on some drivers (NVIDIA's) KWin takes every screen
+  away at a suspend, and each woke on its lowest workspace, the focus on the main one. Each now
+  shows what it showed, and the focus stays. A screen that takes over from another (one unplugged
+  as it is plugged in) shows the workspace you were on.
 - **A dialog no longer traps the focus**: with an app's modal dialog up (one that blocks its
   window), Meta+Space then Meta+arrows reach the tabs beside that window, and the arrows pass over
   it. The dialog keeps the keyboard while its window's tab is the focused one. Needs the helper.
