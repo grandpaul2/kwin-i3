@@ -27,8 +27,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
 - **An outside pull request** comes by prior agreement only (`CONTRIBUTING.md`); one agreed to is
   held to this file, and the merge is the go.
 - **The maintainer's go lets work in**: a spec built, a scope change, a new test, anything that
-  changes a foundation doc. What the work does is decided by the docs (below); the maintainer
-  decides only what `docs/philosophy.md` step 5 leaves to them.
+  changes a foundation doc. The maintainer decides what the work does; where they haven't
+  spoken, the docs' defaults do (`docs/philosophy.md`, "How a decision is made").
 - **Spec before work, the spec reviewed before building.** Every change to `src/`, `plugin/`, `kcm/`'s C++,
   `widget/`, `style/` or `tools/capture`, bug fixes included, starts as a spec, and an outside review of the spec comes
   before any code: it is where a wrong tree is caught, while turning back is cheap. Two workflows,
@@ -36,8 +36,8 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   judged live.
 
   **A smaller change** (one feature or one fix, in the script or in one plugin): **one review**.
-  1. **Spec**: i3 first (its source, file:line), ending in the list of every way the change
-     differs from that source, each with its reason or marked as one to close; kwin-i3's own
+  1. **Spec**: i3 first (its source, file:line), then every way the change differs from it,
+     each with its reason (`docs/plan.md`'s, the maintainer's call among them); kwin-i3's own
      things are held to i3 only where they copy it on purpose (the widget's states, label and i3
      styles copy i3bar; otherwise the widget's reference is Plasma's pager, but for the windows a
      thumbnail draws: those on screen, as kwin-i3's tree shows them). For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
@@ -112,11 +112,11 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
   a plan opens with: how i3 does it (its source, file:line), how kwin-i3 copies it, the
   hurdles (KWin, Wayland). Then KWin's detail. i3 behaviour is ported from i3's source
   (`src/move.c`, `src/tree.c`, `src/con.c`; the 4.24 release, not `next`), not from memory.
-- **Ride i3 hard.** A difference from i3 needs a specific, explicit reason (KWin can't, Wayland
-  forbids it, `plan.md`'s reasons); "minor", "rare", "nobody sees it" and the cost of the change
-  are not. This holds inside the code as much as in behaviour: the model's shapes and flags are
-  i3's (Con types, where a flag sits), and a difference labelled "on purpose" with no reason in
-  `plan.md` is a defect to close, not a precedent to build on. Use i3's kind names (tiling,
+- **i3 by default.** The target is i3's look and feel as the maintainer sees it, not its code:
+  the code takes whatever shape gets there. A difference from i3 in what the user sees carries a
+  reason from `plan.md` (KWin can't, the maintainer's call, the rest); "minor", "rare" and "nobody
+  sees it" alone are not, and one with no reason goes back to i3 or to the maintainer. Stitching
+  at the KWin seam is expected (`docs/philosophy.md`, "Why on Plasma"). Use i3's kind names (tiling,
   floating, dock, override-redirect; sticky is a floating window's state; and the root window,
   which is no kind), never "places itself" or "unmanaged".
   The exception is the look: blending with Plasma is a reason, at no performance cost.
@@ -130,15 +130,13 @@ are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own tabl
 - **Dive until solved.** A red test is dug into with probes until its cause is named and fixed,
   never parked as "looks flaky". But a symptom inside a trade already accepted (the hold's 200 ms
   timeout letting a slow app flash on close) isn't chased: check the docs' decisions first.
-- **Decide from the docs; a gap is a hole, not a choice.** A question, and each step of a plan,
-  is settled by `docs/philosophy.md` "How a decision is made" steps 1-4 (the foundations,
-  precedent, i3's source, a hole). The maintainer decides only what its step 5 names (a
-  conflict between two foundations, the product's direction) and a hole's repair. So a plan is one plan, i3's way, each step
-  citing what settled it, never options. Where the docs contradict each other or say nothing, the
-  holes that would finish the plan are named, and each is worked (the premise that let it open,
-  i3's source, what Plasma and KWin allow, the precedents, the philosophy) into a repair to its
-  foundation, not a one-time fix. Style and feel are judged live after building. A suggestion
-  (anyone's) against the norms doesn't change them.
+- **The maintainer decides; the docs are the defaults.** A question the maintainer has already
+  answered, or the docs' defaults settle (`docs/philosophy.md`, "How a decision is made": the
+  foundations, precedent, i3's source), isn't asked: the plan is one plan, each step citing what
+  settled it. What they don't settle, or settle two ways, goes to the maintainer worked into a
+  recommendation, and the answer is written where it lives. A call against the defaults gets its
+  case said plainly, once; then it stands and is recorded. Style and feel are judged live after
+  building.
 - **Change a plan minimally.** When one piece of a decided plan is rejected, cut exactly that piece.
 - **Words a user reads** (settings page, README, help text) must be true of what the code does and
   imply no opposite the user would go looking for. Every settings control must be obvious cold: no

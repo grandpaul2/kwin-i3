@@ -5,7 +5,7 @@ that means two things ("manage", "places itself", "active", "desktop", "home") m
 ambiguous; this page gives each thing one name.
 
 **The rules for words**
-- **i3's word wherever i3 has the thing** (ride i3, hard). KWin's word only for things that
+- **i3's word wherever i3 has the thing** (i3 by default). KWin's word only for things that
   are KWin's alone, and named as KWin's. Plasma's word only for Plasma's things.
 - **One name per thing, one thing per name.** A word that would mean two things gets qualified
   every time ("KWin's active window", never just "active").

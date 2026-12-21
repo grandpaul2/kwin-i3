@@ -27,30 +27,40 @@ kwin-i3 carries none of it. KWin and Plasma are among the best-supported project
 kwin-i3 rides on them and updates as one script and two plugins, where a standalone window
 manager has to rebuild what a desktop environment already gives, at every update. Its windows live beside an ordinary Plasma session, with all the support that brings.
 
+The price is paid at the seam, and it was always the plan. A window manager inside a desktop
+can't have everything its own way: where KWin and Plasma meet the tree, kwin-i3 stitches,
+case by case, and more of it as edge cases turn up. Maintaining as little as possible is worth
+some control; a stitch that keeps the feel is a good one, even where it isn't how i3 does it.
+
 ## Who it is for
 
-1. **First: tiling window manager users** who want to have their cake and eat it too: i3's way of
+**The maintainer.** kwin-i3 is built for one person's use; anyone may use it as is. The people
+it suits beyond that, below, describe it; they don't rank a decision against the maintainer's.
+
+1. **Tiling window manager users** who want to have their cake and eat it too: i3's way of
    working with a desktop that just works. Many i3 users don't take to Hyprland or niri, and sway
    lacks i3's reach and doesn't work for everyone; with X11 going away, they need somewhere stable
    to land. They know i3's words and keys, and kwin-i3 keeps both. They carry
    their i3 config over by hand: the settings page has plain controls, each one's help naming its
    i3 directive, and shows as i3's own text a rule its rows can't hold; `kwinrc` takes i3's
    syntax (`for_window`, `assign`, `workspace … gaps`), on purpose.
-2. **Second, and still important: Plasma users** who want a full-powered window manager without
+2. **Plasma users** who want a full-powered window manager without
    changing much. With what kwin-i3 adds and what Plasma already has, most of the experience is
    reachable with the Meta key and any two-button pointer alone:
    Meta+drag to rearrange tiles, Meta+Shift+drag to float or tile a window, Meta+right-drag to
    resize, Meta+Shift+Space between tiling and floating. The keys are the route for whatever a touchpad makes awkward.
 
-What follows from the order: i3's behaviour and words win a tie, and nothing a Plasma user
+What follows: i3's behaviour and words win a tie the maintainer hasn't settled, and nothing a Plasma user
 meets first should need i3 knowledge to undo (a floating window looks like any Plasma window;
 the settings page says what each word means, and shows i3's syntax only for a rule its rows can't
 hold, or one written as text by choice, Add Rule as Text).
 
 ## How a decision is made
 
-The foundations and their precedents decide; the maintainer decides when they run out.
-In order:
+**The maintainer decides**, any question, a single case included, and their word is recorded
+where the decision lives (a `docs/behaviour.md` row, `docs/plan.md`, this page). Where they
+haven't spoken, the defaults below decide, in order; they exist so most work needs no question,
+not to stand between the maintainer and the design:
 
 1. **The foundations**: `docs/definitions.md` (the words), this page (the lines), `docs/plan.md`
    (the scope, the reasons a difference may have, the standing decisions).
@@ -61,32 +71,20 @@ In order:
 3. **i3's source**, for *how* something already in scope behaves, where both are silent: do what
    i3 does. Whether something is in scope at all is `docs/plan.md`'s test; a feature not in is
    out, not a hole.
-4. **A hole**: a case none of these settles, or one they settle two ways, is a gap in the docs,
-   not a question and not a call to invent. Work it first: the premise that let it open, i3's
-   source, what Plasma and KWin allow, the precedents. Then write the missing principle into the
-   doc it belongs in, as a proposal, and say it was a hole: a repair to the foundation, not a
-   one-time fix, shown to the maintainer, who takes it or makes it a step-5 question. If the two
-   that settle it two ways are foundations that genuinely conflict, the
-   worked recommendation goes to step 5, as the edit it would be.
-5. **The maintainer**, when out of moves: two foundations that genuinely conflict, or the
-   product's direction. The maintainer is brought conflicts between foundations and the
-   repairs holes need, never individual cases: the project is past the point where one person can make every individual
-   call. **The maintainer's decisions live in these foundations**: a question
-   put to them is a question about a foundation. Before asking, show that steps 1-4 don't
-   decide it (the scope, the reasons (a)-(g), the precedent, i3's source), and ask it as the
-   change to a foundation it would be. A question the docs already answer, asked anyway, can undo
-   a decision already made there.
+4. **The maintainer**, for what these don't settle, or settle two ways: worked first (i3's
+   source, what Plasma and KWin allow, the precedents) into a recommendation, then asked as one
+   question. The answer is written where it lives, so the same question isn't asked twice.
 
-**The exception: overall style and feel.** How kwin-i3 looks (colours, sizes, gaps, decoration,
-indicators, banners) and feels in use is judged on the live desktop, **after it is built**, and
-that verdict carries weight (i3's three ring colours, built, confused more than they told, so
-they were left out). Even there,
-a suggestion that goes against these norms gets **heavy push back first**: the norm it breaks,
-the precedent, i3's way, said plainly before anything is built. If it stands, it is recorded as
-a difference with "judged live" as its reason, or the norm itself changes, here, in the same commit.
+**Push back, once.** A call that goes against these defaults or the precedent gets the case
+against it said plainly, once: the norm it breaks, what it costs, i3's way. Then the maintainer's
+call stands and is recorded, as a difference with its reason (`docs/plan.md`, reason (h)) or as a
+change to the norm itself, here, in the same commit.
 
-The exception is for the verdict in use and for suggestions, never a reason to ask before
-building: a behaviour the steps above decide is built as they decide it, and judged in use.
+**Style and feel are judged live.** How kwin-i3 looks (colours, sizes, gaps, decoration,
+indicators, banners) and feels in use is judged on the live desktop, after it is built, and that
+verdict carries weight (i3's three ring colours, built, confused more than they told, so they
+were left out). A behaviour the defaults decide is built as they decide it and judged in use, not
+asked about first.
 
 This is about deciding *what* kwin-i3 does. Putting anything on a live desktop still needs its owner's
 go for that change (`AGENTS.md`, "Nothing goes live").
@@ -146,13 +144,17 @@ against i3 and the code every so often, to catch what slipped.
 
 ## How it treats i3
 
-- **Copy i3 by default**, ported from i3's source, not from memory (`AGENTS.md`): "ride i3, hard"
- . i3's word for anything i3 has (`docs/definitions.md`).
+- **The target is i3's look and feel**, as the maintainer sees it: what the user sees and does,
+  not how i3's code is built. The code takes whatever shape gets there.
+- **i3 by default**: where the maintainer hasn't spoken, i3's source is how its feel is worked
+  out, ported from the source, not from memory (`AGENTS.md`). i3's word for anything i3 has
+  (`docs/definitions.md`).
 - **Check i3's real behaviour before calling something a gap**: what looks like one
   is often i3 itself (a resize key changes a container's share against its siblings; a
   launcher-started game opens where you were in i3 too).
-- **Diverge only for one of the reasons in `docs/plan.md`, and write it down**: the row in
-  `docs/behaviour.md` marked ≠ carries the reason; those rows are the list of differences.
+- **A difference is written down with its reason**, one of `docs/plan.md`'s (the maintainer's
+  call is one): the row in `docs/behaviour.md` marked ≠ carries it; those rows are the list of
+  differences.
 - **Where KWin can't do i3's, keep i3's convenience, not its letter**: the command still does its
   job, with what KWin forces alongside it, rather than nothing; a refusal only where doing it
   would lose a window or make the model untrue (`docs/plan.md`, reason (a)). i3's users chose it

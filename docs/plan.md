@@ -102,9 +102,13 @@ and the release key. What each does, exactly: `docs/behaviour.md`.
   i3 (`docs/philosophy.md`, "Who it is for"). It covers an action that takes a window out of the
   layout while its place stays in the tree; one that places, sizes, stacks or changes a window's
   kind is not covered, and a new way to hide a window argues its own case.
+- **(h) The maintainer's call**: how i3 should feel here, as the maintainer sees it, or what
+  keeping a seam stitched to i3's letter would cost to maintain (`docs/philosophy.md`, "Why on
+  Plasma"). The row says which, in a clause.
 
-Not reasons: "minor", "simpler", "someone's old config", "it was already built that way". A row
-whose only reason is one of these goes back to i3's, or finds a real reason. **The list of
+Not reasons on their own: "minor", "simpler", "someone's old config", "it was already built that
+way". A row whose only reason is one of these goes back to i3's, finds a real reason, or goes to
+the maintainer. **The list of
 differences is `docs/behaviour.md`'s ≠ rows**; there is no second copy here.
 
 **Settings:** each i3 directive inside the scope gets a setting, named for i3's (`behaviour.md`

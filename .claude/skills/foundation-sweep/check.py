@@ -26,7 +26,7 @@ STANDING = [
 MARKS = ("=", "≠", "+")
 ROW = re.compile(r"\| ([A-Z]\d+[a-z]?) \|")
 PIPE = re.compile(r"(?<!\\)\|")
-REASON = re.compile(r"[Rr]easons? \(|\([a-g]\)")
+REASON = re.compile(r"[Rr]easons? \(|\([a-h]\)")
 
 
 def cells(line):
@@ -48,7 +48,7 @@ def check_marks(out):
     for n, rid, mark, note in rows():
         fixing = "being fixed" in note.lower()
         if mark == "≠" and not fixing and not REASON.search(note):
-            out.append(f"behaviour.md:{n} {rid}: ≠ with no reason (a)-(g)")
+            out.append(f"behaviour.md:{n} {rid}: ≠ with no reason (a)-(h)")
         if mark == "=" and "≠" in note:
             out.append(f"behaviour.md:{n} {rid}: marked = but its note carries a ≠")
 
