@@ -5,6 +5,10 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 ## Unreleased
 
+- **i3's defaults**: no gaps, square corners, and the workspace widget in the i3 style (i3bar's
+  colours). Settings already made stay as they are.
+- **A window moved to another workspace leaves its dialogs behind**, as i3 moves only the window; a
+  modal dialog, which KWin ties to its window, still goes with it.
 - **A sleep leaves your screens as they were**: on some drivers (NVIDIA's) KWin takes every screen
   away at a suspend, and each woke on its lowest workspace, the focus on the main one. Each now
   shows what it showed, and the focus stays. A screen that takes over from another (one unplugged

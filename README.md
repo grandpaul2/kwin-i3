@@ -252,8 +252,8 @@ Plasma update), then on the panel: right-click the pager, *Show Alternatives*, *
 Workspaces* (or *Add Widgets*). It is meant to sit just right of the application launcher, where
 the pager is on a new panel. One added from *Add Widgets* lands at the panel's right end: to move
 it, right-click the panel, *Show Panel Configuration*, and drag it there (anywhere else works too).
-Its setting, *Style*: Thumbnails (the default), Text, i3
-(i3bar's colours), i3 (theme colours) or Dots, the two i3 styles i3bar's buttons. Its labels are
+Its setting, *Style*: i3 (i3bar's colours, the default), i3 (theme colours),
+Thumbnails, Text or Dots, the two i3 styles i3bar's buttons. Its labels are
 Plasma's general font, sized by the panel: a taller panel, larger labels. *Use a custom font*
 (i3bar's `bar { font }`, for icons or other scripts in workspace names) sets a font and size of
 your own instead. A workspace's
@@ -296,7 +296,7 @@ reaches the plugins directly.
 | `[Script-kwin-i3] forWindow` | Spectacle, the password prompt, KRuler, plasmashell's ordinary windows and the desktop portal's dialogs (a screen-share picker, a file chooser) float | i3's `for_window` rules, one per line (or `;`-separated): `[criteria] floating enable` or `floating disable`. Criteria: `class`, `instance`, `title`, `window_role`, `window_type` (`normal`, `dialog`, `utility`, `toolbar`, `splash`, `notification`), `workspace` (its number), `floating`, `tiling`, `all`. A value is a regular expression, quoted or bare as in i3 (`[class=Firefox]`); `window_type` takes one of its words, and `floating`, `tiling` and `all` take none. All in one rule must match. A rule runs at most once per window, when it opens or changes title or class (`docs/behaviour.md` §3) |
 | `[Script-kwin-i3] assign` | empty | i3's `assign` rules: `[criteria] → 5` opens matching windows on workspace 5 (shown or not, without switching an output); `[criteria] output DP-6` on that output's visible workspace |
 | `[Script-kwin-i3] floatingMinimumSize`, `floatingMaximumSize` | `75x50`, `0x0` | i3's `floating_minimum_size`/`floating_maximum_size`: a window becoming floating is sized within them; `0x0` means i3's default (75x50; all outputs together), `-1x-1` no limit |
-| `[Script-kwin-i3] gapsInner` | `2` | px between two tiling windows (i3's `gaps inner`; i3's default is 0), 0-100, even: the pickers step by 2 and an odd value counts as the even one below (half a gap on each window would put windows on half pixels) |
+| `[Script-kwin-i3] gapsInner` | `0` | px between two tiling windows (i3's `gaps inner`, its default), 0-100, even: the pickers step by 2 and an odd value counts as the even one below (half a gap on each window would put windows on half pixels) |
 | `[Script-kwin-i3] gapsOuter` | `0` | px added at the output's edge (i3's `gaps outer`: the edge gap is inner + outer), -100-200; below 0 takes from the edge, down to half the inner gap (KWin's limit) |
 | `[Script-kwin-i3] gapsTop`, `gapsRight`, `gapsBottom`, `gapsLeft` | `-1` | that edge's outer gap instead of `gapsOuter` (i3's `gaps top` …), 0-200; -1 means `gapsOuter` |
 | `[Script-kwin-i3] workspaceGaps` | empty | i3's `workspace N gaps …` lines, in place of the gaps above on that workspace (as i3): `3 gaps inner 10, 5 gaps outer 0` (one per line, or `;`- or `,`-separated; `inner`, `outer`, `horizontal`, `vertical`, `top`, `right`, `bottom`, `left`) |
@@ -324,7 +324,7 @@ reaches the plugins directly.
 | `[Script-kwin-i3] frameInactive` | `#333333` | on every other window, the other output's focused one included (i3's `client.unfocused`; its `focused_inactive` is left out) |
 | `[Script-kwin-i3] frameIndicatorActive`, `frameIndicatorInactive` | `#3daee9`, empty | on a window alone in its split (or on its workspace), after a split key and until the focus leaves it, the side where the next window opens, right or bottom, in this colour per class (i3's `indicator`, which i3 shows always); empty: the class's frame colour |
 | `[Script-kwin-i3] tiledLook` | `frame` | how tiling windows look: `frame` (i3's frame, no title bar), `titlebars` (each keeps its own title bar, as a Plasma window; the maximize button does nothing, as in sway), `bare` (neither; nothing marks the focused window, KWin's Dim Inactive effect can, with its "Keep above windows" ticked, as floating windows are kept above). Plugins: without them, `titlebars` whatever this says |
-| `[Script-kwin-i3] roundedCorners` | `true` | tiling windows' corners rounded 5 px, as Breeze's, the frame following them, in `frame` and `bare` (plugins: without them tiling windows keep their title bars, and with them their theme's corners). Floating windows keep their theme's corners either way |
+| `[Script-kwin-i3] roundedCorners` | `false` | tiling windows' corners rounded 5 px, as Breeze's, the frame following them, in `frame` and `bare` (plugins: without them tiling windows keep their title bars, and with them their theme's corners). Floating windows keep their theme's corners either way |
 | `[Script-kwin-i3] frameOnFloating` | `false` | floating windows lose their title bar too and get the frame in the same colours (plugins; not a window that draws its own title bar). How kwin-i3 remembers a floating window across a reload: with the plugins, the effect keeps the set; without them, KWin's keep-above flag, which kwin-i3 sets on every floating window and treats as its own (a window you keep above yourself, in no tile when kwin-i3 loads, is adopted as floating) |
 
 **An app that floats at its old tiling size**: a floated window comes back at the size it opened

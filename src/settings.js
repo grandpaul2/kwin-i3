@@ -85,7 +85,7 @@ var Settings = (function () {
         },
         workspaceOutputs: { type: "outputs", def: "" }, // "1=DP-4 HDMI-A-1, 2=DP-6": a list per number
         workspaceAutoBackAndForth: { type: "bool", def: "false" }, // i3's workspace_auto_back_and_forth
-        gapsInner: { type: "int", def: "2", min: 0, max: 100 }, // px between windows, even (an odd one counts as the even below)
+        gapsInner: { type: "int", def: "0", min: 0, max: 100 }, // px between windows, even (an odd one counts as the even below)
         gapsOuter: { type: "int", def: "0", min: -100, max: 200 }, // px more at the screen edge; negative takes from it (down to half the inner gap)
         // i3's gaps top|right|bottom|left (§11 N2): that side's outer gap, -1 for gapsOuter.
         gapsTop: { type: "int", def: "-1", min: -1, max: 200 },
@@ -134,7 +134,7 @@ var Settings = (function () {
             choices: ["frame", "titlebars", "bare"],
         },
         // Tiled windows' corners, rounded by kwini3hold.
-        roundedCorners: { type: "bool", def: "true" },
+        roundedCorners: { type: "bool", def: "false" },
         holdEnabled: { type: "bool", def: "true" },
         holdTimeoutMs: { type: "int", def: "200", min: 10, max: 2000 },
         // A key kwin-i3 and a Plasma shortcut share runs kwin-i3's command while on, as i3 grabs

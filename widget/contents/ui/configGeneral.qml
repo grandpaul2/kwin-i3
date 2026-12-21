@@ -8,9 +8,9 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     id: page
-    // A value not in the list (or none) shows as Thumbnails, the default.
+    // A value not in the list (or none) shows as i3, the default.
     property string cfg_style
-    property string cfg_styleDefault: "thumbnails"
+    property string cfg_styleDefault: "i3"
     // i3bar's bar { font }, off by default: the labels are then Plasma's general font sized by
     // the panel. Italic and the style name aren't kept.
     property bool cfg_customFont

@@ -213,7 +213,7 @@ void Hold::loadConfig()
     m_indicatorColour[0] = optColour("frameIndicatorActive", QColor(0x3d, 0xae, 0xe9));
     m_indicatorColour[1] = optColour("frameIndicatorInactive", QColor());
     m_frameOnFloating = group.readEntry("frameOnFloating", false);
-    m_roundedCorners = group.readEntry("roundedCorners", true);
+    m_roundedCorners = group.readEntry("roundedCorners", false);
     const QString titleFont = group.readEntry("titleFont", QString());
     if (titleFont != m_titleFontSetting) {
         m_titleFontSetting = titleFont;

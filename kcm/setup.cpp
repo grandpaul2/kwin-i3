@@ -102,7 +102,7 @@ static bool readPanels()
     const auto out = panelScript(
         QStringLiteral("print(JSON.stringify(panels().map(function (p) { return { id: p.id, height: p.height, floating: p.floating, lengthMode: p.lengthMode,"
                        " form: p.formFactor, screen: p.screen, widgets: p.widgets('net.local.kwini3.workspaces').map(function (w) {"
-                       " w.currentConfigGroup = ['General']; return { id: w.id, style: String(w.readConfig('style', 'thumbnails')) }; }) }; })));"));
+                       " w.currentConfigGroup = ['General']; return { id: w.id, style: String(w.readConfig('style', 'i3')) }; }) }; })));"));
     if (!out)
         return false;
     const QJsonArray panels = QJsonDocument::fromJson(out->toUtf8()).array();

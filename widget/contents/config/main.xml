@@ -6,7 +6,7 @@
   <group name="General">
     <!-- thumbnails, text, i3, i3Theme or dots -->
     <entry name="style" type="String">
-      <default>thumbnails</default>
+      <default>i3</default>
     </entry>
     <!-- i3bar's bar { font }: off, the labels are the general font sized by the panel -->
     <entry name="customFont" type="Bool">

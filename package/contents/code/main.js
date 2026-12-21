@@ -119,7 +119,7 @@ var Settings = (function () {
         },
         workspaceOutputs: { type: "outputs", def: "" }, // "1=DP-4 HDMI-A-1, 2=DP-6": a list per number
         workspaceAutoBackAndForth: { type: "bool", def: "false" }, // i3's workspace_auto_back_and_forth
-        gapsInner: { type: "int", def: "2", min: 0, max: 100 }, // px between windows, even (an odd one counts as the even below)
+        gapsInner: { type: "int", def: "0", min: 0, max: 100 }, // px between windows, even (an odd one counts as the even below)
         gapsOuter: { type: "int", def: "0", min: -100, max: 200 }, // px more at the screen edge; negative takes from it (down to half the inner gap)
         // i3's gaps top|right|bottom|left (§11 N2): that side's outer gap, -1 for gapsOuter.
         gapsTop: { type: "int", def: "-1", min: -1, max: 200 },
@@ -168,7 +168,7 @@ var Settings = (function () {
             choices: ["frame", "titlebars", "bare"],
         },
         // Tiled windows' corners, rounded by kwini3hold.
-        roundedCorners: { type: "bool", def: "true" },
+        roundedCorners: { type: "bool", def: "false" },
         holdEnabled: { type: "bool", def: "true" },
         holdTimeoutMs: { type: "int", def: "200", min: 10, max: 2000 },
         // A key kwin-i3 and a Plasma shortcut share runs kwin-i3's command while on, as i3 grabs
@@ -8358,6 +8358,33 @@ var KI3 = (function () {
                         "DESKTOP " +
                             shortCaption(w) +
                             " moved itself before its tile: stays on workspace " +
+                            from.num
+                    );
+                    schedule(from);
+                    return;
+                }
+                // A non-modal dialog KWin carried along with its window (Window::setDesktops tells
+                // every transient first, window.cpp:717-720): i3 moves the one container, so it
+                // stays, and the pass gives it its desktop back, which moves its own transients only
+                // (§10 V13). Told from one moved by itself: its window is on `to` in KWin, and is
+                // being placed by kwin-i3 or isn't there yet in the model (its own signal comes after).
+                var main = w.transientFor;
+                if (
+                    !w.modal &&
+                    main &&
+                    !main.deleted &&
+                    model.byWin[id(main)] &&
+                    main.desktops.length === 1 &&
+                    wsForWindow(main) === to &&
+                    (placing[id(main)] ||
+                        Tree.wsOf(model.byWin[id(main)]) !== to)
+                ) {
+                    log(
+                        "DESKTOP " +
+                            shortCaption(w) +
+                            " carried with " +
+                            shortCaption(main) +
+                            ": stays on workspace " +
                             from.num
                     );
                     schedule(from);

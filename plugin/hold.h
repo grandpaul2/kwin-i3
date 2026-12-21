@@ -347,7 +347,7 @@ private:
     QColor m_frameColour[2]{QColor(0x4c, 0x78, 0x99), QColor(0x33, 0x33, 0x33)};
     QColor m_indicatorColour[2]{QColor(0x3d, 0xae, 0xe9), QColor()};
     bool m_frameOnFloating = false;
-    bool m_roundedCorners = true;
+    bool m_roundedCorners = false;
     bool m_tiledRing = true; // SetTiledRing; on until told
     QSet<QString> m_floating; // kwin-i3's floating windows, by internal id
     QSet<QString> m_floated; // SetFloated, by internal id

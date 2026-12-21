@@ -36,6 +36,9 @@ set_key() {
     sleep 0.5
 }
 
+# Rounded corners on (off by default, as i3's): the bare look keeps them, which this checks.
+kwriteconfig6 --file kwinrc --group Script-kwin-i3 --key roundedCorners true
+busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure
 load_kwin_i3
 wait_log 'kwin-i3 loaded$'
 check "frame on" wait_log '^.{9}FRAME on'

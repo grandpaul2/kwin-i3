@@ -21,10 +21,10 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool onPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || vertical
-    // The style chosen; one not offered (none, or an old "thumbnailNumbers") shows the thumbnails.
+    // The style chosen; one not offered (none, or an old "thumbnailNumbers") shows the default, i3.
     readonly property string style: {
         const s = Plasmoid.configuration.style;
-        return ["thumbnails", "text", "i3", "i3Theme", "dots"].indexOf(s) >= 0 ? s : "thumbnails";
+        return ["thumbnails", "text", "i3", "i3Theme", "dots"].indexOf(s) >= 0 ? s : "i3";
     }
     // i3bar's button shape: in i3bar's colours ("i3") or the theme's ("i3Theme").
     readonly property bool i3Shape: style === "i3" || style === "i3Theme"
