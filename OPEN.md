@@ -31,9 +31,12 @@ sticky messages. Next: (b)'s diagnosis.
 
 **146. A window moved with its modal dialog arrives unfocused** (2026-12-20). Move to Workspace N
 on a window whose modal dialog is up (§5 A8): KWin carries the dialog, and N's most recent focus is
-then the dialog, where i3's is the window moved (`con_move_to_workspace`). The dialog's
-`desktopsChanged` follow puts it ahead (`restoreAfterMove`). Seen in a test KWin; nothing is out of
-reach. Next: a spec, the carried dialog taking its place behind its window in N's focus order.
+then the dialog, where i3's is the window moved (`con_move_to_workspace`). Neither the dialog's nor
+the window's `desktopsChanged` tells which of the two was moved (KWin may emit either first,
+`window.cpp:717-729`), and KWin's own focus on a move can put the dialog first again
+(`requestFocus`). Nothing is out of reach. Next: a spec telling the moved one from the carried one by
+a flag set where kwin-i3 moves a window and read by the other's handler in the same turn, and its
+review (`spec-carried-dialogs-review.md` findings 1 and 3).
 
 **147. `53-hold`'s snapshot cost is red now and then** (2026-12-20): 7.4-7.8 ms against 4.2, on
 two trees alike. It reads the slowest snapshot since the effect loaded, and the slow one is the
