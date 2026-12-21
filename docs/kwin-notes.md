@@ -173,6 +173,10 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - `Window::setDesktops` ties a window and its transients both ways (`window.cpp:730-742`), but only
   on a later `setDesktops` on the dialog, not when it opens. Moving a window with a modal dialog
   moves both and briefly gives them two desktops. Give a modal dialog a desktop directly.
+  The order (6.8.4 `window.cpp:695-735`): the window's own desktops, then `setDesktops` on every
+  transient (their `desktopsChanged` first), then, for a modal window, on its main windows; the
+  window's own signal last. A non-modal transient given a desktop of its own afterwards keeps it and
+  moves only its own transients.
 - GTK maps a dialog child before its parent window (the dialog's `windowAdded` comes first).
 - `isHidden()` leaves Show Desktop out; `isShown()` counts it (`window.cpp:4518/4521`). A hit test
   needs `isShown()` and `isOnCurrentActivity()`. A script has neither `isShown` nor the Show Desktop

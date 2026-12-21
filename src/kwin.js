@@ -4702,6 +4702,33 @@ var KI3 = (function () {
                     schedule(from);
                     return;
                 }
+                // A non-modal dialog KWin carried along with its window (Window::setDesktops tells
+                // every transient first, window.cpp:717-720): i3 moves the one container, so it
+                // stays, and the pass gives it its desktop back, which moves its own transients only
+                // (§10 V13). Told from one moved by itself: its window is on `to` in KWin, and is
+                // being placed by kwin-i3 or isn't there yet in the model (its own signal comes after).
+                var main = w.transientFor;
+                if (
+                    !w.modal &&
+                    main &&
+                    !main.deleted &&
+                    model.byWin[id(main)] &&
+                    main.desktops.length === 1 &&
+                    wsForWindow(main) === to &&
+                    (placing[id(main)] ||
+                        Tree.wsOf(model.byWin[id(main)]) !== to)
+                ) {
+                    log(
+                        "DESKTOP " +
+                            shortCaption(w) +
+                            " carried with " +
+                            shortCaption(main) +
+                            ": stays on workspace " +
+                            from.num
+                    );
+                    schedule(from);
+                    return;
+                }
                 // Someone else (the Overview, KWin) moved it: follow, as a move to that workspace.
                 log(
                     "DESKTOP " +
