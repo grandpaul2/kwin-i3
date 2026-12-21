@@ -17,6 +17,13 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - `Tile::isActive`: only a tile on its output's **shown** desktop resizes its windows. Pick tiles by
   the window's own output: another output's tile takes the call and changes nothing.
 - `requestTile(nullptr)` (unmanage) restores the window's pre-tile geometry, fullscreen or not.
+  On Wayland the script can't read that restore in the call: `frameGeometry` changes only on the
+  client's commit when the size changes (`xdgshellwindow.cpp` `moveResizeInternal`), and neither
+  `geometryRestore` nor `moveResizeGeometry` is a script property.
+- **No maximized hint for a tiled window**: `maximize` takes the window out of its tile
+  (`XdgToplevelWindow::maximize` → `exitQuickTileMode`, 6.8.4 `xdgshellwindow.cpp:1795-1797`), so
+  kwin-i3 can't tell a tiled window it is maximized as i3 does (`x.c:837-868`), and KDE apps save
+  their tiled size (`behaviour.md`, "A floating window's size").
 - `setPadding` / `setRelativeGeometry` moveResize every window listed in the tile, fullscreen or
   not; KWin keeps a fullscreen window listed in its tile until a rebuild.
 - `Tile::manage` refuses a fullscreen window (`isResizable` is false while fullscreen is requested).

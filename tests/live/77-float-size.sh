@@ -73,7 +73,7 @@ key "Reload Settings"
 check "the rule floats c" wait_tree 3 "H[] ~c*" "$m"
 check "  at its size" size_is c $SIZE
 
-# 6. Already tiled at a reload (no record): KWin's own restore.
+# 6. Already tiled at a reload: the unload untiled it and the load recorded it, so its size.
 client --title d --size 400x300 --color blue
 check "d tiles" poll eval '[[ "$(tree 3)" == *"d*"* ]]'
 busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s kwin-i3 >/dev/null
@@ -86,7 +86,7 @@ load_kwin_i3
 check "reloaded" wait_log '^.{9}ADOPTED' "$m"
 act d
 key "Floating Toggle"
-check "d floats at KWin's restore, its size" size_is d $SIZE
+check "d floats at its size" size_is d $SIZE
 
 # 7. Open before the load (recorded then), moved to the other monitor, floated: the centre's
 #    fraction of its old monitor, on the new one (i3's floating_fix_coordinates), not centred.
@@ -97,6 +97,27 @@ key "Workspace 2"
 act e
 key "Floating Toggle"
 check "e on the other monitor, same place" wait_geom e "1380,100 $SIZE"
+
+# 8. A window bigger than the scratchpad's fresh size (half the width, three quarters of the
+#    height: 640x540 here) floats cut to it, centred on its workspace (plan.md reason (h)); one
+#    whose own minimum is wider keeps its minimum and stays on its output.
+client --title f --size 1000x650 --color green
+check "f tiles" poll eval '[[ "$(geom f)" != *" 1000x"* ]]'
+act f
+key "Floating Toggle"
+check "f cut to 640x540, centred" wait_geom f "1600,90 640x540"
+client --title g --size 1000x650 --min 900x300 --color blue
+check "g tiles" poll eval '[[ "$(tree 2)" == *"g"* ]]'
+act g
+key "Floating Toggle"
+_inside() {
+    local v
+    v=$(geom g)
+    [[ $v =~ ^(-?[0-9]+),(-?[0-9]+)\ ([0-9]+)x([0-9]+)$ ]] || return 1
+    local x=${BASH_REMATCH[1]} y=${BASH_REMATCH[2]} w=${BASH_REMATCH[3]} h=${BASH_REMATCH[4]}
+    ((w >= 900 && h == 540 && x >= 1280 && x + w <= 2560 && y >= 0 && y + h <= 720))
+}
+check "g at its minimum width, inside its output" poll _inside || echo "    g is at $(geom g)"
 
 check "no invariant failures or errors" clean_log
 finish

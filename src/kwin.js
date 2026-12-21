@@ -2069,14 +2069,23 @@ var KI3 = (function () {
         }
         if (!r) return;
         var o = w.output.geometry,
-            a = areaOf(w.output, ws);
+            a = areaOf(w.output, ws),
+            fit = floatSize(w.output, w);
         var g = {
             x: r.x,
             y: r.y,
             width: Math.min(r.width, a.width),
             height: Math.min(r.height, a.height),
         };
-        if (
+        // No bigger than the scratchpad's fresh size (plan.md reason (h): a floated window is one a
+        // person can grab and resize; apps save their tiled size, as KWin can't tell a tiled
+        // window it is maximized the way i3 does). A window cut down is centred.
+        if (fit.width < g.width || fit.height < g.height) {
+            g.width = Math.min(g.width, fit.width);
+            g.height = Math.min(g.height, fit.height);
+            g.x = Math.round(a.x + (a.width - g.width) / 2);
+            g.y = Math.round(a.y + (a.height - g.height) / 2);
+        } else if (
             r.out.x !== o.x ||
             r.out.y !== o.y ||
             r.out.width !== o.width ||
@@ -5168,14 +5177,16 @@ var KI3 = (function () {
             busy(set, false);
         }
     }
+    // i3's fresh scratchpad size (scratchpad.c:196-198): half the output's width, three quarters
+    // of its height, within the floating size limits; also the most a window floated from a tile
+    // takes (floatAtRecord).
+    function floatSize(s, w) {
+        var o = s.geometry;
+        return checkSize(Math.round(o.width * 0.5), Math.round(o.height * 0.75), w);
+    }
     function freshRect(s, ws, w) {
-        var o = s.geometry,
-            a = areaOf(s, ws),
-            size = checkSize(
-                Math.round(o.width * 0.5),
-                Math.round(o.height * 0.75),
-                w
-            );
+        var a = areaOf(s, ws),
+            size = floatSize(s, w);
         return {
             x: Math.round(a.x + (a.width - size.width) / 2),
             y: Math.round(a.y + (a.height - size.height) / 2),
