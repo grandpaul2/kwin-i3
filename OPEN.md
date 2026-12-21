@@ -7,7 +7,7 @@ action** ("none" is not one: an accepted item goes, its reason kept where the de
 Waiting is not a next action either ("when it shows again", "when someone has used it"): such an
 item goes, its facts kept in their homes, and a capture or a red brings it back as a new item.
 
-Last reconciled: **2026-12-20**. `stable` is at `v1.8.0` (2026-12-14).
+Last reconciled: **2026-12-21**. `stable` is at `v1.8.0` (2026-12-14).
 
 kwin-i3 is complete (`docs/philosophy.md`, "How it is offered"). What opens an item now: a bug
 met in use, a Plasma or KWin update that breaks something, or the maintainer's own idea. The
