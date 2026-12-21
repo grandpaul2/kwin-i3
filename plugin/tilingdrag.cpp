@@ -465,6 +465,28 @@ QSizeF TilingDrag::sizeLimit(const QSizeF &size, const Window *hint) const
                   std::min(std::max(inner.height(), lo(m_floatMin.height(), 50)), hi(m_floatMax.height(), all.height())) + extra.height());
 }
 
+// A window floated by the drag takes the size Meta+Shift+Space gives (behaviour.md X1, plan.md
+// reason (h)): no bigger than half its output's width and three quarters of its height, within
+// the floating size limits (src/kwin.js floatSize). Set as KWin's restore before its move starts:
+// KWin's tile exit takes the restore and keeps the pointer's place on it (window.cpp:3858-3870),
+// one configure; the script hears of the exit only at the client's ack, after it is drawn.
+void TilingDrag::capRestore(Window *window) const
+{
+    const RectF restore = window->geometryRestore();
+    LogicalOutput *output = window->output();
+    if (!restore.isValid() || !output) {
+        return;
+    }
+    const auto o = output->geometry();
+    const QSizeF cap = sizeLimit(QSizeF(std::round(o.width() * 0.5), std::round(o.height() * 0.75)), window);
+    if (restore.width() <= cap.width() && restore.height() <= cap.height()) {
+        return;
+    }
+    RectF cut(0, 0, std::min(restore.width(), cap.width()), std::min(restore.height(), cap.height()));
+    cut.moveCenter(restore.center());
+    window->setGeometryRestore(cut);
+}
+
 // "phase id x y side tab": side is the ring's side of a Z3 press, a tab's "top", else "-"; tab the
 // bar and tab of a Meta press on a tab ("key:index", SetBars' key), else "-".
 QString TilingDrag::state()
@@ -1177,6 +1199,7 @@ bool TilingDrag::pressKindChange(Window *window, PointerButtonEvent *event, Wind
     }
     m_shiftLatched = true;
     if (floatIt) {
+        capRestore(floatIt);
         m_float.start(floatIt); // the move without Shift: no custom-tile drop (TilingDragFloat)
         floatIt->performMousePressCommand(Options::MouseActivateRaiseAndMove, event->position);
         return true;

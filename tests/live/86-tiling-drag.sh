@@ -301,6 +301,28 @@ m=$(mark)
 check "G5: Escape mid-move: c back in its place" wait_log '^.{9}FLOAT c: the move was cancelled, back in its place' "$m"
 check "  the tree as it was" poll eval '[[ "$(tree 1)" == "V[H[b c* d]]" ]]'
 echo "    $(tree 1)"
+
+# G5's size: a window bigger than the cap, dragged out, floats at Meta+Shift+Space's size (X1:
+# half the output's width, three quarters of its height), under the pointer.
+key "Workspace 5"
+client --title big --size 1000x650 --color green
+check "big tiles alone on 5" poll eval '[[ "$(tree 5)" == *big* && "$(fc big)" != *" 1000x"* ]]'
+read -r gx gy <<<"$(centre big)"
+"$INJECT" "abs $gx $gy" "wait 30" "key ${EVDEV[Meta]} down" "key ${EVDEV[Shift]} down" "wait 30" "btn left down" \
+    "abs $((gx - 40)) $((gy - 40))" "wait 60" "abs $((gx - 100)) $((gy - 60))" "wait 300" "btn left up" "wait 60" \
+    "key ${EVDEV[Shift]} up" "key ${EVDEV[Meta]} up"
+check "G5: big floats at 640x540" poll eval '[[ "$(fc big)" == *" 640x540" ]]' || echo "    big is at $(fc big)"
+_under() {
+    local g x y
+    g=$(fc big)
+    x=${g%%,*}
+    y=${g#*,}
+    y=${y%% *}
+    ((gx - 100 > x && gx - 100 < x + 640 && gy - 60 > y && gy - 60 < y + 540))
+}
+check "  the pointer on it" _under || echo "    big at $(fc big), pointer at $((gx - 100)),$((gy - 60))"
+kclose big
+key "Workspace 1"
 kclose d
 poll eval '[[ "$(tree 1)" != *d* ]]'
 

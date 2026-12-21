@@ -20,6 +20,10 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   On Wayland the script can't read that restore in the call: `frameGeometry` changes only on the
   client's commit when the size changes (`xdgshellwindow.cpp` `moveResizeInternal`), and neither
   `geometryRestore` nor `moveResizeGeometry` is a script property.
+  A plugin can set it (`Window::setGeometryRestore`, public): set before an interactive move of a
+  tiled window starts, the tile exit takes it, the pointer keeping its fraction (`window.cpp:3858-3870`).
+  The script's `tileChanged` is `commitTile`'s, on a Wayland client's ack (`xdgshellwindow.cpp:667-669`),
+  after that size is drawn.
 - **No maximized hint for a tiled window**: `maximize` takes the window out of its tile
   (`XdgToplevelWindow::maximize` → `exitQuickTileMode`, 6.8.4 `xdgshellwindow.cpp:1795-1797`), so
   kwin-i3 can't tell a tiled window it is maximized as i3 does (`x.c:837-868`), and KDE apps save

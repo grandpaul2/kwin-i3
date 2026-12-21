@@ -290,6 +290,7 @@ private:
     static Qt::KeyboardModifier floatMod();
     static QSize parseSize(const QString &text, const QSize &fallback);
     QSizeF sizeLimit(const QSizeF &size, const KWin::Window *hint) const;
+    void capRestore(KWin::Window *window) const;
     void watchMoves(KWin::Window *window);
 
     TilingDragBus m_bus;
