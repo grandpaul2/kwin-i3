@@ -357,7 +357,8 @@ var Settings = (function () {
 // no split test takes it for a split. A workspace with no output has parent null: an empty one
 // i3 would have closed (decision 9 keeps desktops).
 // Differences from i3, on purpose:
-//   - Workspaces are KWin's desktops and are never closed when empty.
+//   - Workspaces are KWin's desktops and are never closed when empty; the caller makes one left
+//     empty as new when it is next used (kwin.js wsModel).
 //   - No dock areas, reason (d): docks are Plasma's panels, outside the area KWin gives kwin-i3.
 //     (No shares above a workspace either, as in i3: render.c lays outputs and contents out by
 //     rect, percent only in render_con_split.)
@@ -3955,9 +3956,14 @@ var KI3 = (function () {
             : [];
     }
 
+    function holdsWindows(ws) {
+        return !!(ws.nodes.length || ws.floating.length);
+    }
+
     // The model's workspace num, created with i3's default_orientation: "auto" is horizontal
     // unless the monitor it lives on is taller than wide. Only at creation, as i3: a changed
-    // setting leaves existing workspaces as they are.
+    // setting leaves existing workspaces as they are. One left empty (`left`, syncShown) is as
+    // new: i3 closed it (workspace.c:530-535, con.c:2225-2227).
     // i3's workspace_layout likewise: a new workspace's windows open in a stacked or tabbed
     // container (workspace_attach_to).
     // A workspace made with a pending home is placed there; every output showing its desktop
@@ -3965,17 +3971,23 @@ var KI3 = (function () {
     function wsModel(num) {
         var o = Settings.get("defaultOrientation"),
             g = outputOfNum(num).geometry;
-        var fresh = !model.workspaces[num];
-        var ws = model.ws(
-            num,
+        var layout =
             o === "horizontal"
                 ? "h"
                 : o === "vertical"
                   ? "v"
                   : g.height > g.width
                     ? "v"
-                    : "h"
-        );
+                    : "h";
+        var old = model.workspaces[num],
+            again = !!old && !!old.left && !holdsWindows(old),
+            fresh = !old || again;
+        if (old) old.left = false;
+        var ws = model.ws(num, layout);
+        if (again) {
+            ws.layout = layout;
+            ws.lastSplit = "h";
+        }
         if (fresh) {
             var l = Settings.get("workspaceLayout");
             ws.wsLayout =
@@ -7564,7 +7576,15 @@ var KI3 = (function () {
         if (assigned && assigned.workspace) {
             Workspaces.ensure(assigned.workspace);
             if (deskOf(assigned.workspace)) {
-                if (!hasHome(assigned.workspace))
+                // An empty hidden one has no lasting home (§4 W4), as for the keys.
+                var am = model.workspaces[assigned.workspace];
+                if (
+                    !hasHome(assigned.workspace) ||
+                    !(
+                        (am && holdsWindows(am)) ||
+                        Workspaces.showing(assigned.workspace)
+                    )
+                )
                     claimHome(
                         assigned.workspace,
                         fws ? outputOf(fws) : w.output
@@ -8843,7 +8863,11 @@ var KI3 = (function () {
     // takes (floatAtRecord).
     function floatSize(s, w) {
         var o = s.geometry;
-        return checkSize(Math.round(o.width * 0.5), Math.round(o.height * 0.75), w);
+        return checkSize(
+            Math.round(o.width * 0.5),
+            Math.round(o.height * 0.75),
+            w
+        );
     }
     function freshRect(s, ws, w) {
         var a = areaOf(s, ws),
@@ -12328,9 +12352,10 @@ var KI3 = (function () {
     function unusedWorkspace(s, preferAssigned) {
         if (preferAssigned) {
             for (var k = 1; k <= NAMES.length; k++) {
+                var used = model.workspaces[k];
                 if (
                     Workspaces.assigned(k) !== s.name ||
-                    model.workspaces[k] ||
+                    (used && holdsWindows(used)) ||
                     Workspaces.showing(k)
                 )
                     continue;
@@ -12370,6 +12395,18 @@ var KI3 = (function () {
             model.setShows(o, ws);
             if (ws && model.outputOf(ws) === o) model.show(ws);
         });
+        // A workspace left empty comes back as new (wsModel). Not while every output is away
+        // (wake shows each again as it was), nor while an outside switch waits: it may be undone.
+        if (noted || pendingTimer) return;
+        for (var n in model.workspaces) {
+            var m = model.workspaces[n];
+            if (
+                !holdsWindows(m) &&
+                m !== model.focused &&
+                !Workspaces.showing(+n)
+            )
+                m.left = true;
+        }
     }
     // A monitor's desktop switched outside kwin-i3 (the Overview, a pager, KWin's own desktop
     // keys, an activation by Alt+Tab or the task manager, a new window's activation): recorded,

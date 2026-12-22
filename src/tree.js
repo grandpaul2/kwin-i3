@@ -30,7 +30,8 @@
 // no split test takes it for a split. A workspace with no output has parent null: an empty one
 // i3 would have closed (decision 9 keeps desktops).
 // Differences from i3, on purpose:
-//   - Workspaces are KWin's desktops and are never closed when empty.
+//   - Workspaces are KWin's desktops and are never closed when empty; the caller makes one left
+//     empty as new when it is next used (kwin.js wsModel).
 //   - No dock areas, reason (d): docks are Plasma's panels, outside the area KWin gives kwin-i3.
 //     (No shares above a workspace either, as in i3: render.c lays outputs and contents out by
 //     rect, percent only in render_con_split.)
