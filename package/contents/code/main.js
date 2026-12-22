@@ -71,6 +71,7 @@ var Settings = (function () {
             def: "auto",
             choices: ["auto", "horizontal", "vertical"],
         },
+        autoSplit: { type: "bool", def: "false" }, // a new window splits by the focused one's shape (§2 T1a)
         workspaceLayout: {
             type: "choice",
             def: "default",
@@ -1080,7 +1081,11 @@ var Tree = (function () {
 
     // tree_open_con, for a window KWin has put on workspace `ws`: it goes after the focus of that
     // workspace. Focus does not change here; KWin's activation tells us later (focusWin).
-    M.open = function (win, ws) {
+    // `area` ({ width, height }: the workspace's, or null for i3's own): beside a window with a
+    // sibling, the newcomer goes the way that window's shape asks, in a new split when its
+    // container goes the other way (autoSplit). A window alone in its container keeps that
+    // container's direction, which is how a split key pressed first decides.
+    M.open = function (win, ws, area) {
         if (this.byWin[win]) return this.byWin[win]; // added twice: no ghost leaf
         var f =
             this.focused && wsOf(this.focused) === ws
@@ -1089,8 +1094,22 @@ var Tree = (function () {
         var con = f === ws ? ws : f.parent;
         if (isFloatingCon(con)) {
             // tree_open_con: the tiling focus's spot
-            con = this.descendTilingFocused(ws);
+            f = con = this.descendTilingFocused(ws);
             if (con !== ws) con = con.parent;
+        }
+        if (
+            area &&
+            isLeaf(f) &&
+            !insideFloating(f) &&
+            !isTabbing(con.layout) &&
+            con.nodes.length > 1
+        ) {
+            var r = shareOf(f, area),
+                o = r.height > r.width ? "v" : "h";
+            if (con.layout !== o) {
+                this.split(f, o);
+                con = f.parent;
+            }
         }
         var leaf = newCon("h", win);
         attach(leaf, con, false);
@@ -1105,6 +1124,25 @@ var Tree = (function () {
         }
         return leaf;
     };
+
+    // The size of a tiling con's place, from the shares alone: a window's own frame may not be
+    // placed yet (several opening at once). Minimized windows are out of the layout (§10 V7);
+    // gaps and a group's bar are left out.
+    function shareOf(con, area) {
+        if (con.type === "ws")
+            return { width: area.width, height: area.height };
+        var p = con.parent,
+            r = shareOf(p, area);
+        if (isTabbing(p.layout)) return r;
+        var total = 0;
+        p.nodes.forEach(function (c) {
+            if (c === con || reachable(c)) total += c.percent;
+        });
+        var share = total > 0 ? con.percent / total : 1;
+        if (p.layout === "h") r.width *= share;
+        else r.height *= share;
+        return r;
+    }
 
     // A window that opens floating (dialogs, fixed size, rules): its floating container at the
     // head of the floating list, as floating_enable (floating.c:295), at the tail of the focus
@@ -7841,22 +7879,6 @@ var KI3 = (function () {
         recordUntiled(w);
         var fs = keepsFullscreenFocus(w, ws, fresh, kind);
         if (fresh) opening[key] = fs || true;
-        // i3's nc->sticky, from the window (manage.c:486-490); not while relocate carries it.
-        var sticky = w.onAllDesktops && !crossing[key];
-        if (kind === "floating" && hidden) {
-            model.toScratch(model.openFloating(key, ws));
-            setFloatingLook(w, true);
-        } else if (kind === "floating") {
-            model.setSticky(model.openFloating(key, ws), sticky);
-            setFloatingLook(w, true);
-            if (fresh) clampFloating(w);
-        } else {
-            model.open(key, ws); // under a fullscreen window: second in the focus stack
-            untiledYet[key] = true;
-        }
-        if (w.fullScreen && !hidden) model.setFullscreen(key, true);
-        if (w.minimized && !hidden) model.setMinimized(key, true);
-        connectWindow(w);
         // i3's manage.c:437: a newcomer takes the focus only on the focused output's visible
         // workspace (§5 C1, C3); one that asked for its desktop takes it there (C4). Otherwise
         // the focus goes back to what had it (KWin activated the window already). A newcomer
@@ -7873,6 +7895,30 @@ var KI3 = (function () {
                 !fws || outputOf(ws) === outputOf(fws),
                 !!fws
             );
+        // i3's nc->sticky, from the window (manage.c:486-490); not while relocate carries it.
+        var sticky = w.onAllDesktops && !crossing[key];
+        if (kind === "floating" && hidden) {
+            model.toScratch(model.openFloating(key, ws));
+            setFloatingLook(w, true);
+        } else if (kind === "floating") {
+            model.setSticky(model.openFloating(key, ws), sticky);
+            setFloatingLook(w, true);
+            if (fresh) clampFloating(w);
+        } else {
+            // By the focused window's shape (autoSplit) only for one that takes the focus: others
+            // would halve the same window again and again.
+            var byShape =
+                fresh &&
+                takes &&
+                activatedNow(w) &&
+                Settings.get("autoSplit") &&
+                !model.fullscreenOn(ws);
+            model.open(key, ws, byShape ? areaOf(outputOf(ws), ws) : null); // under a fullscreen window: second in the focus stack
+            untiledYet[key] = true;
+        }
+        if (w.fullScreen && !hidden) model.setFullscreen(key, true);
+        if (w.minimized && !hidden) model.setMinimized(key, true);
+        connectWindow(w);
         // popup_during_fullscreen all: a floating newcomer under its workspace's fullscreen window
         // takes the focus wherever that workspace is visible, any output (manage.c:520); i3's
         // invisible-workspace rule still holds (manage.c:609).

@@ -37,6 +37,7 @@ var Settings = (function () {
             def: "auto",
             choices: ["auto", "horizontal", "vertical"],
         },
+        autoSplit: { type: "bool", def: "false" }, // a new window splits by the focused one's shape (§2 T1a)
         workspaceLayout: {
             type: "choice",
             def: "default",

@@ -4179,22 +4179,6 @@ var KI3 = (function () {
         recordUntiled(w);
         var fs = keepsFullscreenFocus(w, ws, fresh, kind);
         if (fresh) opening[key] = fs || true;
-        // i3's nc->sticky, from the window (manage.c:486-490); not while relocate carries it.
-        var sticky = w.onAllDesktops && !crossing[key];
-        if (kind === "floating" && hidden) {
-            model.toScratch(model.openFloating(key, ws));
-            setFloatingLook(w, true);
-        } else if (kind === "floating") {
-            model.setSticky(model.openFloating(key, ws), sticky);
-            setFloatingLook(w, true);
-            if (fresh) clampFloating(w);
-        } else {
-            model.open(key, ws); // under a fullscreen window: second in the focus stack
-            untiledYet[key] = true;
-        }
-        if (w.fullScreen && !hidden) model.setFullscreen(key, true);
-        if (w.minimized && !hidden) model.setMinimized(key, true);
-        connectWindow(w);
         // i3's manage.c:437: a newcomer takes the focus only on the focused output's visible
         // workspace (§5 C1, C3); one that asked for its desktop takes it there (C4). Otherwise
         // the focus goes back to what had it (KWin activated the window already). A newcomer
@@ -4211,6 +4195,30 @@ var KI3 = (function () {
                 !fws || outputOf(ws) === outputOf(fws),
                 !!fws
             );
+        // i3's nc->sticky, from the window (manage.c:486-490); not while relocate carries it.
+        var sticky = w.onAllDesktops && !crossing[key];
+        if (kind === "floating" && hidden) {
+            model.toScratch(model.openFloating(key, ws));
+            setFloatingLook(w, true);
+        } else if (kind === "floating") {
+            model.setSticky(model.openFloating(key, ws), sticky);
+            setFloatingLook(w, true);
+            if (fresh) clampFloating(w);
+        } else {
+            // By the focused window's shape (autoSplit) only for one that takes the focus: others
+            // would halve the same window again and again.
+            var byShape =
+                fresh &&
+                takes &&
+                activatedNow(w) &&
+                Settings.get("autoSplit") &&
+                !model.fullscreenOn(ws);
+            model.open(key, ws, byShape ? areaOf(outputOf(ws), ws) : null); // under a fullscreen window: second in the focus stack
+            untiledYet[key] = true;
+        }
+        if (w.fullScreen && !hidden) model.setFullscreen(key, true);
+        if (w.minimized && !hidden) model.setMinimized(key, true);
+        connectWindow(w);
         // popup_during_fullscreen all: a floating newcomer under its workspace's fullscreen window
         // takes the focus wherever that workspace is visible, any output (manage.c:520); i3's
         // invisible-workspace rule still holds (manage.c:609).

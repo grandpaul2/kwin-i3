@@ -51,8 +51,9 @@ floating rules (`docs/definitions.md`); i3's settings for all of these (below). 
 commands that reach a state or a place no bound key reaches, left unbound as i3 leaves them
 (workspace back and forth, next and previous, outputs, Sticky Toggle, the forms with no back and
 forth: `behaviour.md` §4 and §8): a user who wants one binds it. Around them,
-kwin-i3's own: the settings page, the workspace widget, the capture key
-and the release key. What each does, exactly: `docs/behaviour.md`.
+kwin-i3's own: the settings page, the workspace widget, the capture key,
+the release key, and new windows split by the focused window's shape, off by default
+(`autoSplit`, reason (h): `behaviour.md` T1a). What each does, exactly: `docs/behaviour.md`.
 
 **Out, with the reason:**
 

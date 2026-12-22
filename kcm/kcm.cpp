@@ -73,6 +73,7 @@ static QStringList tabKeys(int tab)
     case WorkspacesTab:
         return {QStringLiteral("workspaceLayout"),
                 QStringLiteral("defaultOrientation"),
+                QStringLiteral("autoSplit"),
                 QStringLiteral("workspaceAutoBackAndForth"),
                 QStringLiteral("workspaceOutputs")};
     case RulesTab:

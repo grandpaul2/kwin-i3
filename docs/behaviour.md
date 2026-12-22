@@ -152,7 +152,8 @@ ports: the i3 function is named, and the code follows it, edge cases included.
 
 | # | Operation | Result | i3 | Note |
 |---|---|---|---|---|
-| T1 | **Open** (`open`) | the new leaf goes after the focused container of its workspace, in that container's parent; focus on a floating window: after the focused tiling container; an empty workspace: at the top level. It takes the average share and goes to the bottom of its parent's focus stack; KWin's activation then focuses it (§5). Under a fullscreen window it goes second in the focus stack, so it gets focus when the fullscreen window closes | = | `tree_open_con`, `manage.c` |
+| T1 | **Open** (`open`), with `autoSplit` off (the default) | the new leaf goes after the focused container of its workspace, in that container's parent; focus on a floating window: after the focused tiling container; an empty workspace: at the top level. It takes the average share and goes to the bottom of its parent's focus stack; KWin's activation then focuses it (§5). Under a fullscreen window it goes second in the focus stack, so it gets focus when the fullscreen window closes | = | `tree_open_con`, `manage.c` |
+| T1a | **Open** with `autoSplit` on, a window that takes the focus on a workspace with no fullscreen window | beside a window that has a sibling in a split: below it if its place is taller than wide, else to its right; if its container goes the other way, it is wrapped in a new split first (as T3). Its place is worked out from the shares, gaps and group bars left out. Everything else as T1: a window alone in its container (so Split H or Split V pressed first decides, and `defaultOrientation` a workspace's first split), in a tabbed or stacked group, inside a container floated whole; a container focused (focus parent); a window that takes no focus. Only a window opening: one moved to a workspace or tiled again goes as T17, T24 | ≠ | Reason (h): i3 has it only as users' scripts over IPC (autotiling), which split when a window is focused; here when one opens, so focusing leaves no split around one window |
 | T2 | **Close** (`close`) | the next focus is `con_next_focused`: the previous focus in the same container, descending | = | `tree_close_internal`. Whether it or KWin's choice wins today: §5 C6, C7 |
 | T3 | **Split** (`split`; Meta+H, Meta+V) on a window | its parent is a split (not a group) with one child: the parent takes the direction; else the window is wrapped in a new split of that direction, even when the parent already has it | = | `tree_split` |
 | T4 | Split with the workspace focused (an empty workspace) | an empty workspace's own `workspace_layout` goes back to the default; under two children: the workspace takes the direction; else its children are wrapped first (`workspace_encapsulate`), then as T3 | = | `tree_split` |
@@ -1015,6 +1016,7 @@ again.
 | `smartGaps` | `off` | `off`, `on`, `inverse_outer` | i3's `smart_gaps` (§6) | next pass |
 | `hideEdgeBorders` | `none` | `none`, `vertical`, `horizontal`, `both`, `smart`, `smart_no_gaps` | i3's `hide_edge_borders` (§7 L6) | next pass |
 | `defaultOrientation` | `auto` | `auto`, `horizontal`, `vertical` | a new workspace's direction | new workspaces |
+| `autoSplit` | false | true, false | a new window splits by the focused window's shape (§2 T1a) | next window |
 | `workspaceLayout` | `default` | `default`, `stacking`, `tabbed` | a new workspace's windows open in a stacked or tabbed group (§2 T25) | new workspaces |
 | `resizeStep` | 10 | 1-50 % | resize by key, tiling | next press |
 | `floatingStep` | 10 | 1-200 px | move and resize by key, floating | next press |
@@ -1075,7 +1077,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
 | N18 | `default_border`, `default_floating_border`, `hide_edge_borders`, `smart_gaps`, `client.*` | `tiledLook`, `frameWidth`, `frameOnFloating`; `hideEdgeBorders` and `smartGaps` as i3's; `client.focused`, `client.unfocused` as the two frame colours and two indicator colours (`client.focused_inactive` left out, §7 L3) | ≠ | §7 L1-L11, reason (b) |
 | N19 | `force_display_urgency_hint`, `show_marks`, `title_align`, `for_window … title_format` | none | ≠ | kept: urgency, marks and i3's own title bars are out. Reason (d). |
 | N20 | `resize … 10 px or 10 ppt` (in a binding) | `resizeStep`, `floatingStep` | = | a setting, as a key takes no arguments |
-| N21 | (no i3 option) `roundedCorners`, `holdEnabled`, `holdTimeoutMs`, `debugLog` | kwin-i3's own (§7) | + | `holdTimeoutMs` and `debugLog` are internal values: kwinrc only (`plan.md`, Settings), not on the page |
+| N21 | (no i3 option) `autoSplit` (§2 T1a), `roundedCorners`, `holdEnabled`, `holdTimeoutMs`, `debugLog` | kwin-i3's own (§7) | + | `holdTimeoutMs` and `debugLog` are internal values: kwinrc only (`plan.md`, Settings), not on the page |
 | N22 | `bindsym $mod+Shift+e exec i3-nagbar … exit` (in i3, rebinding the key) | `endSession` (`logout`, `sleep`, `shutdown`, `ask`), on the Keys page in End session's row | = | how Exit leaves, §8 K17 |
 | N23 | `font` | `titleFont`, the Appearance tab's "Group title font" | ≠ | i3's `font` draws every window title; here the tab and stacked headers only, as window title bars are Plasma's decoration (L1); a Qt font from a dialog, not a pango string (a `pango:` one reads as a family name), KWin drawing with Qt: reason (a). Empty, Plasma's window title font: the look, reason (b) |
 | N24 | `bar { font }` | the workspace widget's "Use a custom font" (its Configure page, off by default) and its font: family, size and weight, for every style with a label (Q5); off, Plasma's General font's family and weight at ⅔ of the panel's thickness, 16 px at most (Q5) | ≠ | i3bar's font is set and the bar's height follows it, or `bar { height }` pads round it (`xcb.c:1449-1467`); here the panel's height is the user's in Plasma's Edit Mode and doesn't follow a custom font, and by default the label follows a panel up to H3's 24 px and is fixed above it, the extra height padding round it as `bar { height }`'s; a bigger label is the custom font, as i3's is `bar { font }`: the look, reason (b). Qt's font dialog for a pango string, italic and the style name not kept, as N23 |
@@ -1094,7 +1096,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   floating; `focusFollowsMouse` and `mouseWarping` as checkboxes; focus at an edge; `tilingDrag`; the hold), **Gaps** (the
   gaps; then the outer gap per screen edge, `smartGaps`, and each workspace's own inner and outer
   gap), **Workspaces** (how new workspaces open
-  (`workspaceLayout`), their split direction, auto back-and-forth; then each workspace's screens
+  (`workspaceLayout`), their split direction, splitting by window shape (`autoSplit`), auto back-and-forth; then each workspace's screens
   and new windows), **Window Rules**, **Appearance** (`tiledLook`, width; the two colour classes (§7
   L3), a row each with the frame's colour and the next-window side's, the latter "same as the
   frame" when empty; `hideEdgeBorders`; corners; frame on floating windows; greyed without the

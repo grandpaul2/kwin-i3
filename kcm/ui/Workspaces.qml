@@ -1,5 +1,5 @@
 // The Workspaces tab: new workspaces' layout and split direction (workspaceLayout,
-// defaultOrientation), back and forth (workspaceAutoBackAndForth); then each workspace's
+// defaultOrientation), splitting by window shape (autoSplit), back and forth (workspaceAutoBackAndForth); then each workspace's
 // monitors in order (workspaceOutputs, "1=DP-4 HDMI-A-1": the first connected one is used, as
 // i3's workspace N output A B), and whether its new windows open floating (the rule
 // [workspace="^N$"] floating enable in forWindow), and its name (KWin's desktop name, kcm.names), one
@@ -157,7 +157,26 @@ KCM.SimpleKCM {
                 }
                 Help {
                     topic: i18nc("@item help topic", "the split direction")
-                    toolTipText: i18nc("@info:tooltip", "Which way a new workspace's windows split. By screen shape: top to bottom on a screen taller than wide, side by side otherwise. i3: default_orientation")
+                    toolTipText: i18nc("@info:tooltip", "Which way a new workspace starts to split. By screen shape: top to bottom on a screen taller than wide, side by side otherwise. i3: default_orientation")
+                }
+            }
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label", "Split by window shape:")
+                Kirigami.FormData.buddyFor: autoSplitBox
+                spacing: Kirigami.Units.smallSpacing
+                Tick {
+                    id: autoSplitBox
+                    name: i18nc("@option:check", "Split by the focused window's shape")
+                    checked: page.settings.autoSplit
+                    onToggled: page.settings.autoSplit = checked
+                    KCM.SettingStateBinding {
+                        configObject: page.settings
+                        settingName: "autoSplit"
+                    }
+                }
+                Help {
+                    topic: i18nc("@item help topic", "splitting by window shape")
+                    toolTipText: i18nc("@info:tooltip", "Once two windows share a split, a new window opens below the focused one if that is taller than wide, and beside it otherwise. A split key pressed first decides instead; in a tabbed or stacked group it opens as a tab or row. Off, it follows the split it opens in, as in i3.")
                 }
             }
             RowLayout {

@@ -304,6 +304,7 @@ reaches the plugins directly.
 | `[Script-kwin-i3] hideEdgeBorders` | `none` | i3's `hide_edge_borders`: `smart` (no frame on a window alone on its workspace), `smart_no_gaps` (the same, only with no edge gap there), `vertical`, `horizontal`, `both` (no frame on those sides of a window at the output's edge, with no gap between windows; the frame's width stays empty there), `none` |
 | `[Script-kwin-i3] resizeStep` | `10` | % per resize key in the mode, 1-50 (i3's `resize ... 10 ppt`) |
 | `[Script-kwin-i3] floatingStep` | `10` | px a floating window moves (Meta+Shift+arrow) or resizes (the mode's keys), 1-200 (i3's `move left 10 px`) |
+| `[Script-kwin-i3] autoSplit` | `false` | `true`: once two windows share a split, a new window opens below the focused one if that is taller than wide, beside it otherwise; Split H or Split V pressed first decides instead |
 | `[Script-kwin-i3] workspaceLayout` | `default` | how a new workspace's windows open: `default` (split), `stacking`, `tabbed`: in one stacked or tabbed group (i3's `workspace_layout`; workspaces that exist keep theirs) |
 | `[Script-kwin-i3] defaultOrientation` | `auto` | how a new workspace splits: `auto` (side by side unless the output is taller than wide), `horizontal`, `vertical` (i3's `default_orientation`; workspaces that exist keep theirs) |
 | `[Script-kwin-i3] focusWrapping` | `yes` | i3's `focus_wrapping`: `yes` (at the edge, to the next output, else wrap), `no` (never wrap, still cross outputs), `force` (always wrap inside the container), `workspace` (wrap, never leave the workspace) |

@@ -5,6 +5,11 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 ## Unreleased
 
+- **New windows can split by shape** (Workspaces tab, "Split by window shape", off by default): once
+  two windows share a split, a new one opens below the focused window if that is taller than wide,
+  beside it otherwise. Split H or Split V pressed first decides instead.
+- **A workspace you empty and leave comes back as new**, as in i3: a split or layout key pressed there
+  before no longer decides how its next windows open.
 - **i3's defaults**: no gaps, square corners, and the workspace widget in the i3 style (i3bar's
   colours). Settings already made stay as they are.
 - **A window moved to another workspace leaves its dialogs behind**, as i3 moves only the window; a

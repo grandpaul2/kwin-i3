@@ -36,6 +36,9 @@
     <entry name="defaultOrientation" type="String">
       <default>auto</default>
     </entry>
+    <entry name="autoSplit" type="Bool">
+      <default>false</default>
+    </entry>
     <entry name="workspaceLayout" type="String">
       <default>default</default>
     </entry>
