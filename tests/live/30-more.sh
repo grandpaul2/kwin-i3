@@ -168,7 +168,7 @@ check "and the row still meets edge to edge" poll row_meets
 kclose s1
 kclose w1
 kclose w2
-key "Workspace 1"
+key "Workspace 1" # left empty above: as new, side by side (behaviour.md W4)
 
 # A reconcile that throws every time: three retries 250 ms apart, then it waits for an event
 # (never at once for ever, which would spin KWin). Then it recovers on the next event.
@@ -186,7 +186,7 @@ check "a bounded number of errors ($errors)" test "$errors" -ge 4 -a "$errors" -
 busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "kwin-i3 Selftest Break Reconcile"
 m=$(mark)
 client --title r
-check "and it recovers on the next event" wait_tree 1 "V[p q r*] ~big" "$m"
+check "and it recovers on the next event" wait_tree 1 "H[p q r*] ~big" "$m"
 
 # clean_log would see the deliberate ERRORs above: look for anything else
 others_clean() { ! grep -E '^.{9}(INVARIANT|ERROR|WARN)' "$KI3_LOG" | grep -vE 'Selftest Throw|selftest reconcile|giving up after 3' | grep -q .; }
