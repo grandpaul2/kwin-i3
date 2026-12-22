@@ -242,6 +242,14 @@ echo "    c $g0 -> $(fc c)"
 # Shift is the float modifier (§9 G5, G13, beyond i3): Meta+Shift+drag changes the kind of what a
 # Meta drag would move. G13: the floating c onto b's right side, inside the sibling zone: tiled
 # after b. With the keys still held, a second press on c does nothing (once per press of the keys).
+# The tree says c floats before its client has the new frame: a drag that reads c's centre too
+# early presses on b, there now.
+float_c() {
+    local tiled
+    tiled=$(fc c)
+    key "Floating Toggle"
+    poll floating_c && poll eval "[[ \"\$(fc c)\" != \"$tiled\" ]]"
+}
 floating_c() { [[ "$(tree 1)" == *"~c"* ]]; }
 tiled_c() { [[ "$(tree 1)" != *"~c"* && "$(tree 1)" == *"b"*"c"* ]]; }
 read -r cx cy <<<"$(centre c)"
@@ -327,8 +335,7 @@ kclose d
 poll eval '[[ "$(tree 1)" != *d* ]]'
 
 # G13 onto b's centre, bottom band: after b, no swap (b stays tiled); and a key cancels.
-key "Floating Toggle"
-check "c floats again" poll floating_c
+check "c floats again" float_c
 read -r cx cy <<<"$(centre c)"
 read -r bx by <<<"$(centre b)"
 g=$(fc b)
@@ -346,8 +353,7 @@ drag Meta+Shift left "$cx" "$cy" "$bx" "$by"
 check "G13: onto b's centre, bottom band: after b, no swap" wait_log '^.{9}DRAG dropped center .*\(tiled\)' "$m"
 echo "    $(dropped "$m") / $(tree 1)"
 check "  c tiled, b still tiled" poll tiled_c
-key "Floating Toggle"
-check "c floats again" poll floating_c
+check "c floats again" float_c
 read -r cx cy <<<"$(centre c)"
 m=$(mark)
 "$INJECT" "abs $cx $cy" "wait 30" "key ${EVDEV[Meta]} down" "key ${EVDEV[Shift]} down" "wait 30" "btn left down" \

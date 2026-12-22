@@ -61,8 +61,8 @@ term f
 check "f tiles after a" wait_tree 1 "H[a f* V[b]]"
 key "Floating Toggle"
 check "f floats" wait_tree 1 "H[a V[b]] ~f*"
-point 1000 300
-point 1066 360 # a motion onto b again
+point 900 300  # over f, floated at the cap (640x540 in the middle)
+point 1066 360 # and onto b again
 check "hovering b again" poll active_is b
 activate a
 activate f
