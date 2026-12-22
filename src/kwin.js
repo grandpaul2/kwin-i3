@@ -67,6 +67,10 @@ var KI3 = (function () {
     // is left is i3's `workspace N` on that output (shownOutside).
     var pendingShown = [],
         pendingTimer = false; // [{ output: name, previous: num or 0, current: num }]
+    // What each output showed and held when every one went (a suspend, on some drivers: KWin takes
+    // the outputs away and puts its placeholder in; i3 on X is told of no loss then), kept only
+    // until the first real output is back (M10); null otherwise.
+    var noted = null;
     // The helper's tiling drag (startDrag below).
     var DRAG = ["org.kde.KWin", "/kwini3drag", "net.local.kwini3drag"];
     var drag = null; // { con, timer, busy, plan, rect }: a drag being followed
@@ -8929,10 +8933,6 @@ var KI3 = (function () {
         });
     }
 
-    // What each output showed and held when every one went (a suspend, on some drivers: KWin takes
-    // the outputs away and puts its placeholder in; i3 on X is told of no loss then), kept only
-    // until the first real output is back (M10); null otherwise.
-    var noted = null;
     function noteOutputs() {
         var out = {};
         model.outputs().forEach(function (o) {
