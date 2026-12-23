@@ -5,6 +5,8 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 ## Unreleased
 
+- **Another script can hold the focus for a while**: when one sets KWin's live focus policy to click
+  to focus (to keep a launcher focused), the pointer entering an empty screen leaves the focus too.
 - **New windows can split by shape** (Workspaces tab, "Split by window shape", off by default): once
   two windows share a split, a new one opens below the focused window if that is taller than wide,
   beside it otherwise. Split H or Split V pressed first decides instead.

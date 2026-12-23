@@ -6546,6 +6546,9 @@ var KI3 = (function () {
         var was = pointerOutput;
         pointerOutput = s.name;
         if (was === null || drag || !focusFollowsMouse()) return;
+        // KWin's live policy at click to focus while the setting is on: another script holds the
+        // focus where it is for now (a launcher's popup), as a grabbed pointer does in i3.
+        if (options.focusPolicy === 0) return;
         // i3 checks on every motion over the root or a dock, not only at a crossing, and on the
         // focused output too (handlers.c:91-121 check_crossing_screen_boundary, no test that the
         // output differs): the output's workspace descended to its focused window
