@@ -604,7 +604,7 @@ KCM.SimpleKCM {
             if (complete)
                 accept();
         }
-        title: isRaw ? i18nc("@title:window", "Rule as i3 text") : draft.cls ? i18nc("@title:window %1 is an application", "Rule for %1", Logic.ruleName(draft, app)) : i18nc("@title:window", "Rule for any application")
+        title: isRaw ? i18nc("@title:window", "Rule as i3 text") : draft.cls ? i18nc("@title:window %1 is an application", "Rule for %1", Logic.ruleName(draft, app)) : at >= 0 ? i18nc("@title:window", "Edit rule") : i18nc("@title:window", "Add rule")
         preferredWidth: Kirigami.Units.gridUnit * 28
         padding: Kirigami.Units.largeSpacing
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
