@@ -506,8 +506,11 @@ KCM.SimpleKCM {
                     Layout.fillWidth: true
                 }
                 QQC2.Button {
-                    text: i18nc("@action:button a rule by title, role or type", "Any Application")
-                    icon.name: "preferences-system-windows"
+                    text: i18nc("@action:button choose no application for the rule", "Skip")
+                    icon.name: "go-next-skip"
+                    Accessible.name: i18nc("@action:button", "Skip: a rule with no application")
+                    QQC2.ToolTip.text: i18nc("@info:tooltip", "No application: match by title, role or type")
+                    QQC2.ToolTip.visible: hovered
                     onClicked: chooser.choose(() => editor.create({}))
                 }
                 QQC2.Button {

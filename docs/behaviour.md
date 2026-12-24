@@ -1124,7 +1124,7 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   (the page once stored that) has its names completed when the application is chosen again.
   Add Rule… in the tab's footer, always in view, opens a search over the open windows' applications
   (KWin's, over D-Bus; absent if it doesn't answer; the sure way, a launcher not always telling its
-  windows' class) and the installed ones; its own footer has Any Application (a rule by title, role or
+  windows' class) and the installed ones; its own footer has Skip (no application: a rule by title, role or
   type), Click a Window… (KWin's window picker) and Write as i3 Text (an example shown in its empty
   field). Each opens the dialog
   for the new rule; for an application with a float or tile rule of its own already, that rule's. A window whose class isn't among its application's names is stored by its own class.
