@@ -64,7 +64,7 @@ appended:
   rounded by `Kirigami.Units.cornerRadius`, a `Kirigami.Separator` between items. **One line an item**:
   its icon and name, Edit… and its removal. Its fields are in a dialog (`Kirigami.Dialog`, OK and Cancel),
   the same one a new item opens. A state the reader must know joins the line, short ("not used:
-  can't be read", Fix), its explanation a tooltip. The reader's items come first, the shipped
+  can't be read"). The reader's items come first, the shipped
   ones after, folded behind their heading and number. The tab's other settings are a form above the
   list. Adding is one button in the page's footer (a `QQC2.ToolBar`, right-aligned), in view at any
   scroll, opening a `Kirigami.SearchDialog` whose footer holds the other ways to add; a new item

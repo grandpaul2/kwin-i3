@@ -121,20 +121,6 @@ test("window rules: an application's names, to a pattern and back", () => {
         assert.strictEqual(K.plainNames(p), null, p);
 });
 
-test("window rules: a rule stored with a launcher's name, lowercased, is told", () => {
-    const older = (p, open, apps) =>
-        (K.olderRule(p, apps || APPS, open || []) || {}).cls;
-    assert.strictEqual(older("^dolphin$"), "^(org\\.kde\\.dolphin|dolphin)$");
-    assert.strictEqual(older("^xterm$"), "^(xterm|XTerm)$");
-    assert.strictEqual(older("^dolphin$", ["dolphin"]), undefined);
-    assert.strictEqual(older("^org\\.kde\\.dolphin$"), undefined);
-    assert.strictEqual(older("^firefox$"), undefined);
-    // A second launcher that says "Firefox" doesn't make firefox's own rule wrong.
-    const esr = { id: "firefox-esr", wm: "Firefox", names: ["firefox-esr"] };
-    assert.strictEqual(older("^firefox$", [], APPS.concat(esr)), undefined);
-    assert.strictEqual(older("^(org\\.kde\\.dolphin|dolphin)$"), undefined);
-});
-
 test("window rules: a rule's name: its application, else its title or role, else its text", () => {
     const name = (rule) => {
         const [r] = K.parseRules(rule, "", APPS);

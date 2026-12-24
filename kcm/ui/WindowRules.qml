@@ -63,15 +63,18 @@ KCM.SimpleKCM {
         write();
     }
     // A rule for an application, by its names; the float or tile rule it has already is edited
-    // instead (not one narrowed by a title, role or type).
+    // instead (not one narrowed by a title, role or type), its names completed: the page once
+    // stored only the launcher's StartupWMClass, lowercased, which many windows don't have.
     function addFor(names) {
-        const has = rows.findIndex(r => (r.kind === "float" || r.kind === "tile") && !r.title && !r.role && !r.type && (Logic.plainNames(r.cls) || []).some(n => names.indexOf(n) >= 0));
-        if (has >= 0)
+        const has = rows.findIndex(r => (r.kind === "float" || r.kind === "tile") && !r.title && !r.role && !r.type && (Logic.plainNames(r.cls) || []).some(n => names.some(m => m === n || m.toLowerCase() === n)));
+        if (has >= 0) {
             editor.edit(has);
-        else
+            editor.put("cls", Logic.wholeClass(names));
+        } else {
             editor.create({
                 cls: Logic.wholeClass(names)
             });
+        }
     }
     // The same, by an open window's class.
     function addClass(cls) {
@@ -111,11 +114,6 @@ KCM.SimpleKCM {
         }
         function onWindowsListed(windows) {
             page.windows = windows;
-            page.listed = true;
-        }
-        function onCurrentTabChanged() {
-            if (kcm.currentTab === 3)
-                kcm.listWindows();
         }
     }
 
@@ -250,25 +248,20 @@ KCM.SimpleKCM {
         }
     }
 
-    // The installed applications (kcm.applications), the open windows (kcm.listWindows; listed:
-    // they have come), and the rules of each group, by their place among all.
+    // The installed applications (kcm.applications), the open windows (kcm.listWindows), and the rules of each group, by their place among all.
     property var windows: []
-    property bool listed: false
     readonly property var apps: kcm.applications()
-    readonly property var openClasses: windows.map(w => w.cls)
     readonly property var addedRows: rows.map((r, i) => i).filter(i => !rows[i].builtin)
     readonly property var builtinRows: rows.map((r, i) => i).filter(i => rows[i].builtin)
 
-    // One rule on one line: what it is for, Edit and remove. Two states show beside its name: a text
-    // rule the script can't run, and a name that misses some of its application's windows, with Fix.
+    // One rule on one line: what it is for, Edit and remove; beside its name, that a
+    // text rule is one the script can't run.
     property int focusIndex: -1         // a rule just added: its Edit takes the focus
     component RuleItem: RowLayout {
         id: ruleRow
         property int index
         readonly property var rule: page.rows[index] || ({})
-        // An application whose windows this rule may miss: only once the open windows are known.
-        readonly property var older: rule.kind !== "raw" && !rule.builtin && page.listed ? Logic.olderRule(rule.cls, page.apps, page.openClasses) : null
-        readonly property var app: older ? older.app : Logic.appOfNames(Logic.plainNames(rule.cls), page.apps)
+        readonly property var app: Logic.appOfNames(Logic.plainNames(rule.cls), page.apps)
         readonly property string shownName: Logic.ruleName(rule, app)
         spacing: Kirigami.Units.smallSpacing
         // Revealed once the page has laid it out (revealNew): at its creation the row has no
@@ -302,18 +295,6 @@ KCM.SimpleKCM {
             visible: !Logic.runnable(ruleRow.rule)
             text: i18nc("@info:status a rule written as text that can't be read", "not used: can't be read")
             color: Kirigami.Theme.neutralTextColor
-        }
-        // A rule from when the page took a launcher's name for its windows': its names completed.
-        QQC2.Button {
-            visible: ruleRow.older !== null
-            text: i18nc("@action:button make a rule match all of an application's windows", "Fix")
-            icon.name: "data-warning"
-            onClicked: page.replace(ruleRow.index, Object.assign({}, ruleRow.rule, {
-                cls: ruleRow.older.cls
-            }))
-            Accessible.name: i18nc("@action:button", "Fix rule %1: match every %2 window", ruleRow.index + 1, ruleRow.shownName)
-            QQC2.ToolTip.text: i18nc("@info:tooltip %1 is an application", "This rule doesn't match every %1 window. Fix makes it.", ruleRow.shownName)
-            QQC2.ToolTip.visible: hovered
         }
         QQC2.ToolButton {
             id: editButton

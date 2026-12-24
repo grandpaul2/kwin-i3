@@ -1120,8 +1120,8 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   (X11's), case kept, `^(org\.kde\.dolphin|dolphin)$`. A rule whose application is a pattern, or names
   that aren't one application's, is edited and shown as its text, as one with other criteria; a text rule the script
   can't read or run says "not used", and i3's `for_window` or `assign` before one is taken as the setting
-  it names. A rule holding only an application's `StartupWMClass` lowercased, which no open window has (the
-  page once stored that), has a Fix button that completes it.
+  it names. A rule holding only an application's `StartupWMClass` lowercased
+  (the page once stored that) has its names completed when the application is chosen again.
   Add Rule… in the tab's footer, always in view, opens a search over the open windows' applications
   (KWin's, over D-Bus; absent if it doesn't answer; the sure way, a launcher not always telling its
   windows' class) and the installed ones; its own footer has Any Application (a rule by title, role or

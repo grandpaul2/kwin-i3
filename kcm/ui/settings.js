@@ -377,29 +377,6 @@ function ruleName(row, app) {
     const m = /^\^?((?:[^.*+?^${}()|[\]\\]|\\[.*+?^${}()|[\]\\])+)\$?$/.exec(p);
     return m ? m[1].replace(/\\(.)/g, "$1") : p;
 }
-// A rule made when the page stored one name, the launcher's StartupWMClass lowercased, which many
-// of its application's windows don't have: { app, cls }, cls matching every name and the stored
-// one; else null. open: the open windows' classes: a name one of them has is no mistake, nor is
-// one that another application has.
-function olderRule(cls, apps, open) {
-    const names = plainNames(cls);
-    if (!names || names.length > 1 || open.indexOf(names[0]) >= 0) return null;
-    const app = (apps || []).find(
-        (a) =>
-            a.wm &&
-            a.wm.toLowerCase() === names[0] &&
-            wholeClass(a.names) !== cls
-    );
-    if (!app || apps.some((a) => a !== app && a.names.indexOf(names[0]) >= 0))
-        return null;
-    return {
-        app,
-        cls: wholeClass(
-            app.names.concat(names.filter((n) => app.names.indexOf(n) < 0))
-        ),
-    };
-}
-
 // A workspace whose new windows float (the Workspaces tab): the rule
 // [workspace="^N$"] floating enable in forWindow, i3's own way to float a workspace's new windows.
 function workspaceRule(n) {
@@ -508,7 +485,6 @@ if (typeof module !== "undefined")
         wholeClass,
         plainNames,
         appOfNames,
-        olderRule,
         ruleName,
         asFields,
         workspaceRule,
