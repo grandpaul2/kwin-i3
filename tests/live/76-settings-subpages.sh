@@ -70,7 +70,7 @@ kjs 'workspace.windowList().forEach(function (w) { if (w.caption === "kwin-i3") 
 sleep 0.3
 open_tab "Window Rules"
 shot window-rules
-check "the shipped rules are a group of their own, folded" eval 'named "Window Rules" "Built-in rules (7)" && ! named "Window Rules" "Rule 1: what it does"'
+check "the shipped rules are a group of their own, folded" eval 'named "Window Rules" "Built-in rules (7)" && ! $A11Y names kcmshell6 "Window Rules" | grep -q "^Edit rule 1:"'
 # Click a Window in Add Rule's dialog, by keyboard (a11y.py box can't place a dialog's button).
 # KWin starts its window selection when the D-Bus call arrives; a click before that
 # only focuses the window, and nothing says when it has started.
@@ -81,6 +81,8 @@ $A11Y focus kcmshell6 - "Click a Window…"
 press Space
 sleep 1
 click $((px + pw / 2)) $((py + ph / 2))
+check "the rule's fields open for it" poll eval '[[ $($A11Y focused kcmshell6) == Action ]]'
+press Return
 check "the clicked window's rule is added, after workspace 3's" poll named "Window Rules" "Remove rule 9: net.local.pickme"
 check "and nothing is written before Apply" eval '[[ $(conf forWindow) != *pickme* ]]'
 m=$(mark)

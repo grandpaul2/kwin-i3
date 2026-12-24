@@ -320,14 +320,12 @@ function runnablePiece(p) {
     if (a) return +a[1] >= 1 && +a[1] <= 10;
     return /^(?:(?:→|->)\s*)?output\s+(\S+)$/.test(t);
 }
-// Whether a text row's text, as it stands, is one rule the fields can show (typed back into their
-// shape: it shows as fields at the next reading).
-function fitsFields(row, apps) {
-    const pieces = rawPieces(row);
-    return (
-        pieces.length === 1 &&
-        parseRule(pieces[0].text, pieces[0].assign, apps).kind !== "raw"
-    );
+// A text row whose text is one rule the fields can hold, as that rule; any other row as it is.
+function asFields(row, apps) {
+    const pieces = row.kind === "raw" ? rawPieces(row) : [];
+    if (pieces.length !== 1) return row;
+    const r = parseRule(pieces[0].text, pieces[0].assign, apps);
+    return r.kind === "raw" ? row : Object.assign(r, { builtin: row.builtin });
 }
 function runnable(row) {
     return row.kind !== "raw" || rawPieces(row).every(runnablePiece);
@@ -367,6 +365,17 @@ function appOfNames(names, apps) {
         )
     );
     return of.find((a) => a.names.length === names.length) || of[0] || null;
+}
+// What a rule's line calls it: its application, else its title, role or type (a title or role
+// that is plain text, its specials escaped, as that text), else its text in i3's words.
+function ruleName(row, app) {
+    if (row.kind === "raw") return String(row.text || "").trim();
+    if (app) return app.name;
+    if (row.cls) return (plainNames(row.cls) || [row.cls]).join(", ");
+    const p = row.title || row.role;
+    if (!p) return row.type || "";
+    const m = /^\^?((?:[^.*+?^${}()|[\]\\]|\\[.*+?^${}()|[\]\\])+)\$?$/.exec(p);
+    return m ? m[1].replace(/\\(.)/g, "$1") : p;
 }
 // A rule made when the page stored one name, the launcher's StartupWMClass lowercased, which many
 // of its application's windows don't have: { app, cls }, cls matching every name and the stored
@@ -500,6 +509,8 @@ if (typeof module !== "undefined")
         plainNames,
         appOfNames,
         olderRule,
+        ruleName,
+        asFields,
         workspaceRule,
         floatingWorkspaceList,
         setWorkspaceFloating,

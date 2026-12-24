@@ -62,14 +62,13 @@ appended:
 - **A list the reader adds to** (Window Rules) is a framed list: the View colours, a border of
   `Kirigami.ColorUtils.linearInterpolation(background, text, Kirigami.Theme.frameContrast)`,
   rounded by `Kirigami.Units.cornerRadius`, a `Kirigami.Separator` between items. **One line an item**:
-  its icon and name, its one choice, a button for its rarely used fields (a second line, shown from the start where
-  one is set), its removal. A note joins it only for a state the reader must know: "Needs a title,
-  role or type", "not used: can't be read", "Doesn't match every … window" with its Fix, why a rule is
-  text. The reader's items come first, the shipped ones after, folded behind their heading and number.
-  The tab's other settings are a form below the list. Adding is one button in the page's
-  footer (a `QQC2.ToolBar`, right-aligned), in view at any scroll, opening a `Kirigami.SearchDialog`
-  whose footer holds the other ways to add; a new item scrolls into view with its choice focused.
-  An empty list says so in a `Kirigami.PlaceholderMessage` with the add action in it.
+  its icon and name, Edit… and its removal. Its fields are in a dialog (`Kirigami.Dialog`, OK and Cancel),
+  the same one a new item opens. A state the reader must know joins the line, short ("not used:
+  can't be read", Fix), its explanation a tooltip. The reader's items come first, the shipped
+  ones after, folded behind their heading and number. The tab's other settings are a form above the
+  list. Adding is one button in the page's footer (a `QQC2.ToolBar`, right-aligned), in view at any
+  scroll, opening a `Kirigami.SearchDialog` whose footer holds the other ways to add; a new item
+  scrolls into view. An empty list says so in a `Kirigami.PlaceholderMessage` with the add action in it.
 - **A straight right edge.** A section's dropdowns share the width of its widest choice. Every
   spin box has one compact width. A colour is a bar as wide as its section's dropdowns, Default
   button included. Wide reads better than narrow.

@@ -1109,26 +1109,25 @@ list). Only the options that place, focus or look; `bar`, `exec`, `ipc-socket`,
   rule `[workspace="^N$"] floating enable` in `forWindow`), and its name (W7): KWin's desktop
   name, written on Apply over D-Bus, the desktops up to N appended first where N has none; the
   tab's Defaults leaves names, which are KWin's, not kwin-i3's.
-- **Window Rules tab**: one line per rule of `forWindow` and `assign`, in kwinrc's order, in framed
-  lists: its application, what it does (floats, tiles, opens on workspace N, opens on output X),
-  a button that shows its title and role (a pattern each) and window type on a second line (shown
-  from the start on a rule that uses one), and its removal. "Added rules" first, then "Built-in rules",
-  the shipped ones by their text, folded; the groups are only how rules are shown, a rule staying
-  where kwinrc has it. An application is stored by every class its windows may have, matched whole:
+- **Window Rules tab**: new windows over a fullscreen one (`popupDuringFullscreen`), the floating sizes
+  (`floatingMinimumSize`, `floatingMaximumSize`) and Plasma's window animations (below); then the rules of
+  `forWindow` and `assign`, in kwinrc's order, in framed lists, one line each: its application's name, or its title or role
+  where it has no application, Edit… and its removal. Edit… opens a dialog with what the rule does (floats, tiles,
+  opens on workspace N, opens on output X), its title and role (a pattern each) and window type; OK puts it
+  in the list, Apply saves. "Added rules" first, then "Built-in rules", the shipped ones by their text,
+  folded; the groups are only how rules are shown, a rule staying where kwinrc has it. An application is stored by every class its windows may have, matched whole:
   its desktop file's name (a Wayland app id, by convention) and its launcher's `StartupWMClass`
   (X11's), case kept, `^(org\.kde\.dolphin|dolphin)$`. A rule whose application is a pattern, or names
-  that aren't one application's, shows as text, as one with other criteria; a text rule the script
+  that aren't one application's, is edited and shown as its text, as one with other criteria; a text rule the script
   can't read or run says "not used", and i3's `for_window` or `assign` before one is taken as the setting
   it names. A rule holding only an application's `StartupWMClass` lowercased, which no open window has (the
-  page once stored that), says it doesn't match every window of it, with a button that completes it.
+  page once stored that), has a Fix button that completes it.
   Add Rule… in the tab's footer, always in view, opens a search over the open windows' applications
   (KWin's, over D-Bus; absent if it doesn't answer; the sure way, a launcher not always telling its
   windows' class) and the installed ones; its own footer has Any Application (a rule by title, role or
   type), Click a Window… (KWin's window picker) and Write as i3 Text (an example shown in its empty
-  field). An application with a float or tile rule of its own already is shown that rule instead. A new rule
-  scrolls into view with its action focused (its title field, or its text, where that comes first). A window whose class isn't among its application's names is stored by its own class. Below the rules, new windows over a fullscreen
-  one (`popupDuringFullscreen`), the floating sizes (`floatingMinimumSize`, `floatingMaximumSize`) and
-  Plasma's window animations (below).
+  field). Each opens the dialog
+  for the new rule; for an application with a float or tile rule of its own already, that rule's. A window whose class isn't among its application's names is stored by its own class.
 - **Keys tab**: every command from `kcm/ui/commands.json`, current keys from kglobalaccel; a
   key another component also holds is set all the same, with no note (which runs is the key
   override's, §8 "Shared keys", its checkbox above the list, greyed without the helper); Apply

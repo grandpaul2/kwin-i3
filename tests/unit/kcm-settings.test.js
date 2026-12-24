@@ -134,3 +134,17 @@ test("window rules: a rule stored with a launcher's name, lowercased, is told", 
     assert.strictEqual(older("^firefox$", [], APPS.concat(esr)), undefined);
     assert.strictEqual(older("^(org\\.kde\\.dolphin|dolphin)$"), undefined);
 });
+
+test("window rules: a rule's name: its application, else its title or role, else its text", () => {
+    const name = (rule) => {
+        const [r] = K.parseRules(rule, "", APPS);
+        return K.ruleName(r, K.appOfNames(K.plainNames(r.cls), APPS));
+    };
+    const f = " floating enable";
+    assert.strictEqual(name('[class="^firefox$" title="Lib"]' + f), "Firefox");
+    assert.strictEqual(name('[class="^a\\.b$"]' + f), "a.b");
+    assert.strictEqual(name('[title="STAGE \\(x\\)"]' + f), "STAGE (x)");
+    assert.strictEqual(name('[title="^a.*b$"]' + f), "^a.*b$");
+    assert.strictEqual(name('[window_role="pop-up"]' + f), "pop-up");
+    assert.strictEqual(name('[class="fire"]' + f), '[class="fire"]' + f);
+});

@@ -7,7 +7,7 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 - **Window Rules, reworked**: a rule for an application chosen from the list now matches its windows (many,
   Dolphin and most of KDE's among them, never did; such a rule shows a Fix button). One Add Rule
-  button searches the open windows and the installed applications; each rule is one line.
+  button searches the open windows and the installed applications; each rule is one line, its fields in a dialog.
 - **Another script can hold the focus for a while**: when one sets KWin's live focus policy to click
   to focus (to keep a launcher focused), the pointer entering an empty screen leaves the focus too.
 - **New windows can split by shape** (Workspaces tab, "Split by window shape", off by default): once
