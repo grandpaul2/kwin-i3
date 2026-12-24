@@ -61,15 +61,15 @@ appended:
   widens and the columns move apart (a grid unit between them) until the headings read apart.
 - **A list the reader adds to** (Window Rules) is a framed list: the View colours, a border of
   `Kirigami.ColorUtils.linearInterpolation(background, text, Kirigami.Theme.frameContrast)`,
-  rounded by `Kirigami.Units.cornerRadius`, a `Kirigami.Separator` between items. Every item has
-  the same shape: no line that shows only when it is set, no toggle that opens more. The
-  exceptions say a state the reader must know: a rule the fields can't show is its text in place
-  of the fields, and a status label ("not saved: needs a pattern", "not used: can't be read")
-  shows on a rule that won't run, as a note under a text rule says why it is text. Groups (the
-  shipped items, the reader's) are a list each under a heading. Adding sits in the page's footer
-  (a `QQC2.ToolBar`, right-aligned), in view at any scroll; a new item scrolls into view with its
-  first field focused. An empty list says so in a `Kirigami.PlaceholderMessage` with the add
-  action in it.
+  rounded by `Kirigami.Units.cornerRadius`, a `Kirigami.Separator` between items. **One line an item**:
+  its icon and name, its one choice, a button for its rarely used fields (a second line, shown from the start where
+  one is set), its removal. A note joins it only for a state the reader must know: "Needs a title,
+  role or type", "not used: can't be read", "Doesn't match every … window" with its Fix, why a rule is
+  text. The reader's items come first, the shipped ones after, folded behind their heading and number.
+  The tab's other settings are a form below the list. Adding is one button in the page's
+  footer (a `QQC2.ToolBar`, right-aligned), in view at any scroll, opening a `Kirigami.SearchDialog`
+  whose footer holds the other ways to add; a new item scrolls into view with its choice focused.
+  An empty list says so in a `Kirigami.PlaceholderMessage` with the add action in it.
 - **A straight right edge.** A section's dropdowns share the width of its widest choice. Every
   spin box has one compact width. A colour is a bar as wide as its section's dropdowns, Default
   button included. Wide reads better than narrow.
@@ -123,8 +123,8 @@ appended:
 ## Controls
 
 - **The control that can't be wrong**: choose from a list rather than type an identifier (a
-  screen from the connected ones, an application from the installed ones, Pick a Window for a
-  rule). i3's patterns sit behind a button, for those who want them.
+  screen from the connected ones, an application from the open and installed ones, or by a click
+  on its window). i3's patterns sit behind a button, for those who want them.
 - **A control never takes a value that means something else**: the gap between windows steps by
   2, because an odd one would be drawn as the even one below.
 - **Numbers show their unit** ("4 px", "100 ms"). Choices show plain words and store the
@@ -175,6 +175,7 @@ plugins, so the Appearance tab's frame rows are all greyed.
 | a group's layout | default, stacking, tabbed | **Split, Tabbed, Stacked** | "default" names nothing |
 | the resize mode | mode "resize" | **resize mode** | |
 | a rule | for_window, assign | **rule; application, title, role, type** | Plasma's rule words |
+| a rule kwin-i3 ships | | **built-in rule**; the reader's, **added rule** | "default" also names a value |
 | a window's title bar | | **titlebar** | Plasma's spelling |
 | kwin-i3's plugins | | **kwin-i3's plugins**, never which one | installed together |
 | a workspace | workspace | **workspace** | i3's; help may say "a virtual desktop" once |

@@ -59,7 +59,7 @@ check "kwinrc: workspaceOutputs=2=Virtual-1, 4=DP-9" poll conf_is workspaceOutpu
 check "kwinrc: forWindow has workspace 3's floating rule" poll eval '[[ $(conf forWindow) == *\[workspace=\"^3\$\"\]\ floating\ enable* ]]'
 check "kwin-i3 re-read both" wait_log '^.{9}SETTINGS .*(forWindow.*workspaceOutputs|workspaceOutputs.*forWindow)' "$m"
 
-# 2. Window Rules (i3's rules): Pick a Window on a test client adds a floating
+# 2. Window Rules (i3's rules): a click on a test client's window adds a floating
 #    rule for its class; after Apply a new window of that class floats.
 client --title pickme --app-id net.local.pickme --color red
 check "pickme tiles beside the page" poll eval '[[ "$(tree 1)" == *pickme* ]]'
@@ -70,14 +70,18 @@ kjs 'workspace.windowList().forEach(function (w) { if (w.caption === "kwin-i3") 
 sleep 0.3
 open_tab "Window Rules"
 shot window-rules
-check "the rules are there to edit, one row each" eval 'named "Window Rules" "Rule 1: application" && named "Window Rules" "Add a rule"'
-check "  the shipped rules a group of their own" eval '$A11Y dump kcmshell6 | grep -q "Added rules"'
-# KWin starts its window selection when the D-Bus call arrives; a click before that only focuses
-# the window, and nothing says when it has started.
-click_named "Window Rules" "Pick a window: add a rule for its application"
+check "the shipped rules are a group of their own, folded" eval 'named "Window Rules" "Built-in rules (7)" && ! named "Window Rules" "Rule 1: what it does"'
+# Click a Window in Add Rule's dialog, by keyboard (a11y.py box can't place a dialog's button).
+# KWin starts its window selection when the D-Bus call arrives; a click before that
+# only focuses the window, and nothing says when it has started.
+click_named "Window Rules" "Add a rule"
+check "Add Rule offers the open windows" poll eval '$A11Y dump kcmshell6 | grep -q "net.local.pickme"'
+shot add-rule
+$A11Y focus kcmshell6 - "Click a Window…"
+press Space
 sleep 1
 click $((px + pw / 2)) $((py + ph / 2))
-check "the page says the rule was added" poll eval '$A11Y dump kcmshell6 | grep -q "net.local.pickme float"'
+check "the clicked window's rule is added, after workspace 3's" poll named "Window Rules" "Remove rule 9: net.local.pickme"
 check "and nothing is written before Apply" eval '[[ $(conf forWindow) != *pickme* ]]'
 m=$(mark)
 click_named - Apply
@@ -116,7 +120,7 @@ check "  workspace 2's screen untouched" conf_is workspaceOutputs "2=Virtual-1, 
 open_tab "Window Rules"
 click_named - Defaults
 click_named - Apply
-check "Window Rules: the picked rule gone" poll eval '[[ $(conf forWindow) != *pickme* ]]'
+check "Window Rules: the added rule gone" poll eval '[[ $(conf forWindow) != *pickme* ]]'
 check "  workspace 3's rule kept" eval '[[ $(conf forWindow) == *\[workspace=\"^3\$\"\]\ floating\ enable* ]]'
 # Workspaces: no screens set, no floating workspace; with the shipped rules, forWindow leaves kwinrc.
 open_tab "Workspaces"

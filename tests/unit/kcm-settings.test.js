@@ -78,3 +78,59 @@ test("window rules: a picked window's class becomes a floating rule, matched who
         "not twice"
     );
 });
+
+// The Window Rules tab reads kwinrc's rules into rows and writes them back: a rule read wrong
+// is lost at the next Apply.
+const APPS = [
+    { name: "Dolphin", id: "org.kde.dolphin", wm: "dolphin" },
+    { name: "Firefox", id: "firefox", wm: "" },
+    { name: "XTerm", id: "xterm", wm: "XTerm" },
+].map((a) => ({
+    ...a,
+    names: [a.id].concat(a.wm && a.wm !== a.id ? [a.wm] : []),
+}));
+
+test("window rules: read into rows and written back as they were", () => {
+    const rules = [
+        '[class="^firefox$"] floating enable',
+        '[class="^(org\\.kde\\.dolphin|dolphin)$"] floating disable',
+        '[class="^(firefox|chromium)$"] floating enable', // no one application's: text
+        '[class="^a\\|b$" title="x \\"y\\""] floating enable',
+        '[class="fire"] floating enable',
+        '[workspace="^3$"] floating enable',
+    ].join("\n");
+    const assign =
+        '[class="^(com\\.mojang\\.minecraft|Minecraft\\* .*)$"] → 5\n[class="^firefox$"] output DP-1';
+    const rows = K.parseRules(rules, assign, APPS);
+    assert.deepStrictEqual(
+        rows.map((r) => r.kind),
+        ["float", "tile", "raw", "float", "raw", "raw", "raw", "output"]
+    );
+    assert.deepStrictEqual(K.formatRules(rows), { forWindow: rules, assign });
+    // Without the applications a list is text, and still whole.
+    assert.deepStrictEqual(K.formatRules(K.parseRules(rules, assign)), {
+        forWindow: rules,
+        assign,
+    });
+});
+
+test("window rules: an application's names, to a pattern and back", () => {
+    for (const names of [["a.b"], ["org.kde.dolphin", "dolphin"], ["a|b", "c"]])
+        assert.deepStrictEqual(K.plainNames(K.wholeClass(names)), names);
+    for (const p of ["", "^$", "a", "^a|b$", "^(a|)$", "^(a$", "^(a|b.)$"])
+        assert.strictEqual(K.plainNames(p), null, p);
+});
+
+test("window rules: a rule stored with a launcher's name, lowercased, is told", () => {
+    const older = (p, open, apps) =>
+        (K.olderRule(p, apps || APPS, open || []) || {}).cls;
+    assert.strictEqual(older("^dolphin$"), "^(org\\.kde\\.dolphin|dolphin)$");
+    assert.strictEqual(older("^xterm$"), "^(xterm|XTerm)$");
+    assert.strictEqual(older("^dolphin$", ["dolphin"]), undefined);
+    assert.strictEqual(older("^org\\.kde\\.dolphin$"), undefined);
+    assert.strictEqual(older("^firefox$"), undefined);
+    // A second launcher that says "Firefox" doesn't make firefox's own rule wrong.
+    const esr = { id: "firefox-esr", wm: "Firefox", names: ["firefox-esr"] };
+    assert.strictEqual(older("^firefox$", [], APPS.concat(esr)), undefined);
+    assert.strictEqual(older("^(org\\.kde\\.dolphin|dolphin)$"), undefined);
+});

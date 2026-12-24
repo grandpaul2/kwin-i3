@@ -21,6 +21,7 @@
 #include <QFontDialog>
 #include <QLocale>
 
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -370,39 +371,76 @@ public:
         return item ? item->getDefault() : QVariant();
     }
 
-    // The installed applications, by name, each with the window class its windows have (the
-    // Window Rules tab's application chooser): a Wayland app id is its desktop file's name;
-    // an X11 window's class is the StartupWMClass, which KWin reads lowercased. One entry per
-    // class, sorted by name.
+    // The installed applications, by name (the Window Rules tab): { name, icon, id, wm, names }.
+    // names are the classes its windows may have: on Wayland the app id, by convention the desktop
+    // file's name (id); on X11 WM_CLASS, which the launcher's StartupWMClass (wm) gives, its case
+    // kept, as KWin keeps it. A launcher doesn't say which of the two its windows are.
     Q_INVOKABLE QVariantList applications() const
     {
-        QMap<QString, QPair<QString, QString>> byClass; // class -> (sort key, name)
+        QList<std::pair<QString, QVariantMap>> sorted;
         const auto apps = KApplicationTrader::query([](const KService::Ptr &p) {
             return !p->noDisplay() && !p->exec().isEmpty();
         });
         for (const KService::Ptr &p : apps) {
             const QString wm = p->property<QString>(QStringLiteral("StartupWMClass"));
             // The file name as it is (desktopEntryName may lowercase it: "Alacritty").
-            QString file = p->storageId();
-            if (file.endsWith(QLatin1String(".desktop")))
-                file.chop(8);
-            const QString cls = wm.isEmpty() ? file : wm.toLower();
-            if (!cls.isEmpty() && !byClass.contains(cls))
-                byClass.insert(cls, {p->name().toLower(), p->name()});
+            QString id = p->storageId();
+            if (id.endsWith(QLatin1String(".desktop")))
+                id.chop(8);
+            QStringList names{id};
+            if (!wm.isEmpty() && wm != id)
+                names << wm;
+            sorted.append({p->name().toLower(),
+                           {{QStringLiteral("name"), p->name()},
+                            {QStringLiteral("icon"), p->icon()},
+                            {QStringLiteral("id"), id},
+                            {QStringLiteral("wm"), wm},
+                            {QStringLiteral("names"), names}}});
         }
-        QList<QPair<QString, QVariantMap>> sorted;
-        for (auto it = byClass.cbegin(); it != byClass.cend(); ++it)
-            sorted.append({it.value().first, QVariantMap{{QStringLiteral("name"), it.value().second}, {QStringLiteral("id"), it.key()}}});
-        std::sort(sorted.begin(), sorted.end(), [](const auto &x, const auto &y) {
+        std::stable_sort(sorted.begin(), sorted.end(), [](const auto &x, const auto &y) {
             return x.first < y.first;
         });
         QVariantList out;
-        for (const auto &e : sorted)
+        for (const auto &e : std::as_const(sorted))
             out << e.second;
         return out;
     }
 
-    // Pick a Window (the Window Rules tab): KWin's interactive selection, as Window Rules'
+    // The open windows, as windowsListed([{ cls, desktopFile, caption }]) once every one has
+    // answered: KRunner's own query (windowsrunnerinterface.cpp Match: an empty term matches every
+    // normal window, and every desktop too), then getWindowInfo for each. With no answer, no signal.
+    Q_INVOKABLE void listWindows()
+    {
+        const int request = ++m_windowsRequest;
+        auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"),
+                                                  QStringLiteral("/WindowsRunner"),
+                                                  QStringLiteral("org.kde.krunner1"),
+                                                  QStringLiteral("Match"));
+        msg << QString();
+        auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, request](QDBusPendingCallWatcher *w) {
+            w->deleteLater();
+            const QDBusMessage reply = w->reply();
+            if (request != m_windowsRequest || reply.type() != QDBusMessage::ReplyMessage || !reply.signature().startsWith(QLatin1String("a(s")))
+                return;
+            QStringList ids; // "0_{uuid}": the action (0, activate) and the window
+            const auto arg = reply.arguments().value(0).value<QDBusArgument>();
+            arg.beginArray();
+            while (!arg.atEnd()) {
+                QString id;
+                arg.beginStructure();
+                arg >> id;
+                arg.endStructure();
+                id = id.section(QLatin1Char('_'), 1);
+                if (id.startsWith(QLatin1Char('{')) && !ids.contains(id))
+                    ids << id;
+            }
+            arg.endArray();
+            windowInfos(request, ids);
+        });
+    }
+
+    // Click a Window (the Window Rules tab): KWin's interactive selection, as Window Rules'
     // Detect Window Properties uses it (dbusinterface.cpp queryWindowInfo). The user clicks a
     // window; its class, name, role and title come back, or nothing (Escape, or a window KWin
     // doesn't manage).
@@ -470,8 +508,41 @@ Q_SIGNALS:
     void currentTabChanged();
     void windowPicked(const QVariantMap &info);
     void windowPickFailed(const QString &error);
+    void windowsListed(const QVariantList &windows);
 
 private:
+    // listWindows' second half: every window's class, asked at once. An empty answer is a window
+    // closed meanwhile, or no window; a newer request drops this one.
+    void windowInfos(int request, const QStringList &ids)
+    {
+        auto found = std::make_shared<QVariantList>();
+        auto left = std::make_shared<int>(ids.size());
+        if (ids.isEmpty())
+            Q_EMIT windowsListed({});
+        for (const QString &id : ids) {
+            auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"),
+                                                      QStringLiteral("/KWin"),
+                                                      QStringLiteral("org.kde.KWin"),
+                                                      QStringLiteral("getWindowInfo"));
+            msg << id;
+            auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
+            connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, request, found, left](QDBusPendingCallWatcher *w) {
+                w->deleteLater();
+                if (request != m_windowsRequest)
+                    return;
+                const QDBusPendingReply<QVariantMap> reply = *w;
+                const QVariantMap info = reply.isError() ? QVariantMap() : reply.value();
+                const QString cls = info.value(QStringLiteral("resourceClass")).toString();
+                if (!cls.isEmpty())
+                    found->append(QVariantMap{{QStringLiteral("cls"), cls},
+                                              {QStringLiteral("desktopFile"), info.value(QStringLiteral("desktopFile"))},
+                                              {QStringLiteral("caption"), info.value(QStringLiteral("caption"))}});
+                if (--*left == 0)
+                    Q_EMIT windowsListed(*found);
+            });
+        }
+    }
+
     bool isSaveNeeded() const override
     {
         return m_settings->isSaveNeeded() || m_keys->isSaveNeeded() || m_setup->isSaveNeeded() || m_names->isSaveNeeded();
@@ -547,6 +618,7 @@ private:
     bool m_helperLoaded = false;
     bool m_frameAvailable = false;
     bool m_canSuspend = false;
+    int m_windowsRequest = 0; // the last listWindows: an older one's answers are dropped
 };
 
 K_PLUGIN_CLASS_WITH_JSON(KWinI3Kcm, "kcm_kwin_i3.json")

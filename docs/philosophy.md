@@ -53,7 +53,7 @@ it suits beyond that, below, describe it; they don't rank a decision against the
 What follows: i3's behaviour and words win a tie the maintainer hasn't settled, and nothing a Plasma user
 meets first should need i3 knowledge to undo (a floating window looks like any Plasma window;
 the settings page says what each word means, and shows i3's syntax only for a rule its rows can't
-hold, or one written as text by choice, Add Rule as Text).
+hold, or one written as text by choice, Write as i3 Text).
 
 ## How a decision is made
 

@@ -10,7 +10,9 @@ Run inside tools/testkwin.sh after a11y_start
   a11y.py box APP PAGE NAME         scroll NAME into view; print its centre "x y", window coords
                                     (PAGE "-": anywhere in the app, as the shell's Apply)
   a11y.py focused APP               the name of the control with the keyboard focus
-  a11y.py focus APP PAGE NAME       give NAME the keyboard focus (no click: a click opens a combo box)
+  a11y.py focus APP PAGE NAME       give NAME the keyboard focus (no click: a click opens a combo box;
+                                    PAGE "-": anywhere, as a dialog's button, whose box is counted
+                                    from the dialog's corner, not the window's)
   a11y.py names APP PAGE            every control's name, one per line, in tree order
   a11y.py enabled APP PAGE          the same, enabled and focusable ones only (what Tab should reach)
 
@@ -340,7 +342,7 @@ def main():
     elif cmd == "focused":
         focused(app)
     elif cmd == "focus":
-        a = find(page(app, sys.argv[3]), sys.argv[4])
+        a = find(app if sys.argv[3] == "-" else page(app, sys.argv[3]), sys.argv[4])
         sys.exit(0 if a.grab_focus() else f"a11y: {sys.argv[4]!r} won't take the focus")
     elif cmd == "names":
         for c in page_controls(page(app, sys.argv[3])):

@@ -130,7 +130,9 @@ function takeKeyword(src) {
 // A rule the page can't show as a row stays as its text, in the setting it came from (`assign`:
 // an unreadable assign rule would otherwise move into forWindow at the next save and run there),
 // unless i3's keyword names the other.
-function parseRule(src, assign) {
+// apps: the installed applications (kcm.applications()): a list of names is a row when they are
+// all one application's.
+function parseRule(src, assign, apps) {
     const k = takeKeyword(src);
     if (k.assign !== undefined) {
         src = k.text;
@@ -152,8 +154,12 @@ function parseRule(src, assign) {
     // Nothing a row can show (`[class=""]`, every window): kept as its text, else the next save
     // dropped it as an empty row.
     if (!row.cls && !row.title && !row.role && !row.type) return raw;
-    // An application given as a pattern, not a whole name: the box shows names only, so as text.
-    if (row.cls && plainName(row.cls) === null) return raw;
+    // A pattern, or names that aren't one application's: a row names one application, so as text.
+    if (row.cls) {
+        const names = plainNames(row.cls);
+        if (!names || (names.length > 1 && !appOfNames(names, apps)))
+            return raw;
+    }
     if (!assign) {
         const f = /^floating\s+(enable|disable)$/.exec(rest);
         if (!f) return raw;
@@ -177,10 +183,10 @@ function parseRule(src, assign) {
     return raw;
 }
 // Every rule of both settings as rows, the for_window ones first (as the script runs them).
-function parseRules(forWindow, assign) {
+function parseRules(forWindow, assign, apps) {
     return splitRules(forWindow)
-        .map((r) => parseRule(r, false))
-        .concat(splitRules(assign).map((r) => parseRule(r, true)));
+        .map((r) => parseRule(r, false, apps))
+        .concat(splitRules(assign).map((r) => parseRule(r, true, apps)));
 }
 function formatRule(row) {
     if (row.kind === "raw")
@@ -316,11 +322,11 @@ function runnablePiece(p) {
 }
 // Whether a text row's text, as it stands, is one rule the fields can show (typed back into their
 // shape: it shows as fields at the next reading).
-function fitsFields(row) {
+function fitsFields(row, apps) {
     const pieces = rawPieces(row);
     return (
         pieces.length === 1 &&
-        parseRule(pieces[0].text, pieces[0].assign).kind !== "raw"
+        parseRule(pieces[0].text, pieces[0].assign, apps).kind !== "raw"
     );
 }
 function runnable(row) {
@@ -330,22 +336,59 @@ function runnable(row) {
 function escapeRe(s) {
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-function wholeClass(cls) {
-    return "^" + escapeRe(cls) + "$";
+// The class pattern that matches one of the names, whole.
+function wholeClass(names) {
+    const l = [].concat(names).map(escapeRe);
+    return l.length === 1 ? "^" + l[0] + "$" : "^(" + l.join("|") + ")$";
 }
-// A whole-name pattern (^…$, its specials escaped) as the plain name the page shows; else null.
-function plainName(pattern) {
-    const m = /^\^((?:[^.*+?^${}()|[\]\\]|\\[.*+?^${}()|[\]\\])*)\$$/.exec(
-        String(pattern || "")
+// The names a pattern of that shape matches (^a$, ^(a|b)$, their specials escaped); else null.
+function plainNames(pattern) {
+    const m =
+        /^\^(\()?((?:[^.*+?^${}()[\]\\]|\\[.*+?^${}()|[\]\\])+)(\))?\$$/.exec(
+            String(pattern || "")
+        );
+    if (!m || !m[1] !== !m[3]) return null;
+    const names = [""];
+    m[2].match(/\\?./g).forEach((c) => {
+        if (c === "|") names.push("");
+        else names[names.length - 1] += c.slice(-1);
+    });
+    // "^a|b$" is no list: its anchors hold one name each.
+    if (names.indexOf("") >= 0 || (names.length > 1 && !m[1])) return null;
+    return names;
+}
+// The installed application all these names are of (its StartupWMClass lowercased too, which the
+// page once stored): the one with just these, else the first.
+function appOfNames(names, apps) {
+    if (!names) return null;
+    const of = (apps || []).filter((a) =>
+        names.every(
+            (n) => a.names.indexOf(n) >= 0 || (a.wm && a.wm.toLowerCase() === n)
+        )
     );
-    return m ? m[1].replace(/\\(.)/g, "$1") : null;
+    return of.find((a) => a.names.length === names.length) || of[0] || null;
 }
-// What the application field stores for what was typed: always a name, matched whole (the
-// style guide: the page takes a name; i3's patterns are written as text, Add Rule as Text).
-// Empty stays empty: a rule matching by title, role or type alone.
-function classFromField(text) {
-    const t = String(text || "").trim();
-    return t === "" ? "" : wholeClass(t);
+// A rule made when the page stored one name, the launcher's StartupWMClass lowercased, which many
+// of its application's windows don't have: { app, cls }, cls matching every name and the stored
+// one; else null. open: the open windows' classes: a name one of them has is no mistake, nor is
+// one that another application has.
+function olderRule(cls, apps, open) {
+    const names = plainNames(cls);
+    if (!names || names.length > 1 || open.indexOf(names[0]) >= 0) return null;
+    const app = (apps || []).find(
+        (a) =>
+            a.wm &&
+            a.wm.toLowerCase() === names[0] &&
+            wholeClass(a.names) !== cls
+    );
+    if (!app || apps.some((a) => a !== app && a.names.indexOf(names[0]) >= 0))
+        return null;
+    return {
+        app,
+        cls: wholeClass(
+            app.names.concat(names.filter((n) => app.names.indexOf(n) < 0))
+        ),
+    };
 }
 
 // A workspace whose new windows float (the Workspaces tab): the rule
@@ -454,6 +497,9 @@ if (typeof module !== "undefined")
         formatRule,
         formatRules,
         wholeClass,
+        plainNames,
+        appOfNames,
+        olderRule,
         workspaceRule,
         floatingWorkspaceList,
         setWorkspaceFloating,

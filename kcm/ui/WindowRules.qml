@@ -1,18 +1,17 @@
-// The Window Rules tab (rows with
-// fields): one rule of i3's for_window and
-// assign per line, in the order the script runs them: its application (a whole name shown plain)
-// and what it does (floats, tiles, opens on a workspace, opens on a monitor), its title, role and
-// type always on a second line. The defaults are a group of their own when they
-// run first; a rule the row can't show (other criteria) is edited as text. Pick a Window
-// (KWin's queryWindowInfo) fills a new row's application in. Each rule is a box of its own in a
-// framed list (the defaults one, the reader's another); adding sits in the footer. Above them,
-// new windows over a fullscreen one (popupDuringFullscreen), the floating sizes and Plasma's
-// window animations; the rules, the longest part, last.
-// settings.js reads and writes the two strings (parseRules, formatRules).
+// The Window Rules tab: i3's for_window and assign, one rule a line, in the order kwinrc has them:
+// an application and what the rule does (floats, tiles, opens on a workspace, opens on a screen),
+// its title, role and type behind a button. The rules added, then the ones kwin-i3 ships, folded;
+// a group is how a rule is shown, never where it stands. Below them, new windows over a fullscreen
+// one (popupDuringFullscreen), the floating sizes and Plasma's window animations. Add Rule…
+// chooses an application: an open window's (kcm.listWindows, or KWin's queryWindowInfo by a
+// click) or an installed one's; or starts a rule as i3's text, which is also how a rule a row can't
+// hold is shown. settings.js reads and writes the two strings (parseRules, formatRules).
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.kirigami.delegates as KD
 import org.kde.kcmutils as KCM
 import "settings.js" as Logic
 
@@ -23,7 +22,7 @@ KCM.SimpleKCM {
     readonly property var settings: kcm.settings
     // Normalised as the page writes rules (formatRule), so the "default" mark doesn't depend on
     // the order of the criteria in the shipped text.
-    // Earlier shipped defaults (before the application box took names only), still marked
+    // Earlier shipped defaults (before an application was given by names only), still marked
     // default in a kwinrc saved with them (they show as text).
     readonly property var oldDefaults: ['[class="^(org\\.kde\\.)?kruler$"] floating enable', '[class="^(org\\.kde\\.)?plasmashell$" window_type="normal"] floating enable']
     readonly property var defaults: Logic.splitRules(kcm.defaultValue("forWindow")).map(t => Logic.formatRule(Logic.parseRule(t, false))).concat(oldDefaults)
@@ -36,7 +35,11 @@ KCM.SimpleKCM {
     function read() {
         if (editing)
             return;
-        rows = Logic.parseRules(settings.forWindow, settings.assign);
+        // A rule's group and whether its second line shows are set here, so neither jumps mid-edit.
+        rows = Logic.parseRules(settings.forWindow, settings.assign, apps).map(r => Object.assign(r, {
+                builtin: defaults.indexOf(Logic.formatRule(r)) >= 0,
+                open: !!(r.title || r.role || r.type)
+            }));
     }
     function write() {
         editing = true;
@@ -47,11 +50,14 @@ KCM.SimpleKCM {
             settings.assign = out.assign;
         editing = false;
     }
-    function set(i, key, value) {
+    function change(i, key, value) {
         const copy = rows.slice();
         copy[i] = Object.assign({}, copy[i]);
         copy[i][key] = value;
         rows = copy;
+    }
+    function set(i, key, value) {
+        change(i, key, value);
         write();
     }
     function remove(i) {
@@ -65,10 +71,37 @@ KCM.SimpleKCM {
                 cls: "",
                 title: "",
                 role: "",
-                type: ""
+                type: "",
+                builtin: false,
+                open: false
             }, row)]);
         write();
     }
+    // A rule for an application, by its names, floating until changed; the float or tile rule it
+    // has already is shown instead (not one narrowed by a title, role or type).
+    function addFor(names, name) {
+        const cls = Logic.wholeClass(names);
+        const has = rows.findIndex(r => (r.kind === "float" || r.kind === "tile") && !r.title && !r.role && !r.type && (Logic.plainNames(r.cls) || []).some(n => names.indexOf(n) >= 0));
+        if (has >= 0) {
+            report(Kirigami.MessageType.Information, i18nc("@info", "%1 already has a rule.", name));
+            // In the folded list: once unfolding has laid it out, as a new row (revealNew).
+            const folded = rows[has].builtin && !builtinOpen;
+            focusRow(has, folded);
+            if (folded)
+                builtinOpen = true;
+            return;
+        }
+        add({
+            cls: cls
+        });
+    }
+    // The same, by an open window's class.
+    function addClass(cls) {
+        const app = Logic.appOfNames([cls], apps);
+        addFor(app ? app.names : [cls], app ? app.name : cls);
+    }
+    signal focusRow(int row, bool later)
+    property bool builtinOpen: false
     Component.onCompleted: read()
     Connections {
         target: page.settings
@@ -88,24 +121,24 @@ KCM.SimpleKCM {
     Connections {
         target: kcm
         function onWindowPicked(info) {
-            const value = info.resourceClass || info.resourceName || "";
-            if (page.picking && value && page.rows.some(r => r.cls === Logic.wholeClass(value))) {
-                // A second pick of the same application: no second row.
-                page.report(Kirigami.MessageType.Information, i18nc("@info", "%1 already has a rule.", value));
-            } else if (page.picking && value) {
-                page.add({
-                    cls: Logic.wholeClass(value)
-                });
-                page.report(Kirigami.MessageType.Positive, i18nc("@info", "Added a rule: %1 floats.", value));
-            } else if (page.picking) {
+            if (page.picking && info.resourceClass)
+                page.addClass(info.resourceClass);
+            else if (page.picking)
                 page.report(Kirigami.MessageType.Warning, i18nc("@info", "That window has no application name."));
-            }
             page.picking = false;
         }
         function onWindowPickFailed(error) {
             if (page.picking)
                 page.report(Kirigami.MessageType.Information, error === "org.kde.KWin.Error.InvalidWindow" ? i18nc("@info", "No rule can reach that window.") : i18nc("@info", "No window picked."));
             page.picking = false;
+        }
+        function onWindowsListed(windows) {
+            page.windows = windows;
+            page.listed = true;
+        }
+        function onCurrentTabChanged() {
+            if (kcm.currentTab === 3)
+                kcm.listWindows();
         }
     }
 
@@ -127,7 +160,7 @@ KCM.SimpleKCM {
         }
     }
     // The rules' help, by the first of their headings: it is the rules' alone, not the settings'.
-    readonly property string rulesHelp: i18nc("@info:tooltip", "Rules decide which windows float or tile, and where they open. A rule matches a window's application by name (i3's class), the name matched whole, its title and role by regular expressions, and its type, and runs when the window opens or changes its title. Dialogs, transient and modal windows, utility windows, toolbars, splash screens, fixed-size windows and windows on all desktops float anyway; a rule can tile them. For float or tile the last matching rule decides; for workspace or screen, the first. A rule with other criteria, or an application given as a pattern, shows as text; Add Rule as Text writes one in i3's words. i3: for_window, assign")
+    readonly property string rulesHelp: i18nc("@info:tooltip", "Rules decide which windows float or tile, and where they open. A rule matches a window's application by name (i3's class), its title and role by regular expressions, and its type, and runs when the window opens or changes its title. If a rule for an installed application does nothing, its windows go by another name: choose it from the open windows instead. Dialogs, transient and modal windows, utility windows, toolbars, splash screens, fixed-size windows and windows on all desktops float anyway; a rule can tile them. In the order kwinrc has them, the last matching rule decides for float or tile, the first for workspace or screen. Removing a rule leaves the windows already open as they are. A rule a row can't hold (other criteria, a pattern for an application) shows as text; Write as i3 Text, under Add Rule, starts one. i3: for_window, assign")
 
     // A pattern field: empty means "any".
     component PatternField: QQC2.TextField {
@@ -135,7 +168,7 @@ KCM.SimpleKCM {
         property string key
         property string what
         Layout.preferredWidth: Kirigami.Units.gridUnit * 9
-        text: page.rows[row][key]
+        text: page.rows[row] ? page.rows[row][key] || "" : ""
         placeholderText: i18nc("@info:placeholder a pattern field left empty", "any")
         onEditingFinished: if (page.rows[row] && page.rows[row][key] !== text)
             page.set(row, key, text)
@@ -257,36 +290,29 @@ KCM.SimpleKCM {
         }
     }
 
-    // The defaults, when they run first (as kwin-i3 ships them): their own group above yours, as
-    // they run; else no groups, each default only marked.
-    // The installed applications, [{ name, id }] by name (kcm.applications); id is the class.
+    // The installed applications (kcm.applications), the open windows (kcm.listWindows; listed:
+    // they have come), and the rules of each group, by their place among all.
+    property var windows: []
+    property bool listed: false
     readonly property var apps: kcm.applications()
-    function appOf(id) {
-        return apps.find(a => a.id === id) || null;
-    }
+    readonly property var openClasses: windows.map(w => w.cls)
+    readonly property var addedRows: rows.map((r, i) => i).filter(i => !rows[i].builtin)
+    readonly property var builtinRows: rows.map((r, i) => i).filter(i => rows[i].builtin)
 
-    readonly property int defaultCount: {
-        let n = 0;
-        while (n < rows.length && defaults.indexOf(Logic.formatRule(rows[n])) >= 0)
-            n++;
-        for (let i = n; i < rows.length; i++)
-            if (defaults.indexOf(Logic.formatRule(rows[i])) >= 0)
-                return 0;
-        return n;
-    }
-
-    // One rule, the same box for every one: its application and what it does on the first line,
-    // with its marks and the remove button; its title, role and type always on the second. A rule
-    // the fields can't show (other criteria) is its text on the first line, and the second says so.
-    property int focusIndex: -1         // a rule just added: its application box takes the focus
+    // One rule: its application, what it does, its second line's button and its removal on one line;
+    // its title, role and type on a second, shown by the button. A rule a row can't hold is its text.
+    property int focusIndex: -1         // a rule just added: it takes the focus
     component RuleItem: ColumnLayout {
         id: ruleRow
         property int index
         readonly property var rule: page.rows[index] || ({})
         readonly property bool isRaw: rule.kind === "raw"
-        readonly property bool isDefault: page.defaults.indexOf(Logic.formatRule(rule)) >= 0
-        readonly property var plain: Logic.plainName(rule.cls)
-        readonly property var app: plain !== null ? page.appOf(plain) : null
+        readonly property bool isEmpty: !isRaw && Logic.formatRule(rule) === ""
+        readonly property var names: Logic.plainNames(rule.cls)
+        // An application whose windows this rule may miss: only once the open windows are known.
+        readonly property var older: !isRaw && !rule.builtin && page.listed ? Logic.olderRule(rule.cls, page.apps, page.openClasses) : null
+        readonly property var app: older ? older.app : Logic.appOfNames(names, page.apps)
+        readonly property string shownName: app ? app.name : names ? names.join(", ") : i18nc("@label a rule matching by title, role or type alone", "Any application")
         spacing: Kirigami.Units.smallSpacing
         // Revealed once the page has laid it out (revealNew): at its creation the row has no
         // height yet and the page's content height is the old one.
@@ -294,17 +320,29 @@ KCM.SimpleKCM {
             page.focusIndex = -1;
             page.revealing = ruleRow;
         }
+        Connections {
+            target: page
+            function onFocusRow(row, later) {
+                if (row !== ruleRow.index)
+                    return;
+                page.revealing = ruleRow;
+                if (!later)
+                    page.revealNew();
+            }
+        }
         function takeFocus() {
             if (isRaw)
                 rawField.forceActiveFocus();
+            else if (isEmpty)
+                titleField.forceActiveFocus();
             else
-                appBox.contentItem.forceActiveFocus();      // the text field: the box alone takes no typing
+                actionBox.forceActiveFocus();
         }
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
 
-            // A rule the fields can't show: its text.
+            // A rule a row can't hold: its text.
             QQC2.TextField {
                 id: rawField
                 visible: ruleRow.isRaw
@@ -326,72 +364,33 @@ KCM.SimpleKCM {
                 text: i18nc("@info:status a rule written as text that can't be read", "not used: can't be read")
                 color: Kirigami.Theme.neutralTextColor
             }
-            // The application: chosen by name from the installed ones, or typed, always a name
-            // matched whole. It shows as the application's name if installed, else plain.
-            QQC2.ComboBox {
-                id: appBox
+            Kirigami.Icon {
                 visible: !ruleRow.isRaw
-                editable: true
-                Layout.fillWidth: true
-                Layout.minimumWidth: Kirigami.Units.gridUnit * 7
-                // The list only while the box is in use: the desktop style measures every entry's
-                // text on each count change to size the popup (org/kde/desktop/ComboBox.qml
-                // onCountChanged), which for every rule's box at once held up the page's opening.
-                // sync() puts the rule's own text back after each model change. Leaving the box
-                // commits the typed text before the model empties and sync() runs, an order Qt
-                // doesn't document: a typed pattern clicked away from must survive.
-                model: activeFocus || popup.visible ? page.apps : []
-                onModelChanged: sync()
-                textRole: "name"
-                valueRole: "id"
-                readonly property string shown: ruleRow.app ? ruleRow.app.name : (ruleRow.plain || "")
-                function sync() {
-                    currentIndex = ruleRow.app ? page.apps.indexOf(ruleRow.app) : -1;
-                    editText = shown;
-                }
-                onShownChanged: sync()
-                Component.onCompleted: sync()
-                // An empty box: what it's for, or that the rule matches by title, role or
-                // type alone (an editable ComboBox has no placeholder of its own).
-                QQC2.Label {
-                    x: appBox.leftPadding
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: appBox.editText === "" && !appBox.activeFocus
-                    text: ruleRow.rule.title || ruleRow.rule.role || ruleRow.rule.type ? i18nc("@info:placeholder an application field left empty", "any application") : i18nc("@info:placeholder", "Choose an application")
-                    color: Kirigami.Theme.disabledTextColor
-                    Accessible.ignored: true
-                }
-                // A name from the list stores that application's class whole; anything
-                // else as Logic.classFromField reads it.
-                function commit(text) {
-                    const t = String(text).trim();
-                    const hit = page.apps.find(a => a.name === t);
-                    const cls = hit ? Logic.wholeClass(hit.id) : Logic.classFromField(t);
-                    if (cls !== (ruleRow.rule.cls || ""))
-                        page.set(ruleRow.index, "cls", cls);
-                    else
-                        sync();
-                }
-                onActivated: i => commit(page.apps[i].name)
-                onAccepted: commit(editText)
-                onActiveFocusChanged: if (!activeFocus && !ruleRow.isRaw)
-                    commit(editText)
-                Accessible.name: i18nc("@label:textbox", "Rule %1: application", ruleRow.index + 1)
-                // The class the rule matches, when the box shows a name.
-                Accessible.description: ruleRow.app ? ruleRow.app.id : ""
-                QQC2.ToolTip.text: ruleRow.app ? ruleRow.app.id : ""
-                QQC2.ToolTip.visible: hovered && !!ruleRow.app
-                KCM.SettingStateBinding {
-                    configObject: page.settings
-                    settingName: "forWindow"
-                }
+                source: ruleRow.app ? ruleRow.app.icon : ruleRow.names ? "application-x-executable" : "preferences-system-windows"
+                implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                implicitHeight: Kirigami.Units.iconSizes.smallMedium
             }
             QQC2.Label {
                 visible: !ruleRow.isRaw
-                text: "→"
-                Accessible.ignored: true
+                Layout.fillWidth: true
+                text: ruleRow.shownName
+                elide: Text.ElideRight
+                // The classes the rule matches.
+                HoverHandler {
+                    id: nameHover
+                }
+                QQC2.ToolTip.text: (ruleRow.names || []).join(", ")
+                QQC2.ToolTip.visible: nameHover.hovered && ruleRow.names !== null
+            }
+            // Nothing to match is not written (it would match every window): said, not lost
+            // silently at the next opening.
+            QQC2.Label {
+                visible: ruleRow.isEmpty
+                text: i18nc("@info:status a rule for any application, with nothing else set", "Needs a title, role or type")
+                color: Kirigami.Theme.neutralTextColor
             }
             QQC2.ComboBox {
+                id: actionBox
                 visible: !ruleRow.isRaw
                 textRole: "text"
                 valueRole: "value"
@@ -414,13 +413,18 @@ KCM.SimpleKCM {
                         value: "output"
                     },
                 ]
-                readonly property string stored: ruleRow.rule.kind
+                readonly property string stored: ruleRow.rule.kind || "float"
                 function sync() {
                     currentIndex = Math.max(0, indexOfValue(stored));
                 }
                 onStoredChanged: sync()
                 Component.onCompleted: sync()
-                onActivated: page.set(ruleRow.index, "kind", currentValue)
+                // A rule turned to a screen starts with the first one, set here with its kind.
+                onActivated: {
+                    if (currentValue === "output" && !ruleRow.rule.output)
+                        page.change(ruleRow.index, "output", Qt.application.screens[0]?.name ?? ""); // qmllint disable missing-property
+                    page.set(ruleRow.index, "kind", currentValue);
+                }
                 Accessible.name: i18nc("@label:listbox", "Rule %1: what it does", ruleRow.index + 1)
                 KCM.SettingStateBinding {
                     configObject: page.settings
@@ -459,11 +463,9 @@ KCM.SimpleKCM {
                 ] : [])
                 // qmllint enable missing-property
                 readonly property string stored: ruleRow.rule.output || ""
-                // A row just switched to "opens on monitor" takes the first monitor; reading never writes.
+                // Never writes: a removal hands this row another rule, whose parts arrive one by one.
                 function sync() {
                     currentIndex = Math.max(0, indexOfValue(stored));
-                    if (ruleRow.rule.kind === "output" && stored === "" && count)
-                        page.set(ruleRow.index, "output", currentValue);
                 }
                 onStoredChanged: sync()
                 onModelChanged: sync()
@@ -475,34 +477,41 @@ KCM.SimpleKCM {
                     settingName: "assign"
                 }
             }
-            Item {
+            QQC2.ToolButton {
                 visible: !ruleRow.isRaw
-                Layout.fillWidth: true
-            }
-            // A row with no pattern is not written (it would match every window): said, not
-            // lost silently at the next reopening.
-            QQC2.Label {
-                visible: !ruleRow.isRaw && Logic.formatRule(ruleRow.rule) === ""
-                text: i18nc("@info:status a rule with no pattern", "not saved: needs a pattern")
-                color: Kirigami.Theme.neutralTextColor
-            }
-            // Marked only when the defaults aren't a group of their own.
-            QQC2.Label {
-                visible: ruleRow.isDefault && page.defaultCount === 0
-                text: i18nc("@label a rule kwin-i3 ships", "default")
-                color: Kirigami.Theme.disabledTextColor
-                Accessible.ignored: true
+                icon.name: "view-more-symbolic"
+                checkable: true
+                checked: !!ruleRow.rule.open
+                onToggled: page.change(ruleRow.index, "open", checked)
+                Accessible.name: i18nc("@action:button", "Rule %1: %2's title, role and type", ruleRow.index + 1, ruleRow.shownName)
+                QQC2.ToolTip.text: i18nc("@info:tooltip", "Match by title, role or type")
+                QQC2.ToolTip.visible: hovered
             }
             QQC2.ToolButton {
                 icon.name: "edit-delete-remove"
                 onClicked: page.remove(ruleRow.index)
-                Accessible.name: i18nc("@action:button", "Remove rule %1", ruleRow.index + 1)
+                Accessible.name: ruleRow.isRaw ? i18nc("@action:button", "Remove rule %1", ruleRow.index + 1) : i18nc("@action:button", "Remove rule %1: %2", ruleRow.index + 1, ruleRow.shownName)
                 QQC2.ToolTip.text: i18nc("@info:tooltip", "Remove this rule")
                 QQC2.ToolTip.visible: hovered
             }
         }
+        // A rule from when the page took a launcher's name for its windows': its names completed.
         RowLayout {
-            visible: !ruleRow.isRaw
+            visible: ruleRow.older !== null
+            Layout.leftMargin: Kirigami.Units.gridUnit
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.Label {
+                text: i18nc("@info %1 is an application", "Doesn't match every %1 window", ruleRow.shownName)
+                color: Kirigami.Theme.neutralTextColor
+            }
+            QQC2.Button {
+                text: i18nc("@action:button make a rule match all of an application's windows", "Fix")
+                onClicked: page.set(ruleRow.index, "cls", ruleRow.older.cls)
+                Accessible.name: i18nc("@action:button", "Fix rule %1: match every %2 window", ruleRow.index + 1, ruleRow.shownName)
+            }
+        }
+        RowLayout {
+            visible: !ruleRow.isRaw && !!ruleRow.rule.open
             Layout.leftMargin: Kirigami.Units.gridUnit
             spacing: Kirigami.Units.smallSpacing
             QQC2.Label {
@@ -512,6 +521,7 @@ KCM.SimpleKCM {
                 Accessible.ignored: true
             }
             PatternField {
+                id: titleField
                 row: ruleRow.index
                 key: "title"
                 what: i18nc("@item a rule's criterion", "title")
@@ -579,12 +589,12 @@ KCM.SimpleKCM {
             }
         }
         QQC2.Label {
-            visible: ruleRow.isRaw && ruleRow.rule.src !== undefined && Logic.formatRule(ruleRow.rule) !== "" && !Logic.fitsFields(ruleRow.rule)
+            visible: ruleRow.isRaw && ruleRow.rule.src !== undefined && Logic.formatRule(ruleRow.rule) !== "" && !Logic.fitsFields(ruleRow.rule, page.apps)
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
-            text: i18nc("@info a rule shown as its text", "Shown as text: its criteria don't fit the fields above.")
+            text: i18nc("@info a rule shown as its text", "Shown as text: a row can't hold its criteria.")
         }
     }
 
@@ -614,14 +624,11 @@ KCM.SimpleKCM {
             f.contentY = Math.max(0, Math.min(y - Kirigami.Units.gridUnit, f.contentHeight - f.height));
     }
 
-    // A group of rules (rows from..to) in a framed list, a line between each, as Plasma's own
+    // A group of rules (indices, their places among all) in a framed list, a line between each, as Plasma's own
     // rule list; empty, it says so and offers Add Rule.
     component RuleList: Rectangle {
         id: group
-        property int from
-        property int to
-        property string emptyText
-        property string emptyExplanation
+        property var indices: []
         Layout.fillWidth: true
         implicitHeight: list.implicitHeight + Kirigami.Units.largeSpacing * 2
         Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -636,7 +643,7 @@ KCM.SimpleKCM {
             width: parent.width - Kirigami.Units.largeSpacing * 2
             spacing: Kirigami.Units.largeSpacing
             Repeater {
-                model: Math.max(0, group.to - group.from)
+                model: group.indices.length
                 delegate: ColumnLayout {
                     id: cell
                     required property int index
@@ -647,21 +654,21 @@ KCM.SimpleKCM {
                         Layout.fillWidth: true
                     }
                     RuleItem {
-                        index: group.from + cell.index
+                        index: group.indices[cell.index] ?? -1
                         Layout.fillWidth: true
                     }
                 }
             }
             Kirigami.PlaceholderMessage {
-                visible: group.to <= group.from
+                visible: group.indices.length === 0
                 Layout.fillWidth: true
                 Layout.margins: Kirigami.Units.largeSpacing
-                text: group.emptyText
-                explanation: group.emptyExplanation
+                text: i18nc("@info:placeholder", "No added rules")
+                explanation: i18nc("@info:placeholder", "Dialogs and the other windows that float by themselves float; the rest tile.")
                 helpfulAction: Kirigami.Action {
-                    text: i18nc("@action:button", "Add Rule")
+                    text: i18nc("@action:button", "Add Rule…")
                     icon.name: "list-add"
-                    onTriggered: page.add({})
+                    onTriggered: chooser.open()
                 }
             }
         }
@@ -677,38 +684,181 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
             }
             QQC2.Button {
-                text: i18nc("@action:button", "Add Rule")
+                text: i18nc("@action:button", "Add Rule…")
                 icon.name: "list-add"
-                onClicked: page.add({})
-                Accessible.name: i18nc("@action:button", "Add a rule")
-            }
-            QQC2.Button {
-                text: i18nc("@action:button", "Add Rule as Text")
-                icon.name: "document-edit"
-                onClicked: page.add({
-                    kind: "raw",
-                    text: ""
-                })
-                Accessible.name: i18nc("@action:button", "Add a rule written as text, in i3's words")
-            }
-            QQC2.Button {
-                text: i18nc("@action:button", "Pick a Window…")
-                icon.name: "edit-select"
-                Accessible.name: i18nc("@action:button", "Pick a window: add a rule for its application")
                 enabled: !page.picking
-                onClicked: {
-                    page.picking = true;
-                    message.visible = false;
-                    kcm.pickWindow();
-                }
+                onClicked: chooser.open()
+                Accessible.name: i18nc("@action:button", "Add a rule")
             }
         }
     }
 
-    // The settings a form, centred on its label column as the other tabs; the rules below in a
-    // centred column (a FormLayout re-sorts a Repeater's rows).
+    // Which application a new rule is for: an open window's (its class is known for sure, so
+    // first), or an installed one's. What is chosen is done once the dialog has closed: closing
+    // gives the focus back to where it was, and a click on a window needs the dialog gone.
+    Kirigami.SearchDialog {
+        id: chooser
+        property var then: null
+        property var entries: []
+        function choose(what) {
+            then = what;
+            close();
+        }
+        function build() {
+            const out = [], seen = {};
+            page.windows.forEach(w => {
+                if (seen[w.cls])
+                    return;
+                seen[w.cls] = true;
+                // Shown as its launcher's application, even where that one's names miss its class.
+                const app = Logic.appOfNames([w.cls], page.apps) || page.apps.find(a => a.id === w.desktopFile);
+                out.push({
+                    section: i18nc("@title:group", "Open windows"),
+                    name: app ? app.name : w.cls,
+                    detail: w.caption,
+                    icon: app ? app.icon : "application-x-executable",
+                    words: w.cls + " " + w.caption,
+                    run: () => page.addClass(w.cls)
+                });
+            });
+            page.apps.forEach(a => out.push({
+                    section: i18nc("@title:group", "Installed applications"),
+                    name: a.name,
+                    detail: "",
+                    icon: a.icon,
+                    words: a.names.join(" "),
+                    run: () => page.addFor(a.names, a.name)
+                }));
+            entries = out;
+            fill();
+        }
+        function fill() {
+            const t = text.trim().toLowerCase();
+            found.clear();
+            entries.forEach((e, i) => {
+                if ((e.name + " " + e.words).toLowerCase().includes(t))
+                    found.append({
+                        entry: i,
+                        group: e.section,
+                        name: e.name,
+                        detail: e.detail,
+                        iconName: e.icon
+                    });
+            });
+        }
+        searchFieldPlaceholderText: i18nc("@info:placeholder", "Search applications")
+        emptyText: i18nc("@info:placeholder", "Nothing found")
+        onTextChanged: fill()
+        onAccepted: if (currentItem)
+            currentItem.clicked() // qmllint disable missing-property
+        onAboutToShow: {
+            then = null;
+            build();
+            kcm.listWindows();
+        }
+        onClosed: {
+            const what = then;
+            then = null;
+            if (what)
+                what();
+        }
+        model: ListModel {
+            id: found
+        }
+        section.property: "group"
+        section.delegate: Kirigami.ListSectionHeader {
+            required property string section
+            width: ListView.view.width
+            text: section
+        }
+        delegate: KD.SubtitleDelegate {
+            required property int entry
+            required property string name
+            required property string detail
+            required property string iconName
+            width: ListView.view.width
+            text: name
+            subtitle: detail
+            icon.name: iconName
+            highlighted: ListView.isCurrentItem
+            onClicked: chooser.choose(chooser.entries[entry].run)
+            Accessible.name: detail === "" ? name : i18nc("@item:inlistbox application, its window's title", "%1, %2", name, detail)
+        }
+        footer: QQC2.ToolBar {
+            position: QQC2.ToolBar.Footer
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+                Item {
+                    Layout.fillWidth: true
+                }
+                QQC2.Button {
+                    text: i18nc("@action:button a rule by title, role or type", "Any Application")
+                    icon.name: "preferences-system-windows"
+                    onClicked: chooser.choose(() => page.add({
+                            open: true
+                        }))
+                }
+                QQC2.Button {
+                    text: i18nc("@action:button", "Click a Window…")
+                    icon.name: "edit-select"
+                    onClicked: chooser.choose(() => {
+                        page.picking = true;
+                        message.visible = false;
+                        kcm.pickWindow();
+                    })
+                }
+                QQC2.Button {
+                    text: i18nc("@action:button", "Write as i3 Text")
+                    icon.name: "document-edit"
+                    onClicked: chooser.choose(() => page.add({
+                            kind: "raw",
+                            text: ""
+                        }))
+                }
+            }
+        }
+        Connections {
+            target: page
+            function onWindowsChanged() {
+                if (chooser.visible)
+                    chooser.build();
+            }
+        }
+    }
+
+    // The rules in a centred column (a FormLayout re-sorts a Repeater's rows); the settings below
+    // them a form, centred on its label column as the other tabs'.
     ColumnLayout {
         spacing: 0
+        ColumnLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 34
+            Layout.margins: Kirigami.Units.largeSpacing
+            spacing: Kirigami.Units.smallSpacing
+
+            SectionHeading {
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                text: i18nc("@title:group", "Added rules")
+                help: page.rulesHelp
+            }
+            RuleList {
+                indices: page.addedRows
+            }
+            QQC2.ToolButton {
+                visible: page.builtinRows.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                text: i18nc("@title:group the rules kwin-i3 ships, with their number", "Built-in rules (%1)", page.builtinRows.length)
+                icon.name: page.builtinOpen ? "arrow-down" : "arrow-right"
+                focusPolicy: Qt.StrongFocus
+                onClicked: page.builtinOpen = !page.builtinOpen
+            }
+            RuleList {
+                visible: page.builtinRows.length > 0 && page.builtinOpen
+                indices: page.builtinRows
+            }
+        }
         Kirigami.FormLayout {
             Layout.fillWidth: true
             RowLayout {
@@ -761,40 +911,6 @@ KCM.SimpleKCM {
                 PlasmaTick {
                     row: "animations"
                     showName: true
-                }
-            }
-        }
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: column.implicitHeight + Kirigami.Units.largeSpacing * 2
-            ColumnLayout {
-                id: column
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Kirigami.Units.largeSpacing
-                width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 34)
-                spacing: Kirigami.Units.smallSpacing
-
-                // The defaults, when they run first: a group of their own above the reader's.
-                SectionHeading {
-                    visible: page.defaultCount > 0
-                    text: i18nc("@title:group the rules kwin-i3 ships", "Defaults")
-                    help: page.rulesHelp
-                }
-                RuleList {
-                    visible: page.defaultCount > 0
-                    from: 0
-                    to: page.defaultCount
-                }
-                SectionHeading {
-                    Layout.topMargin: page.defaultCount > 0 ? Kirigami.Units.largeSpacing : Kirigami.Units.largeSpacing * 2
-                    text: page.defaultCount > 0 ? i18nc("@title:group", "Added rules") : i18nc("@title:group", "Rules")
-                    help: page.defaultCount > 0 ? "" : page.rulesHelp
-                }
-                RuleList {
-                    from: page.defaultCount
-                    to: page.rows.length
-                    emptyText: page.defaultCount > 0 ? i18nc("@info:placeholder", "No added rules") : i18nc("@info:placeholder", "No rules")
-                    emptyExplanation: page.rows.length === 0 ? i18nc("@info:placeholder", "Dialogs and the other windows that float by themselves float; the rest tile.") : ""
                 }
             }
         }
