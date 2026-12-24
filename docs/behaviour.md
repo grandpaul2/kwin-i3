@@ -221,6 +221,7 @@ The i3 kind of each window Plasma shows, and how the code gets there:
 | `plasmashell`'s shell surfaces (panels, popups) | dock / override-redirect, by type | KWin's type |
 | `plasmashell`'s ordinary windows (Configure Desktop and Wallpaper, a widget's settings) | floating | the default rules `[class="^org\.kde\.plasmashell$" window_type="normal"]` and `[class="^plasmashell$" window_type="normal"]` |
 | the desktop portal's dialogs (`xdg-desktop-portal-kde`: the screen-share picker, the file chooser, the remote-control prompt) | floating | the default rule `[class="^org\.freedesktop\.impl\.portal\.desktop\.kde$"]`: Qt dialogs, which i3 floats by the X11 dialog type (`manage.c`); on Wayland they have no type, and are transient only when the app names a parent window (Firefox's screen share names none) |
+| a browser's pop-out video (picture-in-picture) | floating | the default rules `[title="^Picture-in-Picture$"]` (Firefox) and `[title="^Picture in picture$"]` (Chromium), the title matched whole. i3 floats both with no rule: Firefox's is a utility window on X11 (`manage.c:467`), Chromium's is on all desktops (`manage.c:486-490`, sticky too; here it isn't); on Wayland neither is told, reason (a), and only the title tells the window. So a translated browser's, and a page's own pop-out (Chromium's document one, titled by the page), tile |
 
 ### How a window gets its kind
 
@@ -1028,7 +1029,7 @@ again.
 | `popupDuringFullscreen` | `smart` | `smart`, `ignore`, `leave_fullscreen`, `all` | §5 C5: what a new window may do on a workspace with a fullscreen window | new windows |
 | `workspaceOutputs` | empty | `N=OUTPUT [OUTPUT …], …`, N 1-10 | workspace outputs, the first connected wins (§4 W5) | at login, when an output appears, and for a workspace first used after |
 | `workspaceAutoBackAndForth` | off | | §4 | next press |
-| `forWindow` | Spectacle, the password prompt, KRuler, plasmashell's Normal windows, the desktop portal's dialogs: `floating enable` | i3's `for_window` rules, one per line or `;`-separated (§3 R9) | the kinds | every rule anew on every window |
+| `forWindow` | Spectacle, the password prompt, KRuler, plasmashell's Normal windows, the desktop portal's dialogs, Firefox's and Chromium's pop-out video: `floating enable` | i3's `for_window` rules, one per line or `;`-separated (§3 R9) | the kinds | every rule anew on every window |
 | `assign` | empty | i3's `assign` rules (§3 R19) | where a new window opens | new windows |
 | `floatingMinimumSize` | `75x50` | `WxH`, 0 i3's default, -1 none | §3 R20 | a window becoming floating |
 | `floatingMaximumSize` | `0x0` (all outputs together) | `WxH`, -1 none | §3 R20 | a window becoming floating |

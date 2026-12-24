@@ -47,7 +47,9 @@ var Settings = (function () {
     // The window rules in i3's syntax, one per line (src/rules.js parses them; docs/behaviour.md
     // §3, §11 N12-N15). The defaults float the Plasma tools i3 would float (Spectacle, the
     // password prompt, KRuler, plasmashell's ordinary windows, the desktop portal's dialogs: Qt
-    // dialogs on X11, typeless and often parentless on Wayland); the system windows are built in.
+    // dialogs on X11, typeless and often parentless on Wayland) and a browser's pop-out video
+    // (Firefox's, Chromium's: on X11 a utility window and one on all desktops, on Wayland neither;
+    // an untranslated title is all that tells it); the system windows are built in.
     // Each rule names a whole class (one also seen without org.kde. is given both ways), as the
     // settings page shows names.
     var DEFAULT_RULES =
@@ -57,7 +59,9 @@ var Settings = (function () {
         '[class="^kruler$"] floating enable; ' +
         '[class="^org\\.kde\\.plasmashell$" window_type="normal"] floating enable; ' +
         '[class="^plasmashell$" window_type="normal"] floating enable; ' +
-        '[class="^org\\.freedesktop\\.impl\\.portal\\.desktop\\.kde$"] floating enable';
+        '[class="^org\\.freedesktop\\.impl\\.portal\\.desktop\\.kde$"] floating enable; ' +
+        '[title="^Picture-in-Picture$"] floating enable; ' +
+        '[title="^Picture in picture$"] floating enable';
     var TABLE = {
         forWindow: { type: "text", def: DEFAULT_RULES }, // for_window [criteria] floating enable|disable
         assign: { type: "text", def: "" }, // assign [criteria] → N | output X

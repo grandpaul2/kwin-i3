@@ -8,6 +8,9 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 - **Window Rules, reworked**: a rule for an application chosen from the list now matches its windows (many,
   Dolphin and most of KDE's among them, never did; choosing the application again corrects such a rule). One Add Rule
   button searches the open windows and the installed applications; each rule is one line, its fields in a dialog.
+- **A browser's pop-out video floats** (Firefox's and Chromium's, with an English title), as i3 floats it on
+  X11: two more built-in rules. Rules already saved stay as they are; to have these there, add them as
+  text: `[title="^Picture-in-Picture$"] floating enable`, `[title="^Picture in picture$"] floating enable`.
 - **Another script can hold the focus for a while**: when one sets KWin's live focus policy to click
   to focus (to keep a launcher focused), the pointer entering an empty screen leaves the focus too.
 - **New windows can split by shape** (Workspaces tab, "Split by window shape", off by default): once
