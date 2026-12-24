@@ -223,6 +223,12 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
 - `resourceName` (i3's class instance) can be empty for a native Wayland window (KeePassXC's, on
   6.7 and 6.8); `resourceClass` (the app id) is always there. Anything keyed on the
   instance needs the class as a fallback.
+- **A launcher doesn't say its windows' class.** A Wayland window's is its app id, by convention the
+  desktop file's name (`xdgshellwindow.cpp:857`), even where the launcher has a `StartupWMClass` (most of
+  KDE's do: Dolphin's says `dolphin`, its windows are `org.kde.dolphin`); an X11 window's is
+  WM_CLASS with its case kept (`x11window.cpp:2967`: `XTerm`). Probed on 6.8.4.
+- KRunner's own query lists the open windows to any D-Bus client: `/WindowsRunner` `Match("")` gives every
+  normal window, minimized ones too, as `0_{uuid}` (and every desktop), then `getWindowInfo`.
 
 ## Activation and focus (`activation.cpp`, `workspace.cpp`)
 
@@ -649,6 +655,11 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   and Cancel, and **do it unasked after a 30 s countdown**; `promptAll` shows every action (Sleep
   and Hibernate only where the machine can, `spdMethods`), with no countdown, Shut Down focused.
   Escape or a click outside cancels. Read from the source.
+- **PowerDevil ignores a suspend, silently, while `org.kde.Shutdown` is on the session bus**
+  (`suspendsession.cpp` `triggerImpl`), which is Meta+Shift+E with `endSession=sleep`. The name is D-Bus
+  activated, so merely introspecting it starts `plasma-shutdown`, which then idles there for good; only
+  a logout asked of it and cancelled makes it quit. `systemctl suspend` doesn't ask PowerDevil. The cure: end
+  that process (`busctl --user status org.kde.Shutdown` names it). Seen on 6.8.4.
 - **A Plasma Style's `colors` file is blended over `kdeglobals` key by key**: libplasma opens it
   as `KSharedConfig::openConfig(file)`, `FullConfig`, which includes `IncludeGlobals` (libplasma
   6.8.4 `theme_p.cpp:377-394`). A style that sets only a few keys therefore keeps the user's
