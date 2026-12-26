@@ -4221,6 +4221,7 @@ var KI3 = (function () {
             untiledYet[key] = true;
         }
         if (w.fullScreen && !hidden) model.setFullscreen(key, true);
+        var restored = w.minimized && !hidden && undoMinimize(w);
         if (w.minimized && !hidden) model.setMinimized(key, true);
         connectWindow(w);
         // popup_during_fullscreen all: a floating newcomer under its workspace's fullscreen window
@@ -4238,7 +4239,7 @@ var KI3 = (function () {
             takes = true;
         var active = workspace.activeWindow,
             viaModal = !w.active && activatedNow(w) && active ? active : null;
-        if (activatedNow(w) && !fs) {
+        if ((activatedNow(w) || (fresh && restored)) && !fs) {
             if (takes) {
                 model.focusWin(key);
                 if (viaModal && model.byWin[id(viaModal)])
@@ -4597,6 +4598,7 @@ var KI3 = (function () {
                     if (model.inScratch(hid)) return;
                     // Refused (a modal dialog in the send): V7's minimize, below.
                 }
+                if (w.minimized && undoMinimize(w)) return;
                 var focusedBefore = model.focused;
                 var con = model.setMinimized(key, w.minimized); // i3's scratchpad rule (§5 C9)
                 // The focused window minimized and KWin's own pick not a window of the tree (none, the
@@ -5257,6 +5259,52 @@ var KI3 = (function () {
             delete placing[key];
             relocating--;
         }
+    }
+
+    // allowMinimize off: i3's refusal (handlers.c:849-858), whoever asked. KWin has minimized the
+    // window already: undone in the same turn, so the tree is untouched and the focus the tree's
+    // again. False when it stays minimized (a KWin rule).
+    var lastActive = null, // the window KWin last activated
+        minimizedActive = null; // the same, outside the tree, while its minimize is refused
+    function refusesMinimize(w) {
+        if (w.deleted || !w.minimized || !connected[id(w)]) return false;
+        var con = model.byWin[id(w)];
+        return (
+            !Settings.get("allowMinimize") && !(con && model.isScratchpad(con))
+        );
+    }
+    function undoMinimize(w) {
+        if (Settings.get("allowMinimize")) return false;
+        var key = id(w);
+        justShown[key] = true; // under a still pointer KWin activates it (B5)
+        later(150, function () {
+            delete justShown[key];
+        });
+        // KWin restores every dialog of a window with it: those hidden in the scratchpad go back
+        // at once. At a load they may not be in the model yet: known by adoptWindow's mark.
+        var hidden = dialogsOf([w]).filter(function (x) {
+            var c = model.byWin[id(x)];
+            return (
+                x.minimized &&
+                !x.modal && // never one a send took; its minimize takes its parent
+                (c ? model.inScratch(c) : x.onAllDesktops)
+            );
+        });
+        busy(hidden, true);
+        try {
+            w.minimized = false;
+            hidden.forEach(function (x) {
+                x.minimized = true;
+            });
+        } finally {
+            busy(hidden, false);
+        }
+        if (w.minimized) return false;
+        log("MINIMIZED " + shortCaption(w) + ": refused");
+        if (minimizedActive === w) workspace.activeWindow = w;
+        else wantFocus();
+        minimizedActive = null;
+        return true;
     }
 
     // ---- focus -----------------------------------------------------------------------------
@@ -7989,7 +8037,8 @@ var KI3 = (function () {
                     wins[leaf.win] = w;
                     expected[leaf.win] = w.tile;
                     if (w.fullScreen) model.setFullscreen(leaf.win, true);
-                    if (w.minimized) model.setMinimized(leaf.win, true);
+                    if (w.minimized && !undoMinimize(w))
+                        model.setMinimized(leaf.win, true);
                     connectWindow(w);
                 });
                 // The focus order from the stacking, bottom first, before any pass: a group's tab
@@ -8192,6 +8241,15 @@ var KI3 = (function () {
                         (w ? shortCaption(w) : "none") +
                         (switching ? " (kwin-i3)" : " (KWin)")
                 );
+                // KWin's pick while a minimize about to be refused is under way (undoMinimize): the
+                // window that had KWin's focus has its flag set, its own signal still to come.
+                var was = lastActive;
+                lastActive = w;
+                if (!switching && was && was !== w && refusesMinimize(was)) {
+                    if (!model.byWin[id(was)]) minimizedActive = was;
+                    wantFocus();
+                    return;
+                }
                 if (!w || !wins[id(w)]) {
                     if (w && !w.deleted && w.desktopWindow && !switching)
                         desktopActivated(w);
@@ -8674,6 +8732,10 @@ var KI3 = (function () {
         tellDrag(true);
         if (!changed.length) return;
         log("SETTINGS " + changed.join(" "));
+        if (changed.indexOf("allowMinimize") >= 0)
+            Object.keys(wins).forEach(function (key) {
+                if (refusesMinimize(wins[key])) undoMinimize(wins[key]);
+            });
         // The rules changed: every rule runs anew on every window (each window's record cleared),
         // as a reload would in i3; a window a rule doesn't
         // reach stays as it is, floated or tiled by hand included (reclassify).

@@ -5,6 +5,10 @@ detail. Versions are tags (`v1.0.0`) and `package/metadata.json`'s `Version`.
 
 ## Unreleased
 
+- **Minimizing can be turned off** (Tiling tab, "Allow minimizing", on by default): a minimize is then refused, whether
+  you or an app asks, as in i3. For a desktop with no panel, where a minimized window is hard to get back.
+- **A sleep no longer makes a window fullscreen**: one that had been fullscreen through an earlier sleep came back
+  fullscreen after every later one.
 - **Window Rules, reworked**: a rule for an application chosen from the list now matches its windows (many,
   Dolphin and most of KDE's among them, never did; choosing the application again corrects such a rule). One Add Rule
   button searches the open windows and the installed applications; each rule is one line, its fields in a dialog.

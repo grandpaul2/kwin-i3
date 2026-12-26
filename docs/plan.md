@@ -52,8 +52,8 @@ commands that reach a state or a place no bound key reaches, left unbound as i3 
 (workspace back and forth, next and previous, outputs, Sticky Toggle, the forms with no back and
 forth: `behaviour.md` §4 and §8): a user who wants one binds it. Around them,
 kwin-i3's own: the settings page, the workspace widget, the capture key,
-the release key, and new windows split by the focused window's shape, off by default
-(`autoSplit`, reason (h): `behaviour.md` T1a). What each does, exactly: `docs/behaviour.md`.
+the release key, new windows split by the focused window's shape, off by default
+(`autoSplit`, reason (h): `behaviour.md` T1a), and minimizing, on by default (`allowMinimize`, reason (g): V7). What each does, exactly: `docs/behaviour.md`.
 
 **Out, with the reason:**
 
@@ -102,7 +102,8 @@ the release key, and new windows split by the focused window's shape, off by def
   but a task manager button that snaps back is a fault a Plasma user can't undo without knowing
   i3 (`docs/philosophy.md`, "Who it is for"). It covers an action that takes a window out of the
   layout while its place stays in the tree; one that places, sizes, stacks or changes a window's
-  kind is not covered, and a new way to hide a window argues its own case.
+  kind is not covered, and a new way to hide a window argues its own case. Without a panel no
+  button brings a window back, so `allowMinimize` off refuses every minimize, as i3.
 - **(h) The maintainer's call**: how i3 should feel here, as the maintainer sees it, or what
   keeping a seam stitched to i3's letter would cost to maintain (`docs/philosophy.md`, "Why on
   Plasma"). The row says which, in a clause.

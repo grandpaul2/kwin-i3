@@ -61,6 +61,7 @@ static QStringList tabKeys(int tab)
                 QStringLiteral("mouseWarping"),
                 QStringLiteral("focusWrapping"),
                 QStringLiteral("tilingDrag"),
+                QStringLiteral("allowMinimize"),
                 QStringLiteral("holdEnabled")};
     case GapsTab:
         return {QStringLiteral("gapsInner"),

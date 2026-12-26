@@ -1,7 +1,7 @@
 // The Tiling tab: how far a key moves or resizes (resizeStep, floatingStep), focus following the
 // mouse (focusFollowsMouse), the pointer following
 // the focus (mouseWarping), where the focus goes from the last window (focusWrapping), the tiling
-// drag (tilingDrag), and layout changes all at once (holdEnabled).
+// drag (tilingDrag), whether a window can be minimized (allowMinimize), and layout changes all at once (holdEnabled).
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -164,6 +164,25 @@ KCM.SimpleKCM {
             Help {
                 topic: i18nc("@item help topic", "dragging tiling windows")
                 toolTipText: i18nc("@info:tooltip", "Dropped beside another window, a tiling window moves there; dropped on its middle, the two are grouped or swapped. Meta+Shift+drag floats a tiling window, or tiles a floating one. i3: tiling_drag")
+            }
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18nc("@label", "Allow minimizing:")
+            Kirigami.FormData.buddyFor: minimizeBox
+            spacing: Kirigami.Units.smallSpacing
+            Tick {
+                id: minimizeBox
+                name: i18nc("@option:check", "Allow windows to be minimized")
+                checked: root.settings.allowMinimize
+                onToggled: root.settings.allowMinimize = checked
+                KCM.SettingStateBinding {
+                    configObject: root.settings
+                    settingName: "allowMinimize"
+                }
+            }
+            Help {
+                topic: i18nc("@item help topic", "minimizing")
+                toolTipText: i18nc("@info:tooltip", "Unticked, minimizing is refused, as in i3, whether you or an app asks. The scratchpad still hides windows, and minimizing a shown one returns it there.")
             }
         }
         // holdEnabled; holdTimeoutMs is an internal value, kwinrc only (plan.md, "Settings").

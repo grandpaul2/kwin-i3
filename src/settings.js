@@ -41,6 +41,7 @@ var Settings = (function () {
             def: "auto",
             choices: ["auto", "horizontal", "vertical"],
         },
+        allowMinimize: { type: "bool", def: "true" }, // false: a minimize is undone at once, as i3 (V7)
         autoSplit: { type: "bool", def: "false" }, // a new window splits by the focused one's shape (§2 T1a)
         workspaceLayout: {
             type: "choice",

@@ -17,15 +17,12 @@ scope and its reasons: `docs/plan.md`, "Scope".
 
 **96. Client requests KWin applies that i3 ignores** (2026-11-07). An audit of the seam behind
 `behaviour.md` V11 found the same shape in several places: KWin applies a client's request, or a
-side effect of one, and kwin-i3 follows it where i3 refuses. Open, each its own diagnosis and spec, in order: (c) a client's own minimize (xdg
-`set_minimized`, `WM_CHANGE_STATE`), which i3 rejects (`handlers.c:849-858`), where V7's reason
-has it as the user's (a shown scratchpad window's is V7's send back to the scratchpad, whoever
-asks; a refusal here would take that case too); (d) a client's maximize of a floating window, kept (V8 and R14 cover
+side effect of one, and kwin-i3 follows it where i3 refuses. Open, each its own diagnosis and spec, in order: (d) a client's maximize of a floating window, kept (V8 and R14 cover
 tiling only); a fullscreen *floating* window's own move to another output, followed, where i3
 ignores every request of a fullscreen container. Not yet traced: `_NET_WM_FULLSCREEN_MONITORS`
 (V3's reason doesn't hold on X11), Wayland `set_fullscreen` with an output, a client's
 `_NET_NUMBER_OF_DESKTOPS` (D6). V9 to say KWin 6.8.2 ignores a client's `_NET_WM_DESKTOP` and
-sticky messages. Next: (c)'s diagnosis.
+sticky messages. Next: (d)'s diagnosis.
 
 **148. `make test` no longer fits five minutes** (2026-12-22). Stopped at 290 s, it was still in its
 last two scenarios of the alone tail (86; 87 not begun), where `docs/testing.md` P3 says ~4 min and
