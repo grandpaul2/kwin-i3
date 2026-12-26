@@ -266,6 +266,11 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   `doMinimize` minimizes them (`xdgshellwindow.cpp:672-680`, `updateMinimizedOfTransients`), then
   emits the window's own `minimizedChanged` (6.8.4 `window.cpp:840-856`): each dialog's signal comes
   before its parent's, with the parent's flag already set.
+- **Restoring a window restores every minimized transient of it**, one hidden on its own included
+  (`updateMinimizedOfTransients`, `workspace.cpp:2312-2318`).
+- **A minimize undone inside `minimizedChanged`** (6.8.4): the same call stack, so no frame between.
+  Squash is redirected at its start and shows nothing; Magic Lamp plays its whole restore
+  (`magiclamp.cpp:408-426`). Who asked for a minimize never reaches a script.
 - **A minimized window on all desktops, activated** (Alt+Tab, the task manager, a script):
   `minimizedChanged` (un-minimized) comes first, then `windowActivated`, and no desktop switches.
   A bare `minimized = false` un-minimizes without activating anything (probed, 6.8.3).
