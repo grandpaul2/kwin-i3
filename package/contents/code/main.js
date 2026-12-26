@@ -12640,6 +12640,43 @@ var KI3 = (function () {
         });
     }
 
+    // The other half: nor does an output change start one. The set of outputs entered keeps the
+    // fullscreen a window once had in it, long after the window left fullscreen on the others, and
+    // restore asks for it again. Withdrawn here as above, before the client hears. KWin restores
+    // only when the outputs or their rects change (outputLayoutId; the model has the old ones
+    // until syncOutputs), and signals other changes too, where a request pending is the client's.
+    function refuseFullscreen() {
+        var same =
+            model.outputs().length === workspace.screens.length &&
+            workspace.screens.every(function (s) {
+                var o = model.output(s.name);
+                return o && rectLog(o.rect) === rectLog(s.geometry);
+            });
+        if (same) return;
+        Object.keys(model.byWin).forEach(function (key) {
+            var w = wins[key],
+                con = model.byWin[key];
+            if (
+                !w ||
+                con.fullscreen ||
+                pendingFs[key] !== undefined ||
+                !Rules.pendingFullscreen(w)
+            )
+                return;
+            var f = w.frameGeometry,
+                g = { x: f.x, y: f.y, width: f.width, height: f.height };
+            w.fullScreen = false;
+            if (!w.resizeable) return; // a KWin rule forcing the size reads as a request: none was
+            // KWin puts back the rect it had before that old fullscreen; a floating one stays put.
+            if (floats(con)) w.frameGeometry = g;
+            log(
+                "FULLSCREEN " +
+                    shortCaption(w) +
+                    ": not started by the output change (KWin asked for it)"
+            );
+        });
+    }
+
     function noteOutputs() {
         var out = {};
         model.outputs().forEach(function (o) {
@@ -12677,6 +12714,7 @@ var KI3 = (function () {
 
     function screensChanged() {
         keepFullscreen();
+        refuseFullscreen();
         checkPerOutput();
         var names = Workspaces.ordered().map(function (s) {
             return s.name;

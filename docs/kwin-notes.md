@@ -137,10 +137,18 @@ works too). Plasma 6.8 dropped the X11 session, not Xwayland's windows (`X11Wind
   (`scheduleConfigure`), so `fullScreen = true` there reaches the client as no change. The window
   then reads `fullScreen` true and `resizeable` true (`isResizable` is false only while fullscreen
   is requested). Probed with real Firefox 160 and Chromium 157 swapping two outputs for one.
+  The other way too: a window once fullscreen in a set of outputs is saved so for it (`restore` ends
+  by saving the *requested* state, and `fullScreenChanged` corrects only the set in use), so every
+  later entry to that set asks for fullscreen again, however long ago the window left it on the real
+  monitors. A client frozen by the suspend answers on waking, after the outputs are back. The
+  request is withdrawn the same way, `fullScreen = false` in `screensChanged` (6.8.4); KWin then
+  puts back its saved rect from before that fullscreen, and its saved state stays, so it asks at every entry.
   Monitors that keep their hot-plug line in standby never reach the placeholder.
   To a script the placeholder is an output named `Placeholder-1` (6.7.4, 6.8.4
-  `placeholderoutput.cpp`), and each way is one `screensChanged`: every real output out as it comes in,
-  and all of them back as it goes (four suspends seen, NVIDIA; KDE bug 527654).
+  `placeholderoutput.cpp`), and each way the outputs change in one
+  `screensChanged`: every real output out as it comes in, and all of them back as it goes (NVIDIA;
+  KDE bug 527654). More `screensChanged` come around it with the outputs and their rects unchanged:
+  KWin restores nothing at those (`outputLayoutId`).
 - A monitor unplugged under a fullscreen X11 window in its tile: the window passes through its
   pre-tile size (the tile's unmanage) and KWin puts it fullscreen on the remaining monitor in the
   same millisecond; on replug it comes back covering its own (probed on 6.8.2). Nothing for
