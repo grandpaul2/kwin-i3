@@ -1,189 +1,187 @@
 # kwin-i3 — notes for agents
 
-kwin-i3 is i3's window management as one KWin script and two small KWin plugins. The maintainer
-owns it and decides. It is complete and public as is (`docs/philosophy.md`, "How it is offered"). Most of the
-work is done through an agent like you (Claude Code, Codex, Cursor and others), so this file is
-the whole rulebook: nothing from one person's machine is loaded for another. A person's own
-agent files add personal preferences on top: a global one (Claude Code's
-`~/.claude/CLAUDE.md`) and, for this repo, a gitignored one (`CLAUDE.local.md`). `CLAUDE.md` is
-this file for Claude Code (`@AGENTS.md`).
+kwin-i3 is i3's window management as one KWin script and two KWin plugins. It is complete, and public as
+is (`docs/philosophy.md`, "How it is offered"). This file holds every rule for an agent working here
+(Claude Code, Codex, Cursor and others). `CLAUDE.md` loads it for Claude Code (`@AGENTS.md`). A person's
+own preferences are in their global agent file and in a gitignored `CLAUDE.local.md`.
 
-Read `docs/philosophy.md`, `docs/plan.md` and `docs/behaviour.md` first: what the project is for
-and who for, the scope and its decisions, then what the code does, exactly; `docs/README.md` says
-which doc is the home of which fact. `docs/kwin-notes.md` is KWin's behaviour as found, the
-traps that each cost a session: read the section for the part of KWin you touch before you touch
-it, and add a line when you find one. `OPEN.md` is this repo's list of unfinished work,
-and `LATER.md` of work held: no other file carries an open list (state, not history; the rules are in their
-headers; `LATER.md` shares `OPEN.md`'s numbering). `CONTRIBUTING.md` says what an
-outsider can expect. Words like **the
-hold** (kwini3hold, the effect that holds the old layout until the new one is drawn) and the rest
-are in `docs/definitions.md`; `behaviour.md`'s row ids (X7, Y1) are its own table rows.
+Definitions:
+
+- **The maintainer** owns the project and decides what it does.
+- **The desktop owner** is the person whose live desktop runs kwin-i3.
+- **A go** is an explicit yes to a named change or action. An answer to a question is not a go.
+- **The foundations** are `docs/philosophy.md`, `docs/plan.md` and `docs/behaviour.md`.
+- **The hold** is kwini3hold, the effect that keeps the old layout on screen until the new one is drawn.
+  Other terms are in `docs/definitions.md`. Row ids such as X7 and Y1 are rows of `behaviour.md`'s
+  tables.
+
+What to read:
+
+- First: `docs/philosophy.md` (what the project is for, and for whom), `docs/plan.md` (the scope and its
+  decisions), `docs/behaviour.md` (what the code does). `docs/README.md` says which doc holds which fact.
+- Before changing code that touches a part of KWin: that part's section in `docs/kwin-notes.md`.
+- `OPEN.md` lists unfinished work and `LATER.md` lists held work. They share one numbering, and their
+  headers hold their rules. No other file lists open work.
+- `CONTRIBUTING.md` says what an outside contributor can expect.
 
 ## How work lands
 
-- **The maintainer's sessions** commit to main and push, never unverified work.
-  `package/contents/code/main.js` is generated: on a conflict run `make build` and commit the
-  result, never hand-merge it.
-- **An outside pull request** comes by prior agreement only (`CONTRIBUTING.md`); one agreed to is
-  held to this file, and the merge is the go.
-- **The maintainer's go lets work in**: a spec built, a scope change, a new test, anything that
-  changes a foundation doc. The maintainer decides what the work does; where they haven't
-  spoken, the docs' defaults do (`docs/philosophy.md`, "How a decision is made").
-- **Spec before work, the spec reviewed before building.** Every change to `src/`, `plugin/`, `kcm/`'s C++,
-  `widget/`, `style/` or `tools/capture`, bug fixes included, starts as a spec, and an outside review of the spec comes
-  before any code: it is where a wrong tree is caught, while turning back is cheap. Two workflows,
-  by the change's size; the only changes outside both are docs alone and the settings page's look,
-  judged live.
+- The maintainer's sessions commit verified work to main and push it. `package/contents/code/main.js` is
+  generated: on a conflict, run `make build` and commit the result. Do not merge it by hand.
+- An outside pull request needs prior agreement (`CONTRIBUTING.md`). It follows this file. Its merge is
+  the go.
+- These need the maintainer's go: building a spec, a scope change, a new test, and a change to a
+  foundation. The maintainer decides what the work does. Where they have not decided, the docs' defaults
+  apply (`docs/philosophy.md`, "How a decision is made").
+- Every change to `src/`, `plugin/`, `kcm/`'s C++, `widget/`, `style/` or `tools/capture`, bug fixes
+  included, starts as a spec, and the spec is reviewed before any code is written. Exempt: changes to
+  docs alone, and to the settings page's look, which the maintainer judges live.
+- **A smaller change** is one feature or one fix, in the script or in one plugin. **A larger change** is
+  any other, and any change whose size is in doubt.
+- Specs and reviews are working notes. They stay outside the tree.
 
-  **A smaller change** (one feature or one fix, in the script or in one plugin): **one review**.
-  1. **Spec**: i3 first (its source, file:line), then every way the change differs from it,
-     each with its reason (`docs/plan.md`'s, the maintainer's call among them); kwin-i3's own
-     things are held to i3 only where they copy it on purpose (the widget's states, label and i3
-     styles copy i3bar; otherwise the widget's reference is Plasma's pager, but for the windows a
-     thumbnail draws: those on screen, as kwin-i3's tree shows them). For a bug, the cause named from the evidence (the capture, a test-KWin trace, KWin's
-     source). Then what changes, the `behaviour.md` rows
-     and any foundation it touches, the blast radius (every path the change runs through: other
-     modifiers, the helper's filters, floating containers, other outputs, every animation and
-     effect, with and without the plugins), and the runs that will check it (existing scenarios;
-     a new test only with the go). Before the review, four greps, each result in the spec: the
-     faulty pattern itself across `src/` and `plugin/` (the same defect elsewhere); i3's whole
-     path for it, the parser (`parser-specs/`) and shipped config (`etc/`) as well as the handler;
-     every KWin property or call the change makes, read in the installed KWin's source; and
-     `tests/live` for the setting or function, before a scenario is named as its check.
-  2. **The spec's review**: an outside agent given the spec and the code it touches, not your
-     conclusions, asked what is wrong, what breaks, the smallest version, and where the change
-     differs from the i3 source it cites without a reason. Its report in a file.
-  3. **The maintainer's go**: they hear the review's verdict and the adjusted plan; their go on
-     the spec is the go to build all it lists (its foundation edits, probes and tests); a fresh
-     go only for what it doesn't list or a review changed after. **An answer is not a go**: answering a question builds nothing.
-  4. **Build** to the spec in a worktree; **test** as `docs/testing.md` says; **live** with the go
-     ("Safety").
+**A smaller change: one review**
 
-  **A larger change** (several features, or one that reaches across the script and the plugins
-  in new ways): **two reviews**, the smaller workflow's steps 1-3, then:
-  4. **Build** to the spec in a worktree.
-  5. **The diff's review**: an outside agent given the spec and the diff, not your conclusions,
-     asked the same of the code (where it differs from i3's source without a reason), its report
-     in a file. Every finding is checked against the code before it is fixed or
-     answered, and the maintainer hears what was found and done.
-  6. **Test** as `docs/testing.md` says; **live** with the go ("Safety").
+1. **Spec.** It contains, in this order:
+   - How i3 does it (source, file:line). Then each way the change differs from i3, with the reason
+     (`docs/plan.md`'s reasons, the maintainer's decision among them). kwin-i3's own features are
+     compared with i3 where they copy it: the widget's states, label and i3 styles copy i3bar. The rest
+     of the widget is compared with Plasma's pager, except which windows a thumbnail draws: those on
+     screen, as kwin-i3's tree shows them.
+   - For a bug, the cause, named from evidence: the capture, a test-KWin trace or KWin's source.
+   - What changes, and the `behaviour.md` rows and foundations it touches.
+   - Every path the change runs through: other modifiers, the helper's filters, floating containers,
+     other outputs, every animation and effect, with and without the plugins.
+   - The runs that will check it: existing scenarios, or a new test if the maintainer gives a go.
+   - The results of four searches: the faulty pattern across `src/` and `plugin/`; i3's whole path for
+     it, including the parser (`parser-specs/`) and the shipped config (`etc/`); each KWin property or
+     call the change makes, read in the installed KWin's source; and `tests/live` for the setting or
+     function, before a scenario is named as its check.
+2. **The spec's review.** Give an outside agent the spec and the code it touches, without your
+   conclusions. Ask what is wrong, what breaks, what the smallest version is, and where the change
+   differs from the cited i3 source without a reason. It writes its report to a file.
+3. **The maintainer's go.** Tell the maintainer the review's verdict and the adjusted plan. A go on the
+   spec covers everything it lists: foundation edits, probes and tests. Ask for a new go for anything
+   the spec does not list, and for anything a later review changed.
+4. **Build** in a worktree, to the spec. **Test** as `docs/testing.md` says. Put it **live** with the
+   desktop owner's go ("Safety").
 
-  When unsure which, it is the larger. The spec and its reviews are working notes, outside the
-  tree.
-- **The safety rules below apply to whoever's live desktop runs kwin-i3**: their
-  desktop, their go to reload it. The go for what goes into main stays the maintainer's.
-- A live change is done at the session's end unless a problem was reported; someone's
-  confirmation is never an `OPEN.md` next action.
-- An `OPEN.md` number goes in the text with its file ("`OPEN.md` item 14"): its numbers have
-  gaps.
-- **Session start and end**: when the person says so, follow `docs/session-start.md` or
-  `docs/session-end.md` (plain steps for any agent; where shared session steps are installed,
-  they run these).
-- **The foundation sweep**: every so often, the foundations, `behaviour.md`, i3's source and the
-  code are read against each other, and the maintainer gets only the conflicts between
-  foundations: `.claude/skills/foundation-sweep/` (Claude Code's `/foundation-sweep`; plain steps).
+**A larger change: two reviews.** Steps 1 to 3 above, then:
+
+4. **Build** in a worktree, to the spec.
+5. **The diff's review.** Give an outside agent the spec and the diff, without your conclusions. Ask the
+   same questions of the code. It writes its report to a file. Check each finding against the code, then
+   fix it or answer it. Tell the maintainer what was found and what was done.
+6. **Test** as `docs/testing.md` says. Put it **live** with the desktop owner's go ("Safety").
+
+Also:
+
+- A live change is done at the session's end unless a problem was reported. A person's confirmation is
+  not an `OPEN.md` next action.
+- Cite an `OPEN.md` number with its file: "`OPEN.md` item 14". The numbers have gaps.
+- When the person asks to start or end a session, follow `docs/session-start.md` or
+  `docs/session-end.md`. Where shared session steps are installed, those run these files.
+- **The foundation sweep** reads the foundations, i3's source and the code against each other. Run it when
+  the maintainer asks: `.claude/skills/foundation-sweep/` (Claude Code's `/foundation-sweep`; plain steps
+  for other agents). Bring the maintainer only the conflicts between foundations.
 
 ## Safety: a live desktop runs this
 
-- **Test only in `tools/testkwin.sh`** (headless, with its own bus and config). A live KWin runs
-  kwin-i3; never enable another tiling script beside it.
-- **`package/` in a checkout that `~/.local/share/kwin/scripts/kwin-i3` links to is what that
-  machine's KWin loads.** So anything not merged, and anything that builds a fault or a debug trace,
-  runs in a worktree (`git worktree add`, then `make tools` in it), never on a branch in that
-  checkout: `make build` there rewrites what KWin loads. Never start a build while `make test` runs
-  from the same tree. `make test` builds
-  `src/` as it stands, so don't leave trace lines in `src/`. A new worktree has no plugin build:
-  `make plugin` in it.
-- **Nothing goes live without the desktop owner's go, fixes included.** A capture or a bug report
-  asks for a diagnosis (cause, proposed fix, test); then the go to change; then the go to reload.
-  The reload: `busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s
-  kwin-i3`, then `busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure`, then
-  `isScriptLoaded`. It re-tiles the windows once. Other actions that reach the live desktop, each
-  with the go: `make plugin-install` (loads into the running KWin), `make kcm-install` and
-  `make widget-install`.
-- **Nothing that shows a window on a live desktop** without saying so first.
-- **What the live desktop can tell without a person**: a read-only query (D-Bus, the journal,
-  config; `docs/kwin-notes.md` "Config and D-Bus"), a test-KWin probe, or the source. A desk test
-  is for what none of those can give: what the person sees, what they want.
+These rules apply on every machine whose live desktop runs kwin-i3.
+
+- **Test in `tools/testkwin.sh`**, which is headless and has its own bus and config. Do not test in a live
+  KWin. Do not enable another tiling script beside kwin-i3.
+- A machine's KWin loads `package/` from the checkout that `~/.local/share/kwin/scripts/kwin-i3` links to.
+  `make build` in that checkout rewrites what KWin loads.
+  - Run unmerged work, and any build with a fault or a debug trace, in a worktree: `git worktree add`,
+    then `make tools` and `make plugin` in it. Do not run them on a branch in that checkout.
+  - Do not start a build while `make test` runs from the same tree.
+  - `make test` builds `src/` as it stands. Leave no trace lines in `src/`.
+- **Nothing goes live without the desktop owner's go**, fixes included. A capture or a bug report asks for
+  a diagnosis: the cause, a proposed fix and a test. The change needs a go. The reload needs another go.
+- The reload re-tiles the windows once. Run in order:
+  1. `busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s kwin-i3`
+  2. `busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure`
+  3. `isScriptLoaded`, to check it.
+- These also reach the live desktop, and each needs a go: `make plugin-install` (loads into the running
+  KWin), `make kcm-install` and `make widget-install`.
+- Before showing a window on a live desktop, say so.
+- To learn something about the live desktop, use a read-only query (D-Bus, the journal, config;
+  `docs/kwin-notes.md`, "Config and D-Bus"), a test-KWin probe or the source. Ask a person to test at the
+  desk when none of these can answer: what the person sees, or what they want.
 
 ## How a problem is worked
 
-- **Lead with i3, every time**: the project is named for it. A bug, a capture, a design question or
-  a plan opens with: how i3 does it (its source, file:line), how kwin-i3 copies it, the
-  hurdles (KWin, Wayland). Then KWin's detail. i3 behaviour is ported from i3's source
-  (`src/move.c`, `src/tree.c`, `src/con.c`; the 4.24 release, not `next`), not from memory.
-- **i3 by default.** The target is i3's look and feel as the maintainer sees it, not its code:
-  the code takes whatever shape gets there. A difference from i3 in what the user sees carries a
-  reason from `plan.md` (KWin can't, the maintainer's call, the rest); "minor", "rare" and "nobody
-  sees it" alone are not, and one with no reason goes back to i3 or to the maintainer. Stitching
-  at the KWin seam is expected (`docs/philosophy.md`, "Why on Plasma"). Use i3's kind names (tiling,
-  floating, dock, override-redirect; sticky is a floating window's state; and the root window,
-  which is no kind), never "places itself" or "unmanaged".
-  The exception is the look: blending with Plasma is a reason, at no performance cost.
-- **Understand, then decide.** When a fix fails or a second one is proposed, the model of the
-  problem is usually wrong: map it fully (i3 first, what KWin allows, measured not guessed), then
-  give a verdict on cost against value. Going back to how it was is fine, once the full map says so.
-- **Cause before fix.** No retry, repaint or belt-and-braces for a bug whose cause isn't known.
-  Narrow it from evidence: the capture, a test-KWin trace, KWin's source for the installed version
-  (`rpm -q kwin`, then `invent.kde.org/plasma/kwin/-/raw/v<version>/src/...`; don't guess), a web
-  search early, an independent agent's read. Only then a desk test for a person.
-- **Dive until solved.** A red test is dug into with probes until its cause is named and fixed,
-  never parked as "looks flaky". But a symptom inside a trade already accepted (the hold's 200 ms
-  timeout letting a slow app flash on close) isn't chased: check the docs' decisions first.
-- **The maintainer decides; the docs are the defaults.** A question the maintainer has already
-  answered, or the docs' defaults settle (`docs/philosophy.md`, "How a decision is made": the
-  foundations, precedent, i3's source), isn't asked: the plan is one plan, each step citing what
-  settled it. What they don't settle, or settle two ways, goes to the maintainer worked into a
-  recommendation, and the answer is written where it lives. A call against the defaults gets its
-  case said plainly, once; then it stands and is recorded. Style and feel are judged live after
-  building.
-- **Change a plan minimally.** When one piece of a decided plan is rejected, cut exactly that piece.
-- **Words a user reads** (settings page, README, help text) must be true of what the code does and
-  imply no opposite the user would go looking for. Every settings control must be obvious cold: no
-  window classes or regexes to know; choose from a list over typing an identifier; side text off
-  the rows. **The settings page is finished**: anything added to it,
-  moved or removed follows `docs/style-settings-page.md`, "Adding to the page" (its place and
-  shape from the page as it stands, the whole tab screenshotted before and after), and is judged
-  live by the maintainer before it is done.
+- **i3 first.** Open every answer about a bug, a capture, a design question or a plan with how i3 does it
+  (source, file:line), how kwin-i3 copies it, and what KWin or Wayland prevents. Then give KWin's detail.
+  Port i3 behaviour from i3's source (`src/move.c`, `src/tree.c`, `src/con.c`; the 4.24 release, not
+  `next`), not from memory.
+- **i3 by default.** The target is i3's look and feel as the maintainer sees it. The code does not have to
+  match i3's code. A difference that the user sees needs a reason from `plan.md`. "Minor", "rare" and
+  "nobody sees it" are not reasons. Without a reason, change it back to i3 or ask the maintainer. The
+  look is the exception: matching Plasma is a reason, if it costs no performance.
+- Workarounds where kwin-i3 meets KWin are expected (`docs/philosophy.md`, "Why on Plasma").
+- Use i3's names for kinds of window: tiling, floating, dock, override-redirect. Sticky is a state of a
+  floating window. The root window has no kind. Do not write "places itself" or "unmanaged".
+- **Cause before fix.** Do not add a retry, a repaint or a second safeguard for a bug whose cause is not
+  known. Find the cause from evidence: the capture; a test-KWin trace; KWin's source for
+  the installed version (`rpm -q kwin`, then `invent.kde.org/plasma/kwin/-/raw/v<version>/src/...`); a
+  web search; an independent agent's read. Then ask a person for a desk test.
+- When a fix fails, or a second fix is proposed for the same problem, stop fixing. Map the whole problem:
+  what i3 does, what KWin allows, measured. Then recommend an option with its cost and its value.
+  Reverting is an option.
+- When a test is red, probe until the cause is named and fixed. Do not record it as flaky. Exempt: a
+  symptom of a trade the docs have accepted, such as the hold's 200 ms timeout letting a slow app flash on
+  close. Check the docs' decisions first.
+- Do not ask the maintainer a question they have answered, or one that the docs' defaults settle
+  (`docs/philosophy.md`, "How a decision is made": the foundations, precedent, i3's source). In a plan,
+  cite what settled each step. Bring the maintainer a question the defaults do not settle, or settle two
+  ways, with a recommendation. Write the answer in the doc that holds that subject.
+- When the maintainer decides against the defaults, state the case for the default once. Then follow the
+  decision and record it. Style and feel are judged live, after building.
+- When one piece of an agreed plan is rejected, remove that piece and change nothing else.
+- Words a user reads (the settings page, the README, help text) are true of what the code does, and do not
+  imply an opposite setting that does not exist.
+- A settings control is understandable without prior knowledge. It asks for no window classes or regexes.
+  It offers a list instead of a typed identifier. Its row has no side text.
+- **The settings page is finished.** To add, move or remove anything on it, follow
+  `docs/style-settings-page.md`, "Adding to the page": place and shape it from the page as it stands, and
+  screenshot the whole tab before and after. It is done when the maintainer has judged it live.
 
 ## Finding bugs
 
-- **Captures**: a key bound to `tools/capture` (README, Install step 6) saves the flight recorder
-  (kwin-i3's log, kwini3hold's events, the pointer's, the state, a screenshot, a note) to
-  `~/.local/state/kwin-i3/captures/<time>/`. Read it with `tools/capture-read DIR` first: one
-  timeline to the millisecond, the press last. kwin-i3's log never reaches the journal, and
-  `debugLog` does nothing live (`docs/debugging.md`).
-- **A capture, a bug report or a red** gets a diagnosis first (i3, then the cause named from the
-  evidence); its fix is a change like any other, through the smaller or larger workflow ("How
-  work lands"), with a live test watched red before the fix where one can show it.
-- Bugs cluster at the KWin seam (hidden desktops, output unplug/replug, fullscreen, modal
-  dialogs), not in `tree.js`: `docs/kwin-notes.md`.
+- **A capture** is what `tools/capture` saves when its key is pressed (README, Install step 6): kwin-i3's
+  log, kwini3hold's events, the pointer's events, the state, a screenshot and a note, in
+  `~/.local/state/kwin-i3/captures/<time>/`. Read it first with `tools/capture-read DIR`, which prints one
+  timeline in milliseconds with the key press last.
+- kwin-i3's log is not in the journal. `debugLog` does nothing on a live desktop (`docs/debugging.md`).
+- A capture, a bug report or a red test gets a diagnosis first: i3's behaviour, then the cause, named from
+  evidence. Its fix is a smaller or a larger change ("How work lands"). Where a live test can show the
+  fault, run that test before the fix and see it red.
+- Bugs have been found where kwin-i3 meets KWin (hidden desktops, output unplug and replug, fullscreen,
+  modal dialogs) more than in `tree.js`: `docs/kwin-notes.md`.
 
 ## Testing
 
-`docs/testing.md`, lean on purpose: testing's one job is not to break a live desktop
-catastrophically, and its runs are the only runs. No run over 5 minutes. A test is a tool, never
-listed as owed. A case it doesn't cover is the maintainer's call, and no new test of any kind
-(a tool included) comes without the maintainer's go and a strong case (its rule 5).
+`docs/testing.md` holds the rules and the list of runs. Testing exists to keep a change from breaking a
+live desktop. Do no runs outside that list. No run takes over 5 minutes.
 
-- **Before a rerun**: is what's under test rebuilt (`make build` for the script, `make plugin` for
-  the plugins, `make kcm` for the settings page's QML)? Name the cause from the evidence first; one
-  rerun per fix, never one per guess.
-- "No scenario drives it" holds only once `tests/live` has been grepped for every setting the
-  change reads.
+- Do not list a test as owed. The maintainer decides about a case the runs do not cover. A new test of any
+  kind, a tool included, needs the maintainer's go and a stated case for it (rule 5 there).
+- Before a rerun, rebuild what is under test: `make build` for the script, `make plugin` for the plugins,
+  `make kcm` for the settings page's QML. Name the cause from the evidence first. Rerun once per fix.
+- Before writing "no scenario drives it", search `tests/live` for every setting the change reads.
 
 ## Working rules
 
-- `make format` before each commit; style is the formatters' (`docs/testing.md`, "Formatting and
+- Run `make format` before each commit. The formatters set the style (`docs/testing.md`, "Formatting and
   lint").
-- Edit `src/`, then `docs/testing.md` P1; a behaviour change updates `docs/behaviour.md` in the
-  same commit. `make build` (`build.sh`) writes `package/contents/code/main.js`; never edit it by
-  hand, but commit it.
-- A new KWin trap goes in `docs/kwin-notes.md`; a decision in its home (`docs/README.md`). Facts
-  about this project belong in the repo, not in one agent's private memory, so every agent has them.
-- **The repo is public: it speaks for the project, not for a person.** A rule is stated as the
-  rule; when it needs a reason, the reason in a clause of your own words. No names, no quotes from a
-  conversation, no "X said" or "X decided", no decision numbers or session stamps, in docs, comments,
-  test labels and commit messages alike. Nothing about anyone's machines, hardware, accounts or
-  setup: that goes in the person's own `CLAUDE.local.md`. Git records who and when; a doc says what
-  and why. A design record or a session's working notes stay out of the tree.
+- Edit `src/`, then follow `docs/testing.md` P1. Change `docs/behaviour.md` in the same commit as the
+  behaviour. `make build` (`build.sh`) writes `package/contents/code/main.js`: commit that file, and do
+  not edit it by hand.
+- Write a new KWin trap in `docs/kwin-notes.md`, and a decision in the doc that `docs/README.md` names.
+  Write facts about the project in the repo, not in an agent's private memory.
+- The repo is public and speaks for the project. Docs, comments, test labels and commit messages contain
+  no names, no quotes from a conversation, no "X said" or "X decided", and no decision numbers or session
+  stamps. They contain nothing about a person's machines, hardware, accounts or setup: that goes in the
+  person's `CLAUDE.local.md`. State a rule as a rule. If it needs a reason, give the reason in one clause.
